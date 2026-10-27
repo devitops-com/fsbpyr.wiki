@@ -1,6 +1,6 @@
 # Boot modules
 
-The package [`src/fsbpyr/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/src/fsbpyr/boot)
+The package [`src/fsbpyr/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.28.0/src/fsbpyr/boot)
 is the Python code that runs inside every built executable: the boot module `_fsbpyr_boot.py`
 and the helper package `_fsbpyr_rt`. This page describes how the [launcher](Dev-Launcher) hands
 over to the boot module, the order of the start-up decisions, `sys.argv[0]` and the restart
@@ -27,7 +27,7 @@ compiles them with the building interpreter, which must have the runtime's bytec
 So inside an executable the helpers import as `_fsbpyr_rt.native`, `_fsbpyr_rt.gc` and so on,
 while fsbpyr itself (the tool) imports the collector as `fsbpyr.boot._fsbpyr_rt.gc`
 ([Runtime modules](Dev-Runtime-Modules)) and the parser of the command table as
-`fsbpyr.boot._fsbpyr_rt.commands` (`build` and `inspection`,
+`fsbpyr.boot._fsbpyr_rt.commands` (`build`, `classify` and `inspection`,
 [Build modules](Dev-Build-Modules)). Every build regenerates them: the runtime registry leaves
 `_fsbpyr_boot` and `_fsbpyr_rt` out of a runtime taken from an executable. They are hidden from
 `pkgutil.iter_modules` at the top level and from the `FSBPYR_TRACE` report.
@@ -40,7 +40,7 @@ when an app uses it or a start needs it, where the regular standard library may 
 
 ## The handover from the launcher
 
-The launcher ([`main.c`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/main.c),
+The launcher ([`main.c`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/launcher/main.c),
 described on [Launcher](Dev-Launcher)) checks the file's integrity digest, opens the payload,
 checks the Python version, takes an instance slot, and may start a background collection of
 the app's cache. Then it prepares CPython:
@@ -59,7 +59,7 @@ the app's cache. Then it prepares CPython:
   `Py_RunMain`, so exit statuses, `SystemExit` and `SIGINT` behave as in CPython.
 
 The functions of `_fsbpyr` that the boot code uses (documented at the top of
-[`module.c`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/module.c)):
+[`module.c`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/launcher/module.c)):
 
 | Function | Returns |
 |---|---|
@@ -81,7 +81,7 @@ data for it is corrupt; `_fsbpyr.NONE` is the format's "no reference" value.
 
 ## From `run()` to the app
 
-![Boot startup: the launcher runs _fsbpyr_boot.run(), which installs the import machinery; FSBPYR_INSTALL_LINKS makes the command links and exits; otherwise sys.argv[0] is set from AT_EXECFN, the restart idiom is undone, a command table is parsed and the service policies applied; then it checks in turn for a multiprocessing child, a helper-interpreter child, FSBPYR_GC, FSBPYR_SELFTEST=natives and FSBPYR_SELFTEST, chooses the command, puts a script's directory first on sys.path, and runs the target as a module or calls it; while the app runs, the first extraction into the cache ends the start with exit 70 when the cache directory is refused](images/boot-startup.svg)
+![Boot startup: the launcher runs _fsbpyr_boot.run(), which installs the import machinery; FSBPYR_INSTALL_LINKS makes the command links and exits; otherwise sys.argv[0] is set from AT_EXECFN, the restart idiom is undone, a command table is parsed and the service policies applied; then it checks in turn for a multiprocessing child, a helper-interpreter child, FSBPYR_GC, FSBPYR_SELFTEST=natives (which ends with exit 70 when the cache directory is refused) and FSBPYR_SELFTEST, chooses the command, puts a script's directory first on sys.path, and runs the target as a module or calls it; while the app runs, the first extraction into the cache ends the start with exit 70 when the cache directory is refused](images/boot-startup.svg)
 
 `_fsbpyr_boot.run()`:
 
@@ -113,7 +113,8 @@ data for it is corrupt; `_fsbpyr.NONE` is the format's "no reference" value.
    interpreter.
 10. With `FSBPYR_GC` set to `1` or `background`, collects the app's cache instead of running the
     app; any other value runs the app.
-11. With `FSBPYR_SELFTEST=natives`, runs the natives self-test.
+11. With `FSBPYR_SELFTEST=natives`, runs the natives self-test; a refused cache directory ends
+    it as it ends a run, with exit 70 ([Native code and the cache](#native-code-and-the-cache)).
 12. With any other non-empty `FSBPYR_SELFTEST`, checks the target of every command, whatever
     `argv[0]` is (`_check_entrypoint`): it imports the target's module and looks its attribute
     up without calling it, and for a package run as a module it also requires
@@ -122,7 +123,7 @@ data for it is corrupt; `_fsbpyr.NONE` is the format's "no reference" value.
     its top-level code does the work and must not run on the build host. Then it prints
     `fsbpyr selftest ok: <app>` and returns. The build's smoke test runs the new executable with
     `FSBPYR_SELFTEST=1` and requires exit 0 and that line (`smoke_test` in
-    [`build.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py)).
+    [`build.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/build.py)).
 13. With a table of commands, chooses the command `argv` names (`commands.choose`,
     [Several commands in one executable](#several-commands-in-one-executable)); a start that
     names none lists the commands and exits 2.
@@ -336,11 +337,12 @@ such as the `OSError` of a compiled package that reads a file, is passed on as i
 A refused cache directory is a refused start, as the launcher reports one (D41). `_fsbpyr.sync`
 refuses a cache directory that belongs to another user, or one on the way to it that other
 users may write to. Wherever the boot code extracts (an extension, an FS_REQUIRED package, a
-bundled library for `ctypes`, a resource asked for as a path), `NativeCache.extract` then writes
-`fsbpyr: cannot start <executable>: refusing cache directory <path>: other users may write to
-it` (or `owned by another user`) to stderr and ends the process with exit 70. It flushes stdout
-and stderr first and leaves through `os._exit`, since the refusal may arise in a thread or under
-code that catches `SystemExit`; `atexit` handlers do not run. A start that extracts nothing is
+bundled library for `ctypes`, a resource asked for as a path, the extensions the natives
+self-test checks), `NativeCache.extract` then writes `fsbpyr: cannot start <executable>:
+refusing cache directory <path>: other users may write to it` (or `owned by another user`) to
+stderr and ends the process with exit 70. It flushes stdout and stderr first and leaves
+through `os._exit`, since the refusal may arise in a thread or under code that catches
+`SystemExit`; `atexit` handlers do not run. A start that extracts nothing is
 not affected. Any other failure to extract stays an error the app sees: a cache that cannot be
 written makes the import of an extension or an FS_REQUIRED package fail with an `ImportError`
 (`_fsbpyr.CacheError`) that says to set `FSBPYR_CACHE_DIR`, and a resource asked for as a path
@@ -430,7 +432,7 @@ do not use it.
 
 ### `_fsbpyr_boot`
 
-[`src/fsbpyr/boot/_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_boot.py)
+[`src/fsbpyr/boot/_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_boot.py)
 
 The bootstrap of every executable: the import machinery, the start-up decisions and the
 handling of uncaught exceptions described above. It holds the executable's `info()` as `INFO`
@@ -477,7 +479,7 @@ Imported by: none in the package graph; the launcher imports it by name.
 
 ### `native`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/native.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/native.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/native.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/native.py)
 
 Native extensions, FS_REQUIRED packages and resources on disk: the cache's location and trees,
 the extension loader, and the extraction requests that `_fsbpyr.sync` carries out, as
@@ -491,9 +493,10 @@ Classes:
 - `NativeCache(root, *chain)`: one tree of the cache (`root`, `site`, and `tree`, the
   `runtime/<generation>` or `resources/<id>` part); `sync(files, resources=False)` extracts or
   checks the given payload files and returns how many it wrote; `extract(files,
-  resources=False)` is `sync` for the import machinery and the resources API, where a refused
-  cache directory ends the start (`refuse`). The extension loader, `materialize_package`,
-  `materialize` and `bundled_library` use `extract`; the natives self-test calls `sync`.
+  resources=False)` is `sync` for the import machinery, the resources API and the natives
+  self-test, where a refused cache directory ends the start (`refuse`). The extension loader,
+  `materialize_package`, `materialize`, `bundled_library` and `selftest.natives` use
+  `extract`.
 - `PayloadExtensionLoader(name, path, files)`: an `ExtensionFileLoader` that extracts the
   extension and its closure before it loads it, with the error hints above.
 
@@ -534,7 +537,7 @@ Imported by: `_fsbpyr_boot`, `_fsbpyr_rt.fixups`, `_fsbpyr_rt.resources`,
 
 ### `resources`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/resources.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/resources.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/resources.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/resources.py)
 
 `importlib.resources` over payload directories, as described in
 [Resources and metadata](#resources-and-metadata). It registers its own `as_file` for
@@ -561,7 +564,7 @@ Imported by: `_fsbpyr_boot`, `_fsbpyr_rt.metadata`.
 
 ### `metadata`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/metadata.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/metadata.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/metadata.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/metadata.py)
 
 `importlib.metadata` over the dist-info directories stored in the payload. Distributions are
 found only when the executable is on the search path of the request (by default `sys.path`).
@@ -581,7 +584,7 @@ Imported by: `_fsbpyr_boot`.
 
 ### `commands`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/commands.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/commands.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/commands.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/commands.py)
 
 The table of commands of an executable with several commands, as described in
 [Several commands in one executable](#several-commands-in-one-executable). `EXIT_USAGE` is 2.
@@ -603,11 +606,11 @@ or by `argv[1]`.
 
 Imports: none.
 Imported by: `_fsbpyr_boot`, `_fsbpyr_rt.links`, `_fsbpyr_rt.mp`; in the tool, `fsbpyr.build`,
-`fsbpyr.inspection`.
+`fsbpyr.classify`, `fsbpyr.inspection`.
 
 ### `links`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/links.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/links.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/links.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/links.py)
 
 `FSBPYR_INSTALL_LINKS=DIR app` makes in `DIR` a symlink per command that names the executable's
 real path (absolute, so `DIR` can be anywhere), prints `fsbpyr: linked <path> -> <real path>`
@@ -635,7 +638,7 @@ Imported by: `_fsbpyr_boot`.
 
 ### `restart`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/restart.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/restart.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/restart.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/restart.py)
 
 The `[sys.executable] + sys.argv` restart idiom, as described in
 [`sys.argv[0]` and the restart idiom](#sysargv0-and-the-restart-idiom). It imports only the
@@ -658,7 +661,7 @@ Imported by: `_fsbpyr_boot`, `_fsbpyr_rt.reexec`.
 
 ### `service`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/service.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/service.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/service.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/service.py)
 
 The start-up policies for `JOURNAL_STREAM` and process 1, as described in
 [Services and containers](#services-and-containers). `EXIT_SIGTERM` is 143.
@@ -678,7 +681,7 @@ Imported by: `_fsbpyr_boot`.
 
 ### `mp`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/mp.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/mp.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/mp.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/mp.py)
 
 The multiprocessing children, as described in
 [Children through `sys.executable`](#children-through-sysexecutable). It knows the forkserver
@@ -704,7 +707,7 @@ Imported by: `_fsbpyr_boot`, `_fsbpyr_rt.reexec`.
 
 ### `reexec`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/reexec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/reexec.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/reexec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/reexec.py)
 
 Helper interpreters, as described in
 [Children through `sys.executable`](#children-through-sysexecutable). A payload script runs as
@@ -735,7 +738,7 @@ Imported by: `_fsbpyr_boot`.
 
 ### `fixups`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/fixups.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/fixups.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/fixups.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/fixups.py)
 
 Adjustments to particular modules, applied by `PayloadLoader` right after the module's code has
 run:
@@ -759,7 +762,7 @@ Imported by: `_fsbpyr_boot`.
 
 ### `gc`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/gc.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/gc.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/gc.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/gc.py)
 
 The cache collector, standard library only: an app runs it with `FSBPYR_GC`, and the tool runs
 it for `fsbpyr cache gc` and for its own cache (`runtime/collect.py`, same rules). Its module
@@ -815,7 +818,7 @@ Imported by: `_fsbpyr_rt.native` (lazy); in the tool, `fsbpyr.cli`, `fsbpyr.runt
 
 ### `selftest`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/selftest.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/selftest.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/selftest.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/selftest.py)
 
 `FSBPYR_SELFTEST=natives`: checks, before deploying, that the machine provides what every
 native extension needs. Each extension and its closure are put into the cache, then the dynamic
@@ -829,14 +832,15 @@ Public functions:
 - `interpreter(header)`: the program interpreter an ELF64 little-endian file names, or `None`.
 - `missing(trace)`: the missing libraries and symbol versions in the loader's output.
 - `natives(loader=None)`: one line on stderr per missing item with the extensions that need
-  it and exit status 1, or a line on stdout saying all extensions load.
+  it and exit status 1, or a line on stdout saying all extensions load; a refused cache
+  directory ends it as it ends a run (`native.refuse`: the line on stderr and exit 70).
 
 Imports: `_fsbpyr_rt.native` (top).
 Imported by: `_fsbpyr_boot`.
 
 ### `trace`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/trace.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/trace.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/trace.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/boot/_fsbpyr_rt/trace.py)
 
 `FSBPYR_TRACE`: at exit, one line on stderr, `fsbpyr-trace ` followed by JSON: the modules
 loaded from the payload, grouped by distribution (`""` for those without one, boot modules
@@ -853,11 +857,11 @@ Imported by: `_fsbpyr_boot`.
 
 ## Tests
 
-The tests in [`tests/unit/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/unit/boot)
+The tests in [`tests/unit/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.28.0/tests/unit/boot)
 run the boot module in-process against a pure-Python stand-in of `_fsbpyr`
-([`tests/support/standin.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tests/support/standin.py),
+([`tests/support/standin.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/tests/support/standin.py),
 built on the payload reader); the same contract battery,
-[`tests/support/contract.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tests/support/contract.py),
+[`tests/support/contract.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/tests/support/contract.py),
 runs against the stand-in and, inside a built executable, against the C module, and both must
 give the same results. [Testing](Dev-Testing) describes the suite.
 

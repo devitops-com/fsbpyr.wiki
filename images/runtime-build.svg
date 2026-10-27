@@ -271,9 +271,10 @@
 <!-- ask -->
 <g id="node15" class="node">
 <title>ask</title>
-<path fill="#eef3fb" stroke="#4a6fa5" d="M1066,-152.5C1066,-152.5 959,-152.5 959,-152.5 953,-152.5 947,-146.5 947,-140.5 947,-140.5 947,-128.5 947,-128.5 947,-122.5 953,-116.5 959,-116.5 959,-116.5 1066,-116.5 1066,-116.5 1072,-116.5 1078,-122.5 1078,-128.5 1078,-128.5 1078,-140.5 1078,-140.5 1078,-146.5 1072,-152.5 1066,-152.5"/>
-<text text-anchor="middle" x="1012.5" y="-137.5" font-family="Helvetica,sans-Serif" font-size="10.00">pbs: extension suffixes,</text>
-<text text-anchor="middle" x="1012.5" y="-126.5" font-family="Helvetica,sans-Serif" font-size="10.00">component versions</text>
+<path fill="#eef3fb" stroke="#4a6fa5" d="M1066,-155C1066,-155 959,-155 959,-155 953,-155 947,-149 947,-143 947,-143 947,-126 947,-126 947,-120 953,-114 959,-114 959,-114 1066,-114 1066,-114 1072,-114 1078,-120 1078,-126 1078,-126 1078,-143 1078,-143 1078,-149 1072,-155 1066,-155"/>
+<text text-anchor="middle" x="1012.5" y="-143" font-family="Helvetica,sans-Serif" font-size="10.00">pbs: extension suffixes,</text>
+<text text-anchor="middle" x="1012.5" y="-132" font-family="Helvetica,sans-Serif" font-size="10.00">component versions</text>
+<text text-anchor="middle" x="1012.5" y="-121" font-family="Helvetica,sans-Serif" font-size="10.00">(zstd&#39;s from libzstd.a)</text>
 </g>
 <!-- ask&#45;&gt;save -->
 <g id="edge27" class="edge">

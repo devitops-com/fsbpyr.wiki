@@ -11,9 +11,9 @@ pages on each part go into detail; this page is the map.
 
 | Program | Source | Runs | Details |
 |---|---|---|---|
-| **fsbpyr**, the tool | [`src/fsbpyr/`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/src/fsbpyr) without `boot/` and `launcher/` | on the build machine, from source or as its own executable | [Build modules](Dev-Build-Modules), [Payload modules](Dev-Payload-Modules), [Runtime modules](Dev-Runtime-Modules) |
-| **the launcher** | [`src/fsbpyr/launcher/`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/src/fsbpyr/launcher), C, linked statically with CPython | first, in every executable | [Launcher](Dev-Launcher) |
-| **the boot code** | [`src/fsbpyr/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/src/fsbpyr/boot), Python | inside every executable, after the launcher | [Boot modules](Dev-Boot-Modules) |
+| **fsbpyr**, the tool | [`src/fsbpyr/`](https://github.com/devitops-com/fsbpyr/tree/v0.28.0/src/fsbpyr) without `boot/` and `launcher/` | on the build machine, from source or as its own executable | [Build modules](Dev-Build-Modules), [Payload modules](Dev-Payload-Modules), [Runtime modules](Dev-Runtime-Modules) |
+| **the launcher** | [`src/fsbpyr/launcher/`](https://github.com/devitops-com/fsbpyr/tree/v0.28.0/src/fsbpyr/launcher), C, linked statically with CPython | first, in every executable | [Launcher](Dev-Launcher) |
+| **the boot code** | [`src/fsbpyr/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.28.0/src/fsbpyr/boot), Python | inside every executable, after the launcher | [Boot modules](Dev-Boot-Modules) |
 
 They meet at two interfaces:
 
@@ -22,8 +22,8 @@ They meet at two interfaces:
   self-hosting); the launcher reads it in C (`launcher/format.h`, `payload.c`). The record layouts
   are defined twice, in `payload/format.py` and `launcher/format.h`, and kept equal by tests.
 - **The `_fsbpyr` built-in module** that the launcher gives the boot code
-  ([`launcher/module.c`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/module.c),
-  typed in [`stubs/_fsbpyr.pyi`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/stubs/_fsbpyr.pyi)):
+  ([`launcher/module.c`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/launcher/module.c),
+  typed in [`stubs/_fsbpyr.pyi`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/stubs/_fsbpyr.pyi)):
   lookups in the index, reads of blobs, directory views, `info()` (which includes the path
   `execve` was given, `AT_EXECFN`, for `sys.argv[0]`), and `sync`, which writes files into the
   cache. The boot code never parses the payload itself. Its unit tests run against a Python
@@ -74,7 +74,9 @@ The groups:
   library and the boot collector to manage its cache. Its `stubs` module, which gets the
   release's glibc 2.28 (EL8) stub for a released fsbpyr, imports `dispatch`, `selfupdate`,
   `targets` and `vcs`: it downloads from the companion release as a variant or an update is
-  downloaded.
+  downloaded. `dispatch` and `selfupdate` import `stubs` in turn, inside functions: a variant is
+  told where the fsbpyr that handed it the build is, and an update names the placed stubs the
+  new release refuses. `pbs` imports `elf` to read zstd's version out of the archive.
 - **`payload/`** is the format library that everything writing or reading an executable uses.
 - **Shared helpers** (`targets`, `compat`) know the supported platforms and paper over
   differences between Python versions.
@@ -139,9 +141,9 @@ for that Python:
 A runtime is a launcher stub linked with one CPython plus that CPython's compiled standard
 library. A released fsbpyr executable carries its own and builds apps with it; from source,
 `fsbpyr runtime build` makes one from pinned inputs and caches it under an id that is a digest
-of the launcher's sources, the PBS release, the sysroot and the cache layout's version. The stub
-records that id in its read-only data (`fsbpyr-stub-identity=<id>`). See
-[Runtime modules](Dev-Runtime-Modules#what-a-runtime-is).
+of the launcher's sources and the flags it is built with for the target, the PBS release, the
+sysroot and the cache layout's version. The stub records that id in its read-only data
+(`fsbpyr-stub-identity=<id>`). See [Runtime modules](Dev-Runtime-Modules#what-a-runtime-is).
 
 ![The steps of building a runtime: pinned PBS archive, sysroot and toolchain in, a cached runtime out](images/runtime-build.svg)
 
@@ -205,4 +207,4 @@ safe from other users ([Security](Dev-Security)).
 
 Comments in the code, and some of these pages, cite design decisions by number (D9, D38, ...).
 They are defined in the implementation plan,
-[§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/docs/IMPLEMENTATION_PLAN.md#2-key-decisions).
+[§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/docs/IMPLEMENTATION_PLAN.md#2-key-decisions).

@@ -12,8 +12,8 @@ curl -LsSf https://github.com/devitops-com/fsbpyr/releases/latest/download/insta
 ~/.local/bin/fsbpyr build report.py  # one script: writes dist/report
 ```
 
-> This wiki describes **fsbpyr 0.27.0**. Links into the repository point at the
-> [`v0.27.0`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0) tag. For a later release, the
+> This wiki describes **fsbpyr 0.28.0**. Links into the repository point at the
+> [`v0.28.0`](https://github.com/devitops-com/fsbpyr/tree/v0.28.0) tag. For a later release, the
 > repository's [changelog](https://github.com/devitops-com/fsbpyr/blob/main/CHANGELOG.md) says
 > what changed.
 
@@ -21,7 +21,7 @@ curl -LsSf https://github.com/devitops-com/fsbpyr/releases/latest/download/insta
 
 For people who build and ship apps with fsbpyr.
 
-The whole guide as one PDF: [fsbpyr-User-Guide-0.27.0.pdf](fsbpyr-User-Guide-0.27.0.pdf)
+The whole guide as one PDF: [fsbpyr-User-Guide.pdf](fsbpyr-User-Guide.pdf)
 
 1. [What fsbpyr is](User-Overview): goals and main use cases
 2. [Installing fsbpyr](User-Installing)
@@ -39,7 +39,7 @@ The whole guide as one PDF: [fsbpyr-User-Guide-0.27.0.pdf](fsbpyr-User-Guide-0.2
 
 For people who work on fsbpyr or want to know how it works.
 
-The whole guide as one PDF: [fsbpyr-Developer-Guide-0.27.0.pdf](fsbpyr-Developer-Guide-0.27.0.pdf)
+The whole guide as one PDF: [fsbpyr-Developer-Guide.pdf](fsbpyr-Developer-Guide.pdf)
 
 1. [Overview](Dev-Overview): components, goals, use cases
 2. [Architecture](Dev-Architecture): how the parts fit, with diagrams and import graphs

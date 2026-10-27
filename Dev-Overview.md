@@ -6,7 +6,7 @@ the test corpus and the end-to-end tests establish. The User Guide starts at [Wh
 
 ## The project in brief
 
-fsbpyr is a Python program (`src/fsbpyr`, about 17,400 lines in 77 files) plus a C launcher
+fsbpyr is a Python program (`src/fsbpyr`, about 17,600 lines in 77 files) plus a C launcher
 (`src/fsbpyr/launcher`, 19 `.c`/`.h` files, about 4,300 lines). Its only runtime dependencies are
 click, packaging and, before Python 3.14, `backports.zstd`. It runs on CPython 3.12 to 3.15, and
 it ships as an executable built by itself.
@@ -48,8 +48,8 @@ Where to read on:
 ## Goals
 
 The project's requirements are listed in the implementation plan,
-[§0 Requirements](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/docs/IMPLEMENTATION_PLAN.md#0-requirements).
-How the code meets each one in 0.27.0:
+[§0 Requirements](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/docs/IMPLEMENTATION_PLAN.md#0-requirements).
+How the code meets each one in 0.28.0:
 
 | Goal | How it is met | Where |
 |---|---|---|
@@ -69,25 +69,25 @@ Two further properties are kept by the test suite: **reproducible builds** (the 
 lock, fsbpyr and uv give the same bytes) and **the same behaviour as in a venv** for every corpus
 app's commands.
 
-## Scope and limits (0.27.0)
+## Scope and limits (0.28.0)
 
 - **Targets:** Linux x86-64 and aarch64 with glibc 2.34 or newer, or glibc 2.28 (EL8) for an
   app built with `--glibc 2.28`, whose launcher is linked against Rocky Linux 8.10's sysroot.
   Each fsbpyr builds for the platform it runs on; there are no cross builds. musl, macOS and
   aarch64 kernels with 16K pages are not supported.
-- **Python:** CPython 3.12.15, 3.13.17, 3.14.9 and 3.15.1, one fsbpyr executable per version;
-  3.14 is the default. Free-threaded CPython is refused.
+- **Python:** CPython 3.12.16, 3.13.18, 3.14.10 and 3.15.2 (python-build-standalone 20261026),
+  one fsbpyr executable per version; 3.14 is the default. Free-threaded CPython is refused.
 - **Apps:** anything with an entry point that uv can install; a project without a build system,
   a directory of scripts and a single script, packaged from their Python files; the console
   scripts of the tools a requirements file names. Some packages need [settings](User-Settings).
   A file whose shebang names `python2` is not taken for a script (`_SHEBANG_PROGRAM` in
-  [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/loose.py)).
+  [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/loose.py)).
 
 ## Use cases
 
 Every use case below is one the tests establish. Two kinds of test do:
 
-- **The corpus** ([`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus)):
+- **The corpus** ([`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/v0.28.0/tests/corpus)):
   65 packaged projects, one console script each. Each app's commands give the same exit code,
   stdout and stderr as in a venv, on every Python and target where its packages have wheels.
   The corpus is organised by field ([Compatibility](Dev-Compatibility#tested-on-real-applications)
@@ -97,8 +97,8 @@ Every use case below is one the tests establish. Two kinds of test do:
   locks, services): each builds a fixture or a directory it writes, and most compare the
   executable's output with what `python3 script.py` or uv prints for the same code. They are
   listed under [By how the code is kept](#by-how-the-code-is-kept). The research behind them is
-  [`docs/use-case-research.md`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/docs/use-case-research.md),
-  written before they were built; the code and these tests are what 0.27.0 does.
+  [`docs/use-case-research.md`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/docs/use-case-research.md),
+  written before they were built; the code and these tests are what 0.28.0 does.
 
 ### By field
 
@@ -171,4 +171,4 @@ Every use case below is one the tests establish. Two kinds of test do:
 | **scripts root** | `_fsbpyr_scripts`, the reserved top-level package under which the Python files of a project without a build system, a directory of scripts or a single script are stored |
 | **tool binary** | an executable built from a directory that holds only a requirements file, whose commands are the named tools' scripts |
 | **corpus** | the 65 real applications in `tests/corpus` |
-| **D1, D2, ...** | numbered design decisions, cited in code comments and on some pages; defined in the implementation plan's [§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/docs/IMPLEMENTATION_PLAN.md#2-key-decisions) |
+| **D1, D2, ...** | numbered design decisions, cited in code comments and on some pages; defined in the implementation plan's [§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/docs/IMPLEMENTATION_PLAN.md#2-key-decisions) |

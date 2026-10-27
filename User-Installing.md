@@ -78,7 +78,7 @@ Options go through the pipe like this:
 curl -LsSf https://github.com/devitops-com/fsbpyr/releases/latest/download/install.sh | sh -s -- --python 3.13
 ```
 
-A tag's own copy installs that version: `https://github.com/devitops-com/fsbpyr/releases/download/v0.27.0/install.sh`.
+A tag's own copy installs that version: `https://github.com/devitops-com/fsbpyr/releases/download/v0.28.0/install.sh`.
 
 The shell the installer ran from does not see the change: the installer prints the `source`
 line that puts the directory on its `PATH` (`source $HOME/.local/bin/env`). Until you run it or
@@ -122,7 +122,7 @@ Then the file's own digest, which every start checks as well:
 ```
 
 A release can also be rebuilt from its tag and compared byte for byte:
-[`tools/release/check-release.sh`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tools/release/check-release.sh)
+[`tools/release/check-release.sh`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/tools/release/check-release.sh)
 (`make release-check`) does that among its checks of a published release.
 
 ## Updating
@@ -145,16 +145,16 @@ update does not check the attestation; `gh attestation verify` still does.
 
 ```console
 $ fsbpyr --version
-0.27.0-bdc2e0ed
+0.28.0-b9b1144d
 ```
 
 A build from an untagged commit prints `untagged-<commit>`. What changed in each release is in
-the [changelog](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/CHANGELOG.md).
+the [changelog](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/CHANGELOG.md).
 
 ## Building fsbpyr from source
 
 For contributors: `make bootstrap` takes a checkout to an installed fsbpyr. It needs `make`, uv,
 and on Debian trixie the pinned Python, `curl` and `zstd`; elsewhere podman. The steps are
 described at the top of
-[`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tools/bootstrap.sh);
+[`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/tools/bootstrap.sh);
 see also the [Developer Guide](Dev-Overview).

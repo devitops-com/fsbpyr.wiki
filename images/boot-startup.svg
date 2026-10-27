@@ -284,14 +284,16 @@
 <!-- natives -->
 <g id="node20" class="node">
 <title>natives</title>
-<path fill="#fdf1e3" stroke="#c77d2a" d="M845.5,-305C845.5,-305 777.5,-305 777.5,-305 771.5,-305 765.5,-299 765.5,-293 765.5,-293 765.5,-281 765.5,-281 765.5,-275 771.5,-269 777.5,-269 777.5,-269 845.5,-269 845.5,-269 851.5,-269 857.5,-275 857.5,-281 857.5,-281 857.5,-293 857.5,-293 857.5,-299 851.5,-305 845.5,-305"/>
-<text text-anchor="middle" x="811.5" y="-284.5" font-family="Helvetica,sans-Serif" font-size="10.00">selftest.natives</text>
+<path fill="#fdf1e3" stroke="#c77d2a" d="M851,-307.5C851,-307.5 772,-307.5 772,-307.5 766,-307.5 760,-301.5 760,-295.5 760,-295.5 760,-278.5 760,-278.5 760,-272.5 766,-266.5 772,-266.5 772,-266.5 851,-266.5 851,-266.5 857,-266.5 863,-272.5 863,-278.5 863,-278.5 863,-295.5 863,-295.5 863,-301.5 857,-307.5 851,-307.5"/>
+<text text-anchor="middle" x="811.5" y="-295.5" font-family="Helvetica,sans-Serif" font-size="10.00">selftest.natives</text>
+<text text-anchor="middle" x="811.5" y="-284.5" font-family="Helvetica,sans-Serif" font-size="10.00">(a refused cache</text>
+<text text-anchor="middle" x="811.5" y="-273.5" font-family="Helvetica,sans-Serif" font-size="10.00">directory: exit 70)</text>
 </g>
 <!-- d_nat&#45;&gt;natives -->
 <g id="edge21" class="edge">
 <title>d_nat&#45;&gt;natives</title>
-<path fill="none" stroke="#555555" d="M651.14,-287C686.66,-287 724.98,-287 755.14,-287"/>
-<polygon fill="#555555" stroke="#555555" points="755.45,-290.5 765.45,-287 755.45,-283.5 755.45,-290.5"/>
+<path fill="none" stroke="#555555" d="M651.14,-287C684.6,-287 720.54,-287 749.81,-287"/>
+<polygon fill="#555555" stroke="#555555" points="749.87,-290.5 759.87,-287 749.87,-283.5 749.87,-290.5"/>
 <text text-anchor="middle" x="692.5" y="-289.8" font-family="Helvetica,sans-Serif" font-size="9.00">yes</text>
 </g>
 <!-- d_self -->
