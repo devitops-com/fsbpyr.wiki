@@ -1,1 +1,47 @@
-Welcome to the fsbpyr wiki!
+# fsbpyr
+
+**fsbpyr turns a Python command-line program into one executable file** that carries CPython,
+the program and its dependencies: a packaged project, a directory of scripts, a single
+script, or the tools a requirements file names. The file runs on Linux x86-64 or aarch64 with
+glibc 2.34 or newer, with no Python, virtual environment or installation step.
+
+```sh
+curl -LsSf https://github.com/devitops-com/fsbpyr/releases/latest/download/install.sh | sh
+~/.local/bin/fsbpyr build            # in a project with a console script: writes dist/<script>
+~/.local/bin/fsbpyr build report.py  # one script: writes dist/report
+```
+
+> This wiki describes **fsbpyr 0.26.0**. Links into the repository point at the
+> [`v0.26.0`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0) tag. For a later release, the
+> repository's [changelog](https://github.com/devitops-com/fsbpyr/blob/main/CHANGELOG.md) says
+> what changed.
+
+## User Guide
+
+For people who build and ship apps with fsbpyr.
+
+1. [What fsbpyr is](User-Overview): goals and main use cases
+2. [Installing fsbpyr](User-Installing)
+3. [Building an app](User-Building): what fsbpyr builds, several commands, locks, every option
+4. [Scripts and tools](User-Scripts): projects without a build system, directories of scripts,
+   single scripts, tools from a requirements file, deploying them
+5. [Settings in `pyproject.toml`](User-Settings): `fs-packages`, `allow-system-libs`, `interpreter-reexec`
+6. [Inspecting an executable](User-Inspecting)
+7. [Running a built app](User-Running): the cache, environment variables, services, checking a target
+8. [Other commands](User-Other-Commands): `cache`, `runtime`, `self`, `completion`, `man`
+9. [Worked examples](User-Examples)
+10. [Troubleshooting](User-Troubleshooting)
+
+## Developer Guide
+
+For people who work on fsbpyr or want to know how it works.
+
+1. [Overview](Dev-Overview): components, goals, use cases
+2. [Architecture](Dev-Architecture): how the parts fit, with diagrams and import graphs
+3. Python modules: [build side](Dev-Build-Modules), [payload](Dev-Payload-Modules),
+   [runtime](Dev-Runtime-Modules), [boot (inside the executable)](Dev-Boot-Modules)
+4. [The C launcher](Dev-Launcher)
+5. [Executable format](Dev-Executable-Format)
+6. [Compatibility](Dev-Compatibility), [Performance](Dev-Performance), [Security](Dev-Security)
+7. [Testing](Dev-Testing)
+8. [The repository](Dev-Repository): plans, CI and releases, other documents
