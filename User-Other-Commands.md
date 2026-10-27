@@ -52,7 +52,7 @@ cp314-x86_64-unknown-linux-gnu-add67757fca9  Python 3.14.9  glibc 2.34
 cp314-x86_64-unknown-linux-gnu-5bb7820024be  Python 3.14.9  glibc 2.34
 cp314-x86_64-unknown-linux-gnu-942f7ca276a0  Python 3.14.9  glibc 2.34
 cp314-x86_64-unknown-linux-gnu-add67757fca9  Python 3.14.9  glibc 2.34
-cp315-x86_64-unknown-linux-gnu-555b9ccd65f1  Python 3.15.1  glibc 2.34
+cp315-x86_64-unknown-linux-gnu-730de4afe228  Python 3.15.1  glibc 2.34
 ```
 
 lists the runtime embedded in the running fsbpyr first, then the runtimes in the cache, each with
@@ -61,7 +61,7 @@ also held runtimes of earlier fsbpyr versions: the id changes with the launcher'
 CPython build and the sysroot, and the cache collects runtimes no one has used for 7 days.)
 
 ```
-fsbpyr runtime build [--python X.Y] [--clang PATH]
+fsbpyr runtime build [--python X.Y] [--glibc 2.34|2.28] [--clang PATH]
 ```
 
 fetches CPython from python-build-standalone, links the launcher and compiles the standard
@@ -72,6 +72,14 @@ the first of version 23 or newer that has a matching `ld.lld`. Such an fsbpyr wi
 in the cache says
 ``no runtime for Python 3.14; run `fsbpyr runtime build --python 3.14`, or use the release binary, which carries its own``.
 
+`--glibc` chooses the sysroot the launcher is linked against: `2.34` (the default) is Debian
+12's, `2.28` is Rocky Linux 8.10's (glibc 2.28, libgcc 8.5 and kernel 4.18 headers, read from
+the pinned RPM packages by fsbpyr itself, with no `rpm` tool), for apps that run on EL8 hosts
+([Building for EL8](User-Building#building-for-el8-glibc-228)). The two runtimes have different
+ids and both stay in the cache. A released fsbpyr does not use a runtime that
+`runtime build --glibc 2.28` made: it pairs its own standard library with its release's EL8
+stub instead (placed, cached or downloaded).
+
 ## `fsbpyr self update`
 
 ```
@@ -80,7 +88,12 @@ fsbpyr self update
 
 Replaces the running executable with the latest release's build for the same Python, when that
 release is newer, after checking it as `inspect --verify` does. It refuses a build that needs a newer glibc than the
-machine has, naming both versions, before it replaces anything. See
+machine has, naming both versions, before it replaces anything. EL8 stubs placed beside the
+executable (`fsbpyr-stub-*-glibc*`) are left alone: after the update a warning names them as
+the old release's, says `--glibc` will refuse them, and asks you to place the new release's
+stubs there, or to remove them and let `--glibc` download them. A `--glibc 2.28` build refuses
+them only if their runtime id differs from the new release's, which happens when the launcher,
+the pinned Python, the sysroot or the runtime layout changed. See
 [Updating](User-Installing#updating).
 
 ## Completion and man

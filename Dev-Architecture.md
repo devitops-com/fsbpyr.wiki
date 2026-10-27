@@ -11,9 +11,9 @@ pages on each part go into detail; this page is the map.
 
 | Program | Source | Runs | Details |
 |---|---|---|---|
-| **fsbpyr**, the tool | [`src/fsbpyr/`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/src/fsbpyr) without `boot/` and `launcher/` | on the build machine, from source or as its own executable | [Build modules](Dev-Build-Modules), [Payload modules](Dev-Payload-Modules), [Runtime modules](Dev-Runtime-Modules) |
-| **the launcher** | [`src/fsbpyr/launcher/`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/src/fsbpyr/launcher), C, linked statically with CPython | first, in every executable | [Launcher](Dev-Launcher) |
-| **the boot code** | [`src/fsbpyr/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/src/fsbpyr/boot), Python | inside every executable, after the launcher | [Boot modules](Dev-Boot-Modules) |
+| **fsbpyr**, the tool | [`src/fsbpyr/`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/src/fsbpyr) without `boot/` and `launcher/` | on the build machine, from source or as its own executable | [Build modules](Dev-Build-Modules), [Payload modules](Dev-Payload-Modules), [Runtime modules](Dev-Runtime-Modules) |
+| **the launcher** | [`src/fsbpyr/launcher/`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/src/fsbpyr/launcher), C, linked statically with CPython | first, in every executable | [Launcher](Dev-Launcher) |
+| **the boot code** | [`src/fsbpyr/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/src/fsbpyr/boot), Python | inside every executable, after the launcher | [Boot modules](Dev-Boot-Modules) |
 
 They meet at two interfaces:
 
@@ -22,8 +22,8 @@ They meet at two interfaces:
   self-hosting); the launcher reads it in C (`launcher/format.h`, `payload.c`). The record layouts
   are defined twice, in `payload/format.py` and `launcher/format.h`, and kept equal by tests.
 - **The `_fsbpyr` built-in module** that the launcher gives the boot code
-  ([`launcher/module.c`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/module.c),
-  typed in [`stubs/_fsbpyr.pyi`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/stubs/_fsbpyr.pyi)):
+  ([`launcher/module.c`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/module.c),
+  typed in [`stubs/_fsbpyr.pyi`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/stubs/_fsbpyr.pyi)):
   lookups in the index, reads of blobs, directory views, `info()` (which includes the path
   `execve` was given, `AT_EXECFN`, for `sys.argv[0]`), and `sync`, which writes files into the
   cache. The boot code never parses the payload itself. Its unit tests run against a Python
@@ -71,9 +71,10 @@ The groups:
 - **Reading executables** (`inspection`, `sizes`, `licensing`) and **tool upkeep** (`selfupdate`,
   `manpage`) serve the other commands.
 - **`runtime/`** obtains and caches runtimes; it uses `payload/` to store a runtime's standard
-  library and the boot collector to manage its cache. Its `stubs` module imports `dispatch`,
-  `selfupdate`, `targets` and `vcs`; it serves builds for glibc 2.28 (EL8), which this wiki does
-  not cover yet.
+  library and the boot collector to manage its cache. Its `stubs` module, which gets the
+  release's glibc 2.28 (EL8) stub for a released fsbpyr, imports `dispatch`, `selfupdate`,
+  `targets` and `vcs`: it downloads from the companion release as a variant or an update is
+  downloaded.
 - **`payload/`** is the format library that everything writing or reading an executable uses.
 - **Shared helpers** (`targets`, `compat`) know the supported platforms and paper over
   differences between Python versions.
@@ -97,8 +98,10 @@ while a build runs; `convert` turns a payload back into a spec.
 **`runtime/`**: `registry` is the entry point and uses every other module: `pins` (the pinned
 CPython and sysroot), `pbs` (fetching and unpacking CPython), `toolchain` (finding clang and
 lld), `sysroot`, `ar`, `stub` (linking the launcher), `stdlib` (compiling the standard library),
-`notices` (licence texts), `hold` and `collect` (keeping and collecting the cache). `rpm` and
-`stubs` serve builds for glibc 2.28 (EL8), which this wiki does not cover yet.
+`notices` (licence texts), `hold` and `collect` (keeping and collecting the cache), `rpm`
+(reading the RPM packages of the EL8 sysroot) and `stubs` (a released fsbpyr's stub for glibc
+2.28: placed beside the executable, cached, or downloaded from the companion release `el8-vX.Y.Z`
+and checked).
 
 ![Import graph of the runtime subpackage](images/arch-modules-runtime.svg)
 
@@ -162,7 +165,7 @@ Two kinds of cache, one set of rules:
 | Cache | Where | Holds | Collected by |
 |---|---|---|---|
 | **an app's cache** | `$FSBPYR_CACHE_DIR`, or `${XDG_CACHE_HOME:-~/.cache}/<app>` (`~` the passwd home when `$HOME` is unset, empty or relative) | `runtime/<generation>/site/` (native files, `fs-packages`), `resources/<id>/site/` (resources asked for as paths); `.fsbpyr-cache`, `.gc`, `.trash` | the app itself in the background, `FSBPYR_GC=1 app`, `fsbpyr cache gc` |
-| **the tool's cache** | `$FSBPYR_CACHE_DIR`, or `${XDG_CACHE_HOME:-~/.cache}/fsbpyr` | `runtimes/<id>/` (stub, `stdlib.fsbp`, `runtime.json`), `pbs/` (unpacked CPython), `sysroots/`, `downloads/` (archives, variants of other Pythons); `.gc-tool`, `.trash-tool` | fsbpyr when due, `fsbpyr cache gc` |
+| **the tool's cache** | `$FSBPYR_CACHE_DIR`, or `${XDG_CACHE_HOME:-~/.cache}/fsbpyr` | `runtimes/<id>/` (stub, `stdlib.fsbp`, `runtime.json`), `pbs/` (unpacked CPython), `sysroots/`, `downloads/` (archives, variants of other Pythons, EL8 stubs); `.gc-tool`, `.trash-tool` | fsbpyr when due, `fsbpyr cache gc` |
 
 The tool's cache shares its root with fsbpyr's own app cache (fsbpyr is an app named `fsbpyr`),
 which is why the tool's collector keeps its own stamp and trash. `toolchains/` (the LLVM that
@@ -202,4 +205,4 @@ safe from other users ([Security](Dev-Security)).
 
 Comments in the code, and some of these pages, cite design decisions by number (D9, D38, ...).
 They are defined in the implementation plan,
-[§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/docs/IMPLEMENTATION_PLAN.md#2-key-decisions).
+[§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/docs/IMPLEMENTATION_PLAN.md#2-key-decisions).

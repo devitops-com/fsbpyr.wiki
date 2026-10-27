@@ -84,9 +84,9 @@ path, and the build refuses `hello.cli:main`.
 
 ## A first build
 
-The corpus app [`pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/corpus/pandas-csv)
+The corpus app [`pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus/pandas-csv)
 sums a CSV file with pandas. Its `pyproject.toml` has `requires-python = ">=3.12"`, a console
-script `corpus-pandas-csv` and a `uv.lock`. Built with fsbpyr 0.26.0 for Python 3.14:
+script `corpus-pandas-csv` and a `uv.lock`. Built with fsbpyr 0.27.0 for Python 3.14:
 
 ```console
 $ fsbpyr build --python 3.14
@@ -96,7 +96,8 @@ fsbpyr: uv: installing the locked distributions
 fsbpyr: uv: installing the project's wheel
 fsbpyr: collecting 5 distributions
 fsbpyr: writing .../pandas-csv/dist/corpus-pandas-csv
-fsbpyr: smoke-testing .../pandas-csv/dist/.corpus-pandas-csv.mx9sdvpp.tmp
+fsbpyr: smoke-testing .../pandas-csv/dist/.corpus-pandas-csv.mj9gjzvw.tmp
+fsbpyr: warning: uv 0.13.6 is not uv 0.13.5, which built this fsbpyr: the executable can differ from one built with uv 0.13.5, even from identical sources
 fsbpyr: built .../pandas-csv/dist/corpus-pandas-csv (65.1 MB, entry corpus_pandas_csv.cli:main, glibc >= 2.34)
 fsbpyr: target needs: glibc >= 2.34; libgcc_s.so.1 (GCC_4.3.0); libstdc++.so.6 (CXXABI_1.3.9, GLIBCXX_3.4.21); libz.so.1
 $ dist/corpus-pandas-csv work/sales.csv
@@ -118,7 +119,11 @@ What happened:
    compiled their modules to bytecode and wrote the executable next to its final name.
 3. The **smoke test** ran the new file once (it imports the entry point and checks it) before
    renaming it into place. A build whose smoke test fails leaves the old file alone.
-4. The last line lists what the **target machine must provide**: the glibc version, and the
+4. The warning says that the uv on this build machine (0.13.6) is not the one that built this
+   fsbpyr release (0.13.5): uv builds the project's wheel and installs every distribution, so
+   another uv can give other bytes from the same sources. It does not stop the build, and
+   `--strict` does not count it. The other example outputs in this guide leave this line out.
+5. The last line lists what the **target machine must provide**: the glibc version, and the
    system libraries the native code links that no wheel bundles. Here those are libstdc++,
    libgcc_s and zlib, which nearly every Linux system has.
 
@@ -144,14 +149,14 @@ lock source names a version in `_meta.requires` (`"python_version": "3.12"`): it
 (unsupported, or outside `requires-python`) is a warning, and the rule decides.
 
 The patch release is the one that fsbpyr variant embeds: 3.12.15, 3.13.17, 3.14.9 or 3.15.1 in
-0.26.0. When the chosen version is not the running fsbpyr's, the build is handed over. The same
+0.27.0. When the chosen version is not the running fsbpyr's, the build is handed over. The same
 `pandas-csv` project built without `--python`: `requires-python = ">=3.12"` picks 3.12, so the
 3.14 fsbpyr fetches its release's 3.12 variant once and runs it:
 
 ```console
 $ fsbpyr build
-fsbpyr: fetching fsbpyr-3.12-x86_64-linux-gnu of release v0.26.0
-fsbpyr: the project builds with Python 3.12: running ~/.cache/fsbpyr/downloads/fsbpyr-3.12-x86_64-linux-gnu-v0.26.0
+fsbpyr: fetching fsbpyr-3.12-x86_64-linux-gnu of release v0.27.0
+fsbpyr: the project builds with Python 3.12: running ~/.cache/fsbpyr/downloads/fsbpyr-3.12-x86_64-linux-gnu-v0.27.0
 fsbpyr: staging corpus-pandas-csv from uv.lock
 ...
 fsbpyr: built .../pandas-csv/dist/corpus-pandas-csv (64.3 MB, entry corpus_pandas_csv.cli:main, glibc >= 2.34)
@@ -167,7 +172,7 @@ build one from a checkout.
 to use for now: some widely used packages publish no 3.15 wheel yet, or none for the glibc 2.34
 baseline. The release's tests skip what needs one of them on 3.15: onnxruntime, PyYAML, orjson,
 gnureadline, h5py and spaCy among others
-([`tests/support/no-wheels.txt`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/tests/support/no-wheels.txt)
+([`tests/support/no-wheels.txt`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tests/support/no-wheels.txt)
 keeps the list). The build prints `built on this host from sdists, not reproducible elsewhere:`
 and the names of every distribution it had to build from source.
 
@@ -196,7 +201,7 @@ record no groups: fsbpyr starts from the project's dependencies and follows the 
 so dev-only packages stay out. A PDM lock needs a group per package (the `inherit_metadata`
 strategy) or only the default group.
 
-The project fixture [`foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/fixtures/projects/foreign/poetry2)
+The project fixture [`foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/fixtures/projects/foreign/poetry2)
 (Poetry 2, `package-mode = false`, a `main.py` that prints which distributions are installed)
 built from its `poetry.lock`:
 
@@ -220,14 +225,14 @@ iniconfig absent
 colorama is locked for Windows only, packaging only in the extra `fancy`, and iniconfig only in
 the dev group, so none of them is installed. `fsbpyr inspect` shows the lock as
 `poetry.lock sha256:...`, `pdm.lock sha256:...` or `Pipfile.lock sha256:...`. The
-[`foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/fixtures/projects/foreign/pipenv)
+[`foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/fixtures/projects/foreign/pipenv)
 fixture, the same program with a `Pipfile` and `Pipfile.lock` and no `pyproject.toml`, builds
 with Python 3.12 because its lock says `"python_version": "3.12"`.
 
 ## Several commands in one executable
 
 A project with several console scripts and no `--entry` builds **one** executable that holds all
-of them. The test fixture [`multi`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/fixtures/projects/multi)
+of them. The test fixture [`multi`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/fixtures/projects/multi)
 declares two:
 
 ```toml
@@ -308,13 +313,14 @@ script that is not Python (a shell script) is not packaged, and the build warns,
 | Option | `[tool.fsbpyr]` key | What it does |
 |---|---|---|
 | `--python X.Y` | `python` | the Python to build for, 3.12 to 3.15, inside `requires-python` ([above](#which-python)) |
+| `--glibc X.Y` | `glibc` | the glibc the app is built for: `2.34` (the default) or `2.28`, for EL8 hosts ([below](#building-for-el8-glibc-228)) |
 | `--entry NAME` | `entry` | a console script name, `module` or `module:function` (default: the only script, else all of them as one executable, else the inferred `__main__` package or guarded module) |
 | `-o, --output PATH` | `output` | where to write the executable (default: `dist/` and the entry's name, or the project's name for several commands) |
 | `--requirements FILE` | `requirements` | a pinned requirements file, for pip projects without `pylock.toml`; overrides `uv.lock`; in a directory with no Python file it names the tools to build ([Scripts and tools](User-Scripts#a-tool-from-its-requirements-file)) |
 | `--extra NAME` (repeat) | `extras` | install a project extra; requirements and pylock files must already contain its dependencies |
 | `--fs-package PACKAGE` (repeat) | `fs-packages` | a package whose files must exist on disk ([Settings](User-Settings#fs-packages)) |
 | `--allow-system-lib SONAME` (repeat) | `allow-system-libs` | let native code use this library from the target machine ([Settings](User-Settings#allow-system-libs)) |
-| `--offline / --no-offline` | — | no network access during the build |
+| `--offline / --no-offline` | — | no network access for uv during the build ([below](#--offline)) |
 | `--source / --no-source` | `include-source` | keep the `.py` sources (default) or leave them out ([below](#leaving-out-sources)) |
 | `--fast-compression / --no-fast-compression` | `fast-compression` | zstd level 3 instead of 9: a faster build, up to about 9% larger for large apps |
 | `--best-compression / --no-best-compression` | `best-compression` | native files as xz -6 instead of zstd 9: smaller (about 11% for an app with numpy and onnxruntime), slower build and slower first run; not with `--fast-compression` |
@@ -402,7 +408,7 @@ fsbpyr inspect --json dist/mytool | jq -e '.glibc | split(".") | map(tonumber) <
 By default an executable holds every module twice: as compiled bytecode, which is what runs,
 and as its `.py` source, which is only read when something asks for it. `--no-source` leaves the
 sources of the app and its dependencies out. For `pandas-csv` the file shrinks from 65.1 MB to
-59.2 MB (measured here with 0.26.0). What changes:
+59.2 MB (measured here with 0.27.0). What changes:
 
 - tracebacks name the file and line but show no source line;
 - `inspect.getsource()` raises `OSError: could not get source code`, which breaks libraries that
@@ -417,7 +423,9 @@ it, including a failing path.
 
 Warm uv's cache with a build that has network access, then build with `--offline`: every uv
 command the build runs gets `--offline`. The build passes its environment through to uv, so
-uv's own `UV_*` settings apply.
+uv's own `UV_*` settings apply. `--offline` does not apply to fsbpyr's own downloads: the fsbpyr
+of another Python and the stub of a `--glibc 2.28` build are still fetched when they are not
+in the cache (or, for the stub, placed next to fsbpyr).
 
 ## Requirements files
 
@@ -450,3 +458,121 @@ An extension module, or a bundled library it loads, that needs a library which i
 bundled nor a standard system library stops the build, which prints the setting that allows it;
 for a library no extension module loads, it is a warning. See
 [`allow-system-libs`](User-Settings#allow-system-libs).
+
+## Building for EL8 (glibc 2.28)
+
+An app built the usual way needs glibc 2.34 or newer. `--glibc 2.28` (or `glibc = "2.28"` in
+`[tool.fsbpyr]`; the command line wins) builds it for glibc 2.28 instead: RHEL 8 and its rebuilds,
+Rocky Linux 8 and AlmaLinux 8. Any other value stops the build and names the two it takes. It
+works for every kind of build: a project, a project without a build system, a directory of
+scripts (`glibc` in its settings-only `pyproject.toml`) and a single script (in its PEP 723
+block). For 2.28 the build differs in four places:
+
+- **The launcher.** The app's stub is linked against Rocky Linux 8.10's glibc 2.28, libgcc 8.5
+  and kernel 4.18 headers instead of Debian 12's sysroot. The standard library and the boot code
+  are the same bytes as in a default build.
+- **The wheels.** uv picks wheels for `manylinux_2_28`. A dependency without one is built from
+  its source distribution, and native code that then needs more than glibc 2.28 is built again
+  against the EL8 sysroot, with the limits [above](#native-code-and-glibc): no C++ extension,
+  nothing in an offline build.
+- **The checks.** The warnings about `GLIBCXX`, `CXXABI`, `GCC` and `ZLIB` versions use the limits
+  of `manylinux_2_28` (libstdc++ 8), and name RHEL 8.
+- **The record.** The build information records `glibc_baseline = "2.28"`, and `fsbpyr inspect`
+  shows it ([Inspecting](User-Inspecting#the-summary)).
+
+**Where the stub comes from.** A released fsbpyr carries its standard library, but the stub for
+glibc 2.28 is published apart, in the companion release `el8-vX.Y.Z` of its own release
+(`el8-v0.27.0` for 0.27.0): one `fsbpyr-stub-3.X-<target>-glibc2.28.xz` per Python and target,
+and `SHA256SUMS-glibc2.28`. The build takes the stub, in this order:
+
+1. from a file placed next to the fsbpyr executable (next to the path it was run by, or next to
+   the file a link to it leads to), named like the asset with or without `.xz`
+   (`fsbpyr-stub-3.14-x86_64-linux-gnu-glibc2.28`), for a machine without access to GitHub;
+2. from its cache: `downloads/` in fsbpyr's cache directory (`$FSBPYR_CACHE_DIR`, else
+   `${XDG_CACHE_HOME:-~/.cache}/fsbpyr`), where a download is kept as `<asset>-vX.Y.Z`;
+3. from the companion release: downloaded, unpacked, checked against the SHA-256 that
+   `SHA256SUMS-glibc2.28` lists for it, and kept in the cache, whole or not at all.
+
+A stub records the runtime id it was linked as. The id is computed from the launcher's sources
+and compiler flags, the pinned CPython build, the target, the sysroot and the runtime layout.
+The build refuses a placed or downloaded stub whose id is not the one this fsbpyr computes for
+its own, and downloads a cached one with another id again: a stub for another Python or target,
+or linked from other launcher sources, never goes into an app. The id does not name the release,
+so the stub of an earlier release whose launcher and pins are the same is accepted (0.26.0's and
+0.27.0's are). A placed file is accepted on that id, not on its digest, so check it against
+`SHA256SUMS-glibc2.28` before you place it (`xz -dc <asset>.xz | sha256sum`: the sums are of the
+unpacked stub). `--offline` does not apply to the stub: an offline build with no placed or
+cached stub still tries to download it.
+
+A build for another Python is handed to that Python's fsbpyr, which takes the stub for its own
+Python. That fsbpyr runs from the cache's `downloads/`, so a stub placed for it goes there, as
+its error message says. A developer build (an fsbpyr run from a checkout or a wheel, or an
+executable built from an untagged commit) never downloads a stub: it uses the runtime that
+`fsbpyr runtime build --glibc 2.28` made
+([Other commands](User-Other-Commands#fsbpyr-runtime-list-and-fsbpyr-runtime-build)).
+
+Not every release has a companion release. Without one the build stops before staging:
+
+```console
+$ fsbpyr build --glibc 2.28
+fsbpyr: error: release el8-v0.27.0 (the glibc 2.28 stubs of v0.27.0) does not exist or has none for this Python: EL8 stubs are published separately and not for every release; place fsbpyr-stub-3.14-x86_64-linux-gnu-glibc2.28 (or fsbpyr-stub-3.14-x86_64-linux-gnu-glibc2.28.xz) next to .../fsbpyr, or use a release that has them: https://github.com/devitops-com/fsbpyr/releases
+```
+
+(That output is from before `el8-v0.27.0` was published.)
+
+**An example.** The minimal `hello` project of [What a project needs](#what-a-project-needs),
+built for EL8 by the released fsbpyr 0.27.0, which fetches the stub on its own; the build output
+says nothing about it, and the stub is then kept in the cache:
+
+```console
+$ fsbpyr build --glibc 2.28
+...
+fsbpyr: built .../hello/dist/hello (27.8 MB, entry hello.cli:main, glibc >= 2.28)
+fsbpyr: target needs: glibc >= 2.28
+$ ls ~/.cache/fsbpyr/downloads/
+fsbpyr-stub-3.14-x86_64-linux-gnu-glibc2.28-v0.27.0  ...
+$ sha256sum ~/.cache/fsbpyr/downloads/fsbpyr-stub-3.14-x86_64-linux-gnu-glibc2.28-v0.27.0
+5d97fc97f4eb9810c0aba3afff456ba80dfae434a4bc2393e7fd0513730e5bd8  ...
+```
+
+That is the sum `SHA256SUMS-glibc2.28` of `el8-v0.27.0` lists for the stub. Without network
+access the same stub can be placed next to fsbpyr; `pandas-csv` built that way:
+
+```console
+$ ls .../fsbpyr-el8
+fsbpyr  fsbpyr-stub-3.14-x86_64-linux-gnu-glibc2.28.xz
+$ .../fsbpyr-el8/fsbpyr build --python 3.14 --glibc 2.28
+fsbpyr: staging corpus-pandas-csv from uv.lock
+fsbpyr: collecting 5 distributions
+...
+fsbpyr: built .../pandas-csv/dist/corpus-pandas-csv (65.1 MB, entry corpus_pandas_csv.cli:main, glibc >= 2.28)
+fsbpyr: target needs: glibc >= 2.28; libgcc_s.so.1 (GCC_4.3.0); libstdc++.so.6 (CXXABI_1.3.9, GLIBCXX_3.4.21); libz.so.1
+$ .../fsbpyr-el8/fsbpyr inspect dist/corpus-pandas-csv | sed -n 3,4p
+python     3.14.9, glibc >= 2.28
+baseline   glibc 2.28
+```
+
+Run in a `rockylinux:8` container (`ldd --version` says glibc 2.28), it gives the same output as
+on the build machine; the same app built the default way does not start there:
+
+```console
+$ dist/corpus-pandas-csv work/sales.csv
+         sum  mean  count
+region
+east     1.5  1.50      1
+...
+$ dist/default work/sales.csv
+dist/default: /lib64/libm.so.6: version `GLIBC_2.29' not found (required by dist/default)
+dist/default: /lib64/libc.so.6: version `GLIBC_2.32' not found (required by dist/default)
+dist/default: /lib64/libc.so.6: version `GLIBC_2.33' not found (required by dist/default)
+dist/default: /lib64/libc.so.6: version `GLIBC_2.34' not found (required by dist/default)
+```
+
+The same held in `almalinux:8`, and for the `hello` app built above.
+
+A file placed under the right name but for another Python is refused before the build starts:
+
+```console
+$ fsbpyr build --glibc 2.28
+fsbpyr: error: .../fsbpyr-stub-3.14-x86_64-linux-gnu-glibc2.28.xz is not the stub this fsbpyr (v0.27.0) needs: it is the stub of runtime cp312-x86_64-unknown-linux-gnu-a537e6a0cb4b, and this fsbpyr expects cp314-x86_64-unknown-linux-gnu-3f17975d017b; use the fsbpyr-stub-3.14-x86_64-linux-gnu-glibc2.28 of release el8-v0.27.0
+```

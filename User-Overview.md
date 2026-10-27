@@ -6,7 +6,8 @@ requirements file names. The file carries CPython (3.12, 3.13, 3.14 or 3.15), th
 every dependency, native extensions included. The machine that runs it needs only Linux
 x86-64 or aarch64 with glibc 2.34 or newer (tested on Rocky Linux 9, AlmaLinux 10, Amazon Linux
 2023, Ubuntu 22.04, 24.04 and 26.04, Debian 12 and 13, SLES 15 SP7, openSUSE Leap 16.0, Fedora,
-and Arch Linux on x86-64) and the few system libraries its native dependencies link,
+and Arch Linux on x86-64), or glibc 2.28 for an app built with `--glibc 2.28` (EL8: tested on
+Rocky Linux 8 and AlmaLinux 8), and the few system libraries its native dependencies link,
 which the build names. It needs no Python, no virtual environment and no installation step.
 
 ```sh
@@ -33,8 +34,9 @@ fsbpyr build report.py  # one script: writes dist/report
 - **Integrity and reproducibility.** Every executable checks its whole file before it runs. The
   same sources and lock, built by the same fsbpyr and uv versions, give the same bytes, and
   fsbpyr's own releases rebuild themselves byte for byte.
-- **Portable.** Executables run on any glibc 2.34+ distribution of the same architecture, and
-  native code that needs more is reported at build time.
+- **Portable.** Executables run on any glibc 2.34+ distribution of the same architecture (2.28+,
+  for EL8, when built with `--glibc 2.28`), and native code that needs more is reported at build
+  time.
 
 ## Main use cases
 
@@ -63,6 +65,7 @@ fsbpyr build report.py  # one script: writes dist/report
 | Monitoring plugins (Nagios, Icinga, Checkmk) and cron jobs | the same, named as the agents call them | [Scripts and tools](User-Scripts#monitoring-plugins-and-cron-fleets) |
 | One script, with or without a PEP 723 block | the script and the modules it imports | [Scripts and tools](User-Scripts#a-single-script) |
 | A requirements file of tools (`httpie==3.2.4`, a `pip freeze`) | their commands in one executable | [Scripts and tools](User-Scripts#a-tool-from-its-requirements-file) |
+| Any of these for RHEL 8, Rocky Linux 8 or AlmaLinux 8 hosts (glibc 2.28) | the same kind of executable, its launcher linked for glibc 2.28 and its wheels chosen for `manylinux_2_28`: `--glibc 2.28` | [Building](User-Building#building-for-el8-glibc-228) |
 | Any of these as a systemd service, a container's process or a cron job | output line by line to the journal, SIGTERM honoured as process 1, a cache found without `HOME` | [Running](User-Running#under-systemd-in-a-container-from-cron) |
 
 ## Where to go next

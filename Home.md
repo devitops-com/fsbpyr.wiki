@@ -3,7 +3,8 @@
 **fsbpyr turns a Python command-line program into one executable file** that carries CPython,
 the program and its dependencies: a packaged project, a directory of scripts, a single
 script, or the tools a requirements file names. The file runs on Linux x86-64 or aarch64 with
-glibc 2.34 or newer, with no Python, virtual environment or installation step.
+glibc 2.34 or newer (2.28, for EL8, with `--glibc 2.28`), with no Python, virtual environment or
+installation step.
 
 ```sh
 curl -LsSf https://github.com/devitops-com/fsbpyr/releases/latest/download/install.sh | sh
@@ -11,8 +12,8 @@ curl -LsSf https://github.com/devitops-com/fsbpyr/releases/latest/download/insta
 ~/.local/bin/fsbpyr build report.py  # one script: writes dist/report
 ```
 
-> This wiki describes **fsbpyr 0.26.0**. Links into the repository point at the
-> [`v0.26.0`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0) tag. For a later release, the
+> This wiki describes **fsbpyr 0.27.0**. Links into the repository point at the
+> [`v0.27.0`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0) tag. For a later release, the
 > repository's [changelog](https://github.com/devitops-com/fsbpyr/blob/main/CHANGELOG.md) says
 > what changed.
 

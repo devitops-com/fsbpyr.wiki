@@ -6,7 +6,7 @@ the test corpus and the end-to-end tests establish. The User Guide starts at [Wh
 
 ## The project in brief
 
-fsbpyr is a Python program (`src/fsbpyr`, about 17,200 lines in 76 files) plus a C launcher
+fsbpyr is a Python program (`src/fsbpyr`, about 17,400 lines in 77 files) plus a C launcher
 (`src/fsbpyr/launcher`, 19 `.c`/`.h` files, about 4,300 lines). Its only runtime dependencies are
 click, packaging and, before Python 3.14, `backports.zstd`. It runs on CPython 3.12 to 3.15, and
 it ships as an executable built by itself.
@@ -48,8 +48,8 @@ Where to read on:
 ## Goals
 
 The project's requirements are listed in the implementation plan,
-[§0 Requirements](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/docs/IMPLEMENTATION_PLAN.md#0-requirements).
-How the code meets each one in 0.26.0:
+[§0 Requirements](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/docs/IMPLEMENTATION_PLAN.md#0-requirements).
+How the code meets each one in 0.27.0:
 
 | Goal | How it is met | Where |
 |---|---|---|
@@ -69,23 +69,25 @@ Two further properties are kept by the test suite: **reproducible builds** (the 
 lock, fsbpyr and uv give the same bytes) and **the same behaviour as in a venv** for every corpus
 app's commands.
 
-## Scope and limits (0.26.0)
+## Scope and limits (0.27.0)
 
-- **Targets:** Linux x86-64 and aarch64 with glibc 2.34 or newer. Each fsbpyr builds for the
-  platform it runs on; there are no cross builds. musl and macOS are not supported.
+- **Targets:** Linux x86-64 and aarch64 with glibc 2.34 or newer, or glibc 2.28 (EL8) for an
+  app built with `--glibc 2.28`, whose launcher is linked against Rocky Linux 8.10's sysroot.
+  Each fsbpyr builds for the platform it runs on; there are no cross builds. musl, macOS and
+  aarch64 kernels with 16K pages are not supported.
 - **Python:** CPython 3.12.15, 3.13.17, 3.14.9 and 3.15.1, one fsbpyr executable per version;
   3.14 is the default. Free-threaded CPython is refused.
 - **Apps:** anything with an entry point that uv can install; a project without a build system,
   a directory of scripts and a single script, packaged from their Python files; the console
   scripts of the tools a requirements file names. Some packages need [settings](User-Settings).
   A file whose shebang names `python2` is not taken for a script (`_SHEBANG_PROGRAM` in
-  [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/loose.py)).
+  [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/loose.py)).
 
 ## Use cases
 
 Every use case below is one the tests establish. Two kinds of test do:
 
-- **The corpus** ([`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/corpus)):
+- **The corpus** ([`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus)):
   65 packaged projects, one console script each. Each app's commands give the same exit code,
   stdout and stderr as in a venv, on every Python and target where its packages have wheels.
   The corpus is organised by field ([Compatibility](Dev-Compatibility#tested-on-real-applications)
@@ -95,8 +97,8 @@ Every use case below is one the tests establish. Two kinds of test do:
   locks, services): each builds a fixture or a directory it writes, and most compare the
   executable's output with what `python3 script.py` or uv prints for the same code. They are
   listed under [By how the code is kept](#by-how-the-code-is-kept). The research behind them is
-  [`docs/use-case-research.md`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/docs/use-case-research.md),
-  written before they were built; the code and these tests are what 0.26.0 does.
+  [`docs/use-case-research.md`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/docs/use-case-research.md),
+  written before they were built; the code and these tests are what 0.27.0 does.
 
 ### By field
 
@@ -138,6 +140,7 @@ Every use case below is one the tests establish. Two kinds of test do:
 
 | Use case | What fsbpyr does | Tested by |
 |---|---|---|
+| **EL8 hosts** (RHEL 8, Rocky Linux 8, AlmaLinux 8; glibc 2.28) | `--glibc 2.28`: the launcher linked against Rocky Linux 8.10's glibc 2.28, `manylinux_2_28` wheels, the release's stub from its companion release `el8-vX.Y.Z` | `tests/e2e/test_el8.py`, `test_el8_use_cases.py` (they need the runtime linked for glibc 2.28); `tests/unit/runtime/test_stubs.py`, `test_rpm.py`, `test_sysroot.py` |
 | **Services under systemd, cron and containers** (every app) | `PYTHONUNBUFFERED` honoured; stdout and stderr line-buffered when they are systemd's journal (`JOURNAL_STREAM`); SIGTERM ends an app that is process 1 with status 143; the cache root found from the passwd home without `HOME` | `tests/e2e/test_unbuffered.py`, `test_pid1.py`; `tests/unit/boot/test_service.py` |
 | **Requirements files with `-e` local packages and VCS pins** | `-e` paths installed as regular packages with a warning; commit-pinned VCS lines and `#sha256=` URLs count as pinned; with `--strict` or `--hash` lines, VCS lines are refused early | `tests/e2e/test_build.py`; `tests/unit/builder/test_project_and_staging.py` |
 | **pyproject apps without a build system** (`uv init --no-package`, Poetry `package-mode = false`, PDM `distribution = false`) | a wheel of the project's Python files under `_fsbpyr_scripts/`, written by fsbpyr; scripts run as `uv run main.py` runs them | `tests/e2e/test_scripts.py` (fixture `scripts`); `tests/unit/builder/test_loose.py`, `tests/unit/test_poetry1.py` |
@@ -168,4 +171,4 @@ Every use case below is one the tests establish. Two kinds of test do:
 | **scripts root** | `_fsbpyr_scripts`, the reserved top-level package under which the Python files of a project without a build system, a directory of scripts or a single script are stored |
 | **tool binary** | an executable built from a directory that holds only a requirements file, whose commands are the named tools' scripts |
 | **corpus** | the 65 real applications in `tests/corpus` |
-| **D1, D2, ...** | numbered design decisions, cited in code comments and on some pages; defined in the implementation plan's [§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/docs/IMPLEMENTATION_PLAN.md#2-key-decisions) |
+| **D1, D2, ...** | numbered design decisions, cited in code comments and on some pages; defined in the implementation plan's [§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/docs/IMPLEMENTATION_PLAN.md#2-key-decisions) |

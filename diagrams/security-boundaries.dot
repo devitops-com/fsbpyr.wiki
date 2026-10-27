@@ -1,4 +1,4 @@
-// Trust boundaries of fsbpyr v0.26.0 and where each check runs. Numbers in brackets are the
+// Trust boundaries of fsbpyr v0.27.0 and where each check runs. Numbers in brackets are the
 // checks the Dev-Security page lists under "Where each check happens".
 digraph security_boundaries {
   graph [fontname="Helvetica" fontsize=11 rankdir=TB bgcolor="white" pad=0.3 nodesep=0.35 ranksep=0.5];
@@ -10,6 +10,8 @@ digraph security_boundaries {
     index [label="package index\n(wheels, sdists)" fillcolor="#f3eefb" color="#7a5aa5"];
     uv [label="uv on PATH" fillcolor="#f3eefb" color="#7a5aa5"];
     pbs [label="python-build-standalone\narchive" fillcolor="#f3eefb" color="#7a5aa5"];
+    sysroot [label="sysroot packages\n(Debian 12; Rocky Linux 8.10\nfor glibc 2.28)" fillcolor="#f3eefb" color="#7a5aa5"];
+    companion [label="companion release el8-vX.Y.Z\n(glibc 2.28 stubs,\nSHA256SUMS-glibc2.28)" fillcolor="#f3eefb" color="#7a5aa5"];
   }
 
   subgraph cluster_build {
@@ -19,6 +21,7 @@ digraph security_boundaries {
     runtime [label="runtime in fsbpyr's cache\n(stub, stdlib, runtime.json)" fillcolor="#eaf5ea" color="#3d8b3d"];
     staging [label="staging install\n(uv, from the lock)"];
     build [label="fsbpyr build"];
+    el8stub [label="glibc 2.28 stub beside fsbpyr\nor in its downloads/" fillcolor="#eaf5ea" color="#3d8b3d"];
   }
 
   subgraph cluster_transit {
@@ -40,6 +43,9 @@ digraph security_boundaries {
   }
 
   pbs -> runtime_build [label="[1] pinned SHA-256"];
+  sysroot -> runtime_build [label="[1] pinned SHA-256"];
+  companion -> el8stub [label="[13] listed SHA-256,\nruntime id; kept"];
+  el8stub -> build [label="[13] runtime id"];
   runtime_build -> runtime [label="[2] digests recorded"];
   runtime -> build [label="[2] digests checked"];
   index -> staging [label="[3]"];

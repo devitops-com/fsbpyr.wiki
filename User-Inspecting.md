@@ -14,12 +14,12 @@ and every option, using the `pandas-csv` corpus app built in [Building an app](U
 ```console
 $ fsbpyr inspect dist/corpus-pandas-csv
 app        corpus-pandas-csv 1.0.0
-built with fsbpyr 0.26.0-86a90822
+built with fsbpyr 0.27.0-bdc2e0ed
 python     3.14.9, glibc >= 2.34
-uv         0.13.5
+uv         0.13.6
 size       65.1 MB, 5 distributions
 compressed zstd 9, native files zstd 9
-digest     c31c0801e55101a42adfca26a4da7651a62b8779e99710d299edc3ff4cb41101
+digest     e25687d785a30180c72294861f95bb6ab7a89096366fb18d662d020cdf8eedb6
 toolchain  clang version 23.1.3
            clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)
            GCC: (Debian 12.2.0-14+deb12u1) 12.2.0
@@ -55,15 +55,15 @@ stored bytes (without the trailer):
   zero padding to the 64 KiB boundary        32,471
   payload header                                208
   index and string tables                   564,860
-  blob alignment padding                      8,153
-  standard library and boot modules       6,745,531
+  blob alignment padding                      8,129
+  standard library and boot modules       6,748,362
   distribution              code      sources    resources      natives
-  corpus-pandas-csv          575           85          165            0
+  corpus-pandas-csv          575           81          165            0
   numpy                3,773,956    1,736,336      939,171   10,938,359
   pandas               9,752,976    3,964,555      122,171    5,165,346
-  python-dateutil        125,426       63,356      156,106            0
+  python-dateutil        125,426       64,121      156,106            0
   six                     18,007        8,762          671            0
-  total                                  65,056,295
+  total                                  65,059,863
 ```
 
 | Line | Meaning |
@@ -71,6 +71,7 @@ stored bytes (without the trailer):
 | `app` | the project's name and version, and in brackets the git revision it was built from when the build recorded one, in the form of `fsbpyr --version` (`1.0.0 (untagged-4f9771de)`) |
 | `built with` | the fsbpyr that built it, in the form `fsbpyr --version` prints |
 | `python` | the embedded CPython, and the oldest glibc the executable starts on |
+| `baseline` | only for an app built with `--glibc 2.28`: `glibc 2.28`, the glibc it was built for ([Building for EL8](User-Building#building-for-el8-glibc-228)) |
 | `uv` | the uv that installed the distributions (needed to reproduce the build) |
 | `size` | file size and number of distributions |
 | `compressed` | the zstd level, and how native files are compressed (`xz -6` after `--best-compression`) |
@@ -89,7 +90,8 @@ stored bytes (without the trailer):
 
 The glibc shown is the newest glibc symbol version that the launcher and the bundled native
 files use, so the oldest glibc the executable starts on. The launcher needs 2.34, so an app
-without native files shows `glibc >= 2.34`.
+without native files shows `glibc >= 2.34`. An app built with `--glibc 2.28` never shows less
+than `glibc >= 2.28`, even where its launcher uses only older symbol versions.
 
 ## Options
 
@@ -106,11 +108,11 @@ without native files shows `glibc >= 2.34`.
 ```console
 $ fsbpyr inspect --verify dist/corpus-pandas-csv
 ...
-digest     c31c0801e55101a42adfca26a4da7651a62b8779e99710d299edc3ff4cb41101 verified
-sha256     00bb1d277576039115bf37bcf7b8429e69fe67e814114c7f1f1a5e2810c39d76
+digest     e25687d785a30180c72294861f95bb6ab7a89096366fb18d662d020cdf8eedb6 verified
+sha256     b449ca5fd22d06c1907d1ab7ed22e699b74828cefc97f96def2d26d0703332fb
 ...
 $ sha256sum dist/corpus-pandas-csv
-00bb1d277576039115bf37bcf7b8429e69fe67e814114c7f1f1a5e2810c39d76  dist/corpus-pandas-csv
+b449ca5fd22d06c1907d1ab7ed22e699b74828cefc97f96def2d26d0703332fb  dist/corpus-pandas-csv
 ```
 
 `digest` is fsbpyr's own, checked at every start. `sha256` is the plain hash that `sha256sum`
@@ -119,7 +121,7 @@ stays fast.
 
 ### `--json`
 
-For scripts. The top-level keys in 0.26.0:
+For scripts. The top-level keys in 0.27.0:
 
 ```
 all_modules  app  build_info  built_with  digest  digest_covers  distributions  entry
@@ -129,10 +131,11 @@ toolchain  uv  verified
 ```
 
 An executable of several commands also has `commands`, a mapping of each command's name to its
-target, and its `entry` is the table of `name=target` lines. With `--files` there is also
+target, and its `entry` is the table of `name=target` lines. `glibc_baseline` is `2.34` for an
+app built the default way and `2.28` for one built with `--glibc 2.28`. With `--files` there is also
 `files`, the list `--files` prints.
 
-`schema` is the number of the JSON format, 1 in 0.26.0. `build_info` holds the build information recorded in
+`schema` is the number of the JSON format, 1 in 0.27.0. `build_info` holds the build information recorded in
 the file (project, lock, settings, runtime, git commit and more), described in
 [Executable format](Dev-Executable-Format). For example, the glibc check from
 [Building an app](User-Building#--strict):
@@ -161,7 +164,7 @@ files: 2484
 Every executable statically links third-party libraries (OpenSSL, libffi, libedit, ncurses,
 expat, mpdecimal, SQLite, zlib, liblzma, zstd, bzip2, libuuid and the HACL\* code of the hash
 modules) and holds fsbpyr's launcher and boot modules. Their licence texts travel inside the
-executable, except zstd's in an executable for Python 3.12 or 3.13 in 0.26.0. `--licenses`
+executable, except zstd's in an executable for Python 3.12 or 3.13 in 0.27.0 ([#56](https://github.com/devitops-com/fsbpyr/issues/56)). `--licenses`
 prints them, then the notices each distribution ships:
 
 ```console

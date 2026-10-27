@@ -30,7 +30,7 @@ digraph G {
   "Build driver" -> "Locks of other tools, inferred dependencies" [label="3" penwidth=1.55 color="#c8c8c8" fontcolor="#999999"];
   "Build driver" -> "Project, settings, Python version" [label="3" penwidth=1.55 color="#c8c8c8" fontcolor="#999999"];
   "Build driver" -> "Recording provenance" [label="2" penwidth=1.30 color="#c8c8c8" fontcolor="#999999"];
-  "Build driver" -> "Shared helpers" [label="1" penwidth=1.05 color="#c8c8c8" fontcolor="#999999"];
+  "Build driver" -> "Shared helpers" [label="2" penwidth=1.30 color="#c8c8c8" fontcolor="#999999"];
   "Build driver" -> "Staging with uv" [label="1" penwidth=1.05 color="#c8c8c8" fontcolor="#999999"];
   "Build driver" -> "Static import check" [label="1" penwidth=1.05 color="#c8c8c8" fontcolor="#999999"];
   "Build driver" -> "What the app contains and needs" [label="5" penwidth=2.05 color="#c8c8c8" fontcolor="#999999"];
@@ -45,6 +45,7 @@ digraph G {
   "Commands, scripts and tools" -> "Locks of other tools, inferred dependencies" [label="2" penwidth=1.30];
   "Commands, scripts and tools" -> "Project, settings, Python version" [label="3" penwidth=1.55];
   "Commands, scripts and tools" -> "Recording provenance" [label="1" penwidth=1.05];
+  "Commands, scripts and tools" -> "Shared helpers" [label="1" penwidth=1.05 color="#c8c8c8" fontcolor="#999999"];
   "Commands, scripts and tools" -> "Static import check" [label="1" penwidth=1.05];
   "Commands, scripts and tools" -> "What the app contains and needs" [label="2" penwidth=1.30];
   "Compiling to bytecode" -> "What the app contains and needs" [label="1" penwidth=1.05];
@@ -56,6 +57,7 @@ digraph G {
   "Project, settings, Python version" -> "payload" [label="1" penwidth=1.05];
   "Project, settings, Python version" -> "runtime" [label="2" penwidth=1.30];
   "Reading executables" -> "Recording provenance" [label="1" penwidth=1.05];
+  "Reading executables" -> "Shared helpers" [label="1" penwidth=1.05 color="#c8c8c8" fontcolor="#999999"];
   "Reading executables" -> "What the app contains and needs" [label="3" penwidth=1.55];
   "Reading executables" -> "boot" [label="1" penwidth=1.05];
   "Reading executables" -> "payload" [label="6" penwidth=2.30];
@@ -67,6 +69,7 @@ digraph G {
   "Staging with uv" -> "Locks of other tools, inferred dependencies" [label="2" penwidth=1.30];
   "Staging with uv" -> "Project, settings, Python version" [label="1" penwidth=1.05];
   "Staging with uv" -> "Recording provenance" [label="1" penwidth=1.05];
+  "Staging with uv" -> "Shared helpers" [label="1" penwidth=1.05 color="#c8c8c8" fontcolor="#999999"];
   "Staging with uv" -> "What the app contains and needs" [label="1" penwidth=1.05];
   "Static import check" -> "Commands, scripts and tools" [label="2" penwidth=1.30];
   "Static import check" -> "Project, settings, Python version" [label="1" penwidth=1.05];
@@ -83,7 +86,7 @@ digraph G {
   "runtime" -> "Command line and dispatch" [label="1" penwidth=1.05];
   "runtime" -> "Compiling to bytecode" [label="2" penwidth=1.30];
   "runtime" -> "Recording provenance" [label="1" penwidth=1.05];
-  "runtime" -> "Shared helpers" [label="6" penwidth=2.30 color="#c8c8c8" fontcolor="#999999"];
+  "runtime" -> "Shared helpers" [label="9" penwidth=3.00 color="#c8c8c8" fontcolor="#999999"];
   "runtime" -> "Tool upkeep" [label="1" penwidth=1.05];
   "runtime" -> "boot" [label="3" penwidth=1.55];
   "runtime" -> "payload" [label="9" penwidth=3.00];

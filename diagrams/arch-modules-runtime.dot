@@ -36,6 +36,7 @@ digraph G {
   "selfupdate" [fillcolor="#f2f2f2" color="#999999" fontcolor="#555555"];
   "system" [fillcolor="#f2f2f2" color="#999999" fontcolor="#555555"];
   "targets" [fillcolor="#f2f2f2" color="#999999" fontcolor="#555555"];
+  "text" [fillcolor="#f2f2f2" color="#999999" fontcolor="#555555"];
   "vcs" [fillcolor="#f2f2f2" color="#999999" fontcolor="#555555"];
   "assemble" -> "runtime.registry";
   "build" -> "runtime.pbs";
@@ -59,6 +60,7 @@ digraph G {
   "runtime.pbs" -> "compat";
   "runtime.pbs" -> "runtime.hold";
   "runtime.pbs" -> "runtime.pins";
+  "runtime.pbs" -> "text";
   "runtime.registry" -> "boot._fsbpyr_rt.gc";
   "runtime.registry" -> "fsbpyr";
   "runtime.registry" -> "payload.convert";
@@ -81,9 +83,11 @@ digraph G {
   "runtime.stdlib" -> "payload.format";
   "runtime.stdlib" -> "payload.spec";
   "runtime.stdlib" -> "runtime.pbs";
+  "runtime.stdlib" -> "text";
   "runtime.stub" -> "runtime.ar";
   "runtime.stub" -> "runtime.pbs";
   "runtime.stub" -> "runtime.toolchain";
+  "runtime.stub" -> "text";
   "runtime.stubs" -> "dispatch";
   "runtime.stubs" -> "runtime.pins";
   "runtime.stubs" -> "runtime.registry";

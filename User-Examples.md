@@ -1,15 +1,17 @@
 # Worked examples
 
 fsbpyr is tested on a corpus of 65 small applications in
-[`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/corpus). Each one uses
+[`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus). Each one uses
 real libraries the way real code does. The corpus test builds each app, runs its commands both
 in a virtual environment and as the built executable, and requires the same exit code, output
 and errors. This page shows how to try a corpus app yourself, walks through six of them, maps every
 app to the use case it stands for, and lists the examples of scripts, several commands and
 other locks that the other pages take from fsbpyr's test fixtures and end-to-end tests.
 
-All outputs on this page and the other User Guide pages come from fsbpyr 0.26.0 (the released
-`fsbpyr-3.14-x86_64-linux-gnu`) with uv 0.13.5 on x86-64 Linux, on 2026-10-27. Paths are
+All outputs on this page and the other User Guide pages come from fsbpyr 0.27.0 (the released
+`fsbpyr-3.14-x86_64-linux-gnu`) with uv 0.13.6 on x86-64 Linux, on 2026-10-27. That uv is not
+the 0.13.5 the release was built with, so every build also printed the warning that says so;
+the outputs leave it out ([Building](User-Building#a-first-build) shows it). Paths are
 shortened to `...`.
 
 ## Trying a corpus app
@@ -18,7 +20,7 @@ Each app is a complete project: `pyproject.toml`, `uv.lock`, `src/`, and `comman
 commands the test runs). Copy one out of a checkout and build it:
 
 ```sh
-git clone --depth 1 --branch v0.26.0 https://github.com/devitops-com/fsbpyr.git
+git clone --depth 1 --branch v0.27.0 https://github.com/devitops-com/fsbpyr.git
 cp -r fsbpyr/tests/corpus/pandas-csv . && cd pandas-csv
 fsbpyr build --python 3.14
 cat commands.toml        # what to run: here argv = ["work/sales.csv"]
@@ -32,7 +34,7 @@ dist/corpus-pandas-csv work/sales.csv
 
 ## 1. A data tool with no settings: `pandas-csv`
 
-[`tests/corpus/pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/corpus/pandas-csv)
+[`tests/corpus/pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus/pandas-csv)
 reads a CSV file and sums it by group:
 
 ```python
@@ -50,7 +52,7 @@ It needs no `[tool.fsbpyr]` table. The build and its output are on
 
 ## 2. A web app with templates: `flask-jinja`
 
-[`tests/corpus/flask-jinja`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/corpus/flask-jinja)
+[`tests/corpus/flask-jinja`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus/flask-jinja)
 renders a Jinja template and serves a static file, both kept next to its package. Without
 `fs-packages = ["corpus_flask"]` the build succeeds but the app answers 500 with
 `TemplateNotFound`; with it, it answers `<p>Hello Ada!</p>`. The full before and after is on
@@ -58,7 +60,7 @@ renders a Jinja template and serves a static file, both kept next to its package
 
 ## 3. Machine learning with worker processes: `sklearn`
 
-[`tests/corpus/sklearn`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/corpus/sklearn)
+[`tests/corpus/sklearn`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus/sklearn)
 loads scikit-learn's bundled datasets and runs cross-validation and a random forest with
 `n_jobs=2`. It needs two settings, and its `pyproject.toml` says why:
 
@@ -78,7 +80,7 @@ What happens without `interpreter-reexec` is on
 
 ## 4. A library the target must provide: `boosting`
 
-[`tests/corpus/boosting`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/corpus/boosting)
+[`tests/corpus/boosting`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus/boosting)
 trains xgboost and lightgbm models. lightgbm's library needs GNU OpenMP (`libgomp.so.1`), which
 its wheel does not bundle, so the build stops until the project allows it, and both packages
 load their libraries with ctypes from paths built from `__file__`:
@@ -108,7 +110,7 @@ names a library that no extension module loads.
 
 ## 5. A web service with no settings: `fastapi`
 
-[`tests/corpus/fastapi`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/corpus/fastapi)
+[`tests/corpus/fastapi`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus/fastapi)
 runs FastAPI with pydantic through its test client, then serves it with uvicorn (uvloop,
 httptools, websockets) on 127.0.0.1 and talks to it over TCP. No settings:
 
@@ -136,7 +138,7 @@ uvicorn stopped True
 
 ## 6. A developer tool compiled with mypyc: `black`
 
-[`tests/corpus/black`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/corpus/black)
+[`tests/corpus/black`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus/black)
 runs black itself. black ships modules compiled with mypyc, which are native extensions, and its
 `blib2to3` reads `Grammar.txt` next to its `__file__`. Without a setting the build's smoke test
 fails:
@@ -144,21 +146,19 @@ fails:
 ```console
 $ fsbpyr build --python 3.14 -o dist/no-setting
 ...
-fsbpyr: smoke-testing .../black/dist/.no-setting.kmhzsubr.tmp
+fsbpyr: smoke-testing .../black/dist/.no-setting.w1t9bwe3.tmp
 fsbpyr: error: smoke test of the new .../black/dist/no-setting failed (exit 1):
 Traceback (most recent call last):
   ...
+  File "src/blib2to3/pgen2/pgen.py", line 27, in __init__
 FileNotFoundError: [Errno 2] No such file or directory: '~/.cache/corpus-black/runtime/b4b966c88bfa50abd0c3502368deddcd/site/blib2to3/Grammar.txt'
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  ...
-_fsbpyr.CacheError: cannot extract native code for black into ~/.cache/corpus-black: [Errno 2] No such file or directory: '~/.cache/corpus-black/runtime/b4b966c88bfa50abd0c3502368deddcd/site/blib2to3/Grammar.txt'; set FSBPYR_CACHE_DIR to a writable directory
+fsbpyr: ~/.cache/corpus-black/runtime/b4b966c88bfa50abd0c3502368deddcd/site/blib2to3/Grammar.txt is missing from the native cache, which holds the compiled files of a package only; blib2to3 reads files next to its __file__: rebuild with --fs-package blib2to3
 ```
 
-The message suggests the cache directory, but the missing file is a data file of `blib2to3`
-(the path ends in `site/blib2to3/Grammar.txt`): the fix is `fs-packages = ["blib2to3"]`. With it:
+The compiled modules of black and blib2to3 are extracted into the app's cache, so their
+`__file__` points there, and only the compiled files are extracted. fsbpyr's note names the
+package and the option, `--fs-package blib2to3`; the corpus app sets it as
+`fs-packages = ["blib2to3"]` in `[tool.fsbpyr]`. With it:
 
 ```console
 $ dist/corpus-black --version
@@ -194,10 +194,11 @@ fsbpyr's test fixtures, or the case of one of its end-to-end tests:
 
 | Example | Source in the repository | Shown on |
 |---|---|---|
-| Two console scripts, one executable with a link per command | [`tests/fixtures/projects/multi`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/fixtures/projects/multi) | [Building](User-Building#several-commands-in-one-executable) |
-| A Poetry 2 project with `package-mode = false` and its `poetry.lock` | [`tests/fixtures/projects/foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/fixtures/projects/foreign/poetry2) | [Building](User-Building#locks-from-poetry-pdm-and-pipenv) |
-| A script with a `Pipfile` and `Pipfile.lock` | [`tests/fixtures/projects/foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/fixtures/projects/foreign/pipenv) | [Building](User-Building#locks-from-poetry-pdm-and-pipenv) |
-| A `uv init --no-package` project: `main.py`, `utils.py`, `helpers/` | [`tests/fixtures/projects/scripts`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/fixtures/projects/scripts) | [Scripts and tools](User-Scripts#projects-without-a-build-system) |
-| A directory of four scripts, a local library, `FSBPYR_INSTALL_LINKS` | [`tests/e2e/test_loose_directory.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/tests/e2e/test_loose_directory.py) | [Scripts and tools](User-Scripts#a-directory-of-scripts) |
-| One script with a PEP 723 block and a sibling module | [`tests/e2e/test_single_script.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/tests/e2e/test_single_script.py) | [Scripts and tools](User-Scripts#a-single-script) |
-| flake8 built from a `pip freeze` | [`tests/e2e/test_tool_binary.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/tests/e2e/test_tool_binary.py) | [Scripts and tools](User-Scripts#a-tool-from-its-requirements-file) |
+| Two console scripts, one executable with a link per command | [`tests/fixtures/projects/multi`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/fixtures/projects/multi) | [Building](User-Building#several-commands-in-one-executable) |
+| A Poetry 2 project with `package-mode = false` and its `poetry.lock` | [`tests/fixtures/projects/foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/fixtures/projects/foreign/poetry2) | [Building](User-Building#locks-from-poetry-pdm-and-pipenv) |
+| A script with a `Pipfile` and `Pipfile.lock` | [`tests/fixtures/projects/foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/fixtures/projects/foreign/pipenv) | [Building](User-Building#locks-from-poetry-pdm-and-pipenv) |
+| A `uv init --no-package` project: `main.py`, `utils.py`, `helpers/` | [`tests/fixtures/projects/scripts`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/fixtures/projects/scripts) | [Scripts and tools](User-Scripts#projects-without-a-build-system) |
+| A directory of four scripts, a local library, `FSBPYR_INSTALL_LINKS` | [`tests/e2e/test_loose_directory.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tests/e2e/test_loose_directory.py) | [Scripts and tools](User-Scripts#a-directory-of-scripts) |
+| One script with a PEP 723 block and a sibling module | [`tests/e2e/test_single_script.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tests/e2e/test_single_script.py) | [Scripts and tools](User-Scripts#a-single-script) |
+| pandas-csv and `hello` built for EL8 (glibc 2.28), run in `rockylinux:8` and `almalinux:8` | [`tests/corpus/pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus/pandas-csv) | [Building for EL8](User-Building#building-for-el8-glibc-228) |
+| flake8 built from a `pip freeze` | [`tests/e2e/test_tool_binary.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tests/e2e/test_tool_binary.py) | [Scripts and tools](User-Scripts#a-tool-from-its-requirements-file) |

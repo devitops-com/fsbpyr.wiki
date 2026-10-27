@@ -1,7 +1,7 @@
 # Launcher
 
 The launcher is the native program at the start of every executable fsbpyr builds. This page
-describes it as of fsbpyr v0.26.0: what it is, what it does from `execve` until it hands control
+describes it as of fsbpyr v0.27.0: what it is, what it does from `execve` until it hands control
 to the Python boot code, what it never does, how it is compiled and linked, and then each C
 source file in [`src/fsbpyr/launcher/`][dir] in turn: its purpose, its main functions, the data it
 reads and writes, the rules it enforces, and how it works with the other files. The bytes it
@@ -18,15 +18,23 @@ others). The loader maps only the stub's `PT_LOAD` segments, so the appended pay
 until the launcher reads it.
 
 The stub is built once per runtime, by `fsbpyr runtime build` (`build_runtime` in
-[`runtime/registry.py`][registry]), and every app built for that runtime gets the same stub:
-`build_info`'s `stub_sha256` (`stub_digest` in
-[`assemble.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/assemble.py)) is
+[`runtime/registry.py`][registry]). A runtime is one Python on one target for one glibc
+baseline: 2.34, the default, or 2.28 for EL8 hosts (`fsbpyr runtime build --glibc 2.28`, which
+links the stub against Rocky Linux 8.10's glibc; see the sysroot in
+[How it is compiled and linked](#how-it-is-compiled-and-linked)). Every app built for a runtime
+gets the same stub: `build_info`'s `stub_sha256` (`stub_digest` in
+[`assemble.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/assemble.py)) is
 the same in every app built by the same fsbpyr release for the same Python, target and glibc
-baseline, since a released fsbpyr builds with the stub inside its own payload
-([`runtime/registry.py`][registry]). Four apps that the 0.26.0 release built for CPython 3.14.9
-on x86-64 have the same `stub_sha256` and a stub of 20,939,049 bytes (19.97 MiB)
-(`fsbpyr inspect --json`, `sizes`, 2026-10-27). The stub records the runtime id it was linked as
-(see [How it is compiled and linked](#how-it-is-compiled-and-linked)). The C sources are
+baseline. A released fsbpyr builds an app for the default baseline with its own stub, the bytes
+before its own payload (`Runtime.from_executable` in [`runtime/registry.py`][registry]), and an
+app for glibc 2.28 with the glibc 2.28 stub of its companion release `el8-vX.Y.Z`
+([`runtime/stubs.py`][stubs], see the recorded id below). The 0.27.0 release's executable for
+CPython 3.14.9 on x86-64 (`fsbpyr-3.14-x86_64-linux-gnu`) has a stub of 20,939,049 bytes
+(19.97 MiB), counted from its trailer's `payload_offset` with the stub's zero tail counted as
+padding, as `fsbpyr inspect --json`'s `sizes` counts it (2026-10-27); the apps it builds for
+the default baseline get the same bytes before their payload, so the same `stub_sha256`. The
+stub records the runtime id it was linked as (see
+[How it is compiled and linked](#how-it-is-compiled-and-linked)). The C sources are
 package data of `fsbpyr.launcher`: [`runtime/stub.py`][stub] reads them through
 `importlib.resources`, so an fsbpyr executable can build a runtime from the copy inside its own
 payload.
@@ -112,6 +120,7 @@ executable `sys.executable` is the app (the `executable` row above).
 | 70 | `fsbpyr: cannot start <path>: <reason>` | any of steps 1 to 6 and 9 to 11 fails (`fatal()` in `main.c`); `<path>` is the executable's path, or `executable` if it could not be read |
 | 70 | `fsbpyr: refusing to start: <N> copies of this app are running already, as many as this machine allows at once (does the app keep starting itself?); if it needs more, set FSBPYR_MAX_INSTANCES to a higher number` | step 7: every slot is taken |
 | 0 | none | step 7 in a background collection (`FSBPYR_GC=background`): every slot is taken, and the collection waits for another day |
+| 70 | `fsbpyr: cannot start <path>: refusing cache directory <dir>: owned by another user`, or `...: other users may write to it` | after step 13: the boot code extracts files to the native cache (an extension it imports, an fs-package, a resource asked for as a path, a bundled library), and the C code finds a directory `<dir>` on the way to the cache root, or in the cache, that another user owns or may write to; the boot code ends the start ([module.c](#modulec)) |
 | CPython's | CPython's | a `PyStatus` error from `Py_PreInitialize`, a `PyConfig_Set*` call or `Py_InitializeFromConfig`: `Py_ExitStatusException` ends the process |
 | 99 | the sanitizer's report | only in the sanitized test variant: an AddressSanitizer or UndefinedBehaviorSanitizer finding (`__asan_default_options`, `__ubsan_default_options` in `main.c`); neither Python (1) nor the launcher (70) uses it |
 | any other | | what `Py_RunMain()` returns: the boot code's and the app's exit status |
@@ -169,9 +178,29 @@ builds a runtime.
   libraries are LLVM bitcode; `PbsDist.llvm_major` reads it from `PYTHON.json`), trying
   `clang-N` for ten versions from that major up and then plain `clang`, each with an `ld.lld-N`
   or `ld.lld` on the search path or next to it. `--clang` names one explicitly.
-- **Sysroot.** The link uses a pinned glibc sysroot (Debian 12, glibc 2.36, per target triple,
-  from `pins.sysroot_for`) through `--sysroot`; [`glibc.c`](#glibcc) keeps the stub within
-  glibc 2.34 all the same.
+- **Sysroot.** The link uses a pinned glibc sysroot through `--sysroot`, the one
+  `pins.sysroot_for(triple, baseline)` gives for the target triple and the runtime's glibc
+  baseline ([`runtime/pins.py`][pins]); `fetch_sysroot` ([`runtime/sysroot.py`][sysroot])
+  downloads its packages once, checks each against its pinned SHA-256 and extracts them into the
+  cache's `sysroots/<identity>`.
+  - For the default baseline, 2.34: Debian 12's `libc6`, `libc6-dev` (glibc 2.36),
+    `libgcc-s1`, `libgcc-12-dev` (gcc 12) and `linux-libc-dev` (Linux 6.1).
+    [`glibc.c`](#glibcc) keeps the stub within glibc 2.34 all the same.
+  - For glibc 2.28 (`fsbpyr runtime build --glibc 2.28`, `EL8_SYSROOTS`): Rocky Linux 8.10's
+    `glibc`, `glibc-devel`, `glibc-headers` (2.28), `kernel-headers` (4.18), `libgcc` and
+    `gcc` (8.5.0), RPMs pinned by URL and SHA-256; pins.py's comment says that only the `gcc`
+    package has `crtbeginS.o`, `libgcc.a` and `libgcc_eh.a`. [`runtime/rpm.py`][rpm] turns an
+    RPM's payload (an xz-compressed cpio archive) into a tar archive, which `sysroot.py`
+    extracts as it extracts a Debian package, leaving out programs, data, configuration and
+    glibc's character-set converters; the links `lib` and `lib64` to `usr/lib` and `usr/lib64`
+    that EL8's filesystem package makes are added, since the linker scripts name
+    `/lib64/libc.so.6` (and on aarch64 the loader below `/lib`). The stub links against glibc
+    2.28 and gcc 8's libgcc, and needs no glibc symbol newer than 2.28
+    (`tests/e2e/test_baseline.py` checks it).
+
+  The compile and link flags below are the same for both baselines: `stub_command` takes the
+  sysroot from the toolchain, so only `--sysroot` and the sysroot's `-ffile-prefix-map` name
+  another directory. [Runtime modules](Dev-Runtime-Modules#sysroot) describes the extraction.
 - **Sources.** `LAUNCHER_SOURCES` are the ten `.c` files (`main.c`, `payload.c`, `module.c`,
   `integrity.c`, `parallel.c`, `cache.c`, `due.c`, `slots.c`, `way.c`, `glibc.c`);
   `LAUNCHER_FILES` adds the nine headers (`launcher.h`, `payload.h`, `integrity.h`,
@@ -205,10 +234,14 @@ builds a runtime.
 - **Stack frames.** Any line of the compiler's or linker's output that mentions a
   `stack frame size` fails the build (`StubBuildError`): with LTO the frames are sized again at
   the link, where only a warning says so. Every other warning is passed back and printed.
+- **A failed link** raises `StubBuildError` with the end of the output: at most its last 4000
+  characters, starting at a line boundary, after a note of how many earlier lines were left out
+  (`tail_lines` in [`text.py`][text]).
 - **Identity.** `launcher_digest` is the SHA-256 over every file of `LAUNCHER_FILES` (name and
   content) and the flags; `runtime_id` in `registry.py` hashes it with the PBS pin, the sysroot
   and the layout version into the runtime's id, `cp<python>-<triple>-<12 hex digits>`. A change
-  to a source or a flag gives a new runtime.
+  to a source or a flag gives a new runtime. The sysroot's identity is its pin's name and a
+  digest of its packages' SHA-256, so the stubs of the two baselines never share an id.
 - **The recorded id.** `build_runtime` passes that id to `build_stub` as `identity`, which
   `stub_command` compiles in as `-DFSBPYR_RUNTIME_ID="<id>"`. The define is not one of the
   hashed flags, since the id is what it carries (a unit test,
@@ -218,10 +251,33 @@ builds a runtime.
   time. `stub_identity` in `stub.py` reads it back out of a file: the text after
   `fsbpyr-stub-identity=` up to the next NUL, or `None` for a file that has none. A build that
   is handed a stub it did not link uses it to prove the stub is the one of its own launcher
-  sources, Python and target, and refuses a stub whose recorded id is not the runtime id it
-  computes. In this release only the glibc 2.28 (EL8) stubs are handed to a build that way,
-  which this wiki does not cover yet. A cached runtime is checked by its digests instead,
-  and the runtime embedded in a released fsbpyr by that executable's own integrity check.
+  sources, Python, target and sysroot, and refuses a stub whose recorded id is not the runtime
+  id it computes.
+- **The glibc 2.28 stub of a release.** A released fsbpyr carries the runtime of the default
+  baseline only. For `fsbpyr build --glibc 2.28` it pairs its own standard library, which does
+  not depend on the sysroot, with a glibc 2.28 stub (`paired` in [`runtime/stubs.py`][stubs]),
+  and takes that stub, the asset `fsbpyr-stub-3.X-<target>-glibc2.28`, from the first of:
+  1. a file of that name, or of that name with `.xz`, beside the fsbpyr executable (in the
+     directory of the path it was run by, or of its real path), for machines that cannot reach
+     GitHub;
+  2. the copy kept in the cache, `downloads/<asset>-<tag>`;
+  3. a download of `<asset>.xz` from the companion release `el8-vX.Y.Z` of its own tag
+     (`release_stub_tag` in `vcs.py`; under `$FSBPYR_RELEASE_DOWNLOADS` if set), whose
+     SHA-256 must be the one that release's `SHA256SUMS-glibc2.28` lists for the asset; it is
+     then kept in the cache.
+
+  Whichever it is, its recorded id must be the runtime id this fsbpyr computes for its launcher
+  sources, Python, target and the EL8 sysroot (`_checked`): a placed or downloaded stub that
+  records another id (another Python, the default baseline, launcher sources or pins of another
+  release) or none is refused with a message that names the asset and the release to take it
+  from, and a cached copy whose id differs is downloaded again. A file larger than 256 MiB is
+  no stub. A tag without a companion release, or one that lists no stub for this Python, fails
+  the build with a message that says to place the asset beside the executable. A developer
+  build has no release to fetch from: it uses a cached runtime that
+  `fsbpyr runtime build --glibc 2.28` built. A cached runtime is checked by its digests
+  instead, and the runtime embedded in a released fsbpyr by that executable's own integrity
+  check. After `fsbpyr self update`, stubs placed beside the executable are named in a warning,
+  since they belong to the old release.
 - **Sanitized variant.** With `sanitize=True` the compile drops `-O2`, `-flto=full` and
   `-D_FORTIFY_SOURCE=2`, adds `-O1 -fsanitize=address,undefined` and
   `-fno-sanitize-recover=undefined -fno-omit-frame-pointer -g`, and the link drops `-s`. Its
@@ -237,7 +293,8 @@ Compile-time guards in the sources: `format.h` stops on a big-endian target, `mo
 free-threaded CPython (`Py_GIL_DISABLED`: `read()` shares the process's zstd decoder, which the
 GIL serializes), `main.c` without `FSBPYR_BYTECODE_MAGIC`, and `glibc.c` on an architecture other
 than x86-64 and aarch64. `glibc.c` compiles its `_dl_find_object` wrapper only where the
-sysroot's `<link.h>` declares it ([below](#glibcc)).
+sysroot's `<link.h>` declares it: in the Debian 12 sysroot, not in the EL8 one
+([below](#glibcc)).
 
 ## Source files
 
@@ -644,10 +701,25 @@ record (`corrupt executable payload: <reason> <index>`), a directory of another 
 system error, `MemoryError` for memory. The first sync into a tree asks to hold it; the lock's
 descriptor is kept in a list for the process's life, and taken again if the app closed it.
 
+**A refused cache directory ends the start.** The C code finds the refusal and words it:
+`fsb_cache_sync` refuses a way to the cache root that another user owns or may write to
+(`fsb_way_check`), and a directory of the cache that is not the user's. The boot code decides
+what it means. `NativeCache.extract` in the boot code's
+[`_fsbpyr_rt/native.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/boot/_fsbpyr_rt/native.py),
+through which the import of an extension, an fs-package, a resource asked for as a path and a
+bundled library extract their files, calls `sync` and takes a `CacheError` whose message starts
+with `refusing cache directory ` as a refused start (D41): it flushes `sys.stdout` and
+`sys.stderr`, writes `fsbpyr: cannot start <path>: <message>` (the `executable` of `info()`, as
+`fatal()` names it) straight to descriptor 2 and ends the process with `os._exit(70)`, since the
+refusal may come in a thread or under code that catches `SystemExit`. No more of the app runs,
+and no traceback is printed. Every other `CacheError` and `OSError` stays an error the import or
+the resource reports.
+
 ### glibc.c
 
-[`glibc.c`][glibc.c] keeps the stub within fsbpyr's glibc baseline, 2.34, although it links
-against Debian 12's glibc 2.36. The link's `--wrap` options send two symbols here:
+[`glibc.c`][glibc.c] keeps the default stub within fsbpyr's default glibc baseline, 2.34,
+although it links against Debian 12's glibc 2.36. The link's `--wrap` options send two symbols
+here:
 
 - `hypot`: glibc 2.35 gave it a new symbol version, which CPython's `math` module would bind to.
   `__wrap_hypot` calls the version every glibc has (`GLIBC_2.2.5` on x86-64, `GLIBC_2.17` on
@@ -658,15 +730,23 @@ against Debian 12's glibc 2.36. The link's `--wrap` options send two symbols her
   own where glibc has it, else walks the loaded objects' program headers
   (`dl_iterate_phdr`, `PT_LOAD` and `PT_GNU_EH_FRAME`), the way libgcc looked before 2.35.
   The wrapper is compiled only where the sysroot's `<link.h>` defines `DLFO_EH_SEGMENT_TYPE`
-  (glibc 2.35 and later headers, as Debian 12's are). Against older headers it is left out:
-  the file's comment says that such a sysroot's libgcc finds frames with `dl_iterate_phdr` and
-  never asks, and the link's `--wrap` then finds nothing to wrap.
+  (glibc 2.35 and later headers, as Debian 12's are).
 
 Both look the function up on the first call and keep it in an atomic pointer (two threads that
-race look it up twice and store the same pointer). The file names its tests:
-`tests/e2e/test_portability.py` checks that the stub needs nothing newer than the baseline, and
-`tests/e2e/test_find_object.py` runs the fallback. [Compatibility](Dev-Compatibility) covers the
-glibc baseline.
+race look it up twice and store the same pointer).
+
+The glibc 2.28 stub is linked from the same file with the same flags, against the EL8
+sysroot's glibc 2.28 itself. `__wrap_hypot` is compiled as for the default stub. The EL8
+headers lack `struct dl_find_object`, so the `_dl_find_object` wrapper is compiled out: the file's
+comment says that the sysroot's libgcc (gcc 8) finds frames with `dl_iterate_phdr` and never
+asks, and the link's `--wrap=_dl_find_object` finds nothing to wrap.
+
+The file names its tests: `tests/e2e/test_portability.py` checks that the stub needs nothing
+newer than the baseline, and `tests/e2e/test_find_object.py` runs the fallback.
+`tests/e2e/test_baseline.py` checks both baselines: it compiles `glibc.c` against each
+sysroot's headers, links a stub against the EL8 sysroot, and checks that the default stub needs
+no glibc symbol above 2.34 and the EL8 one none above 2.28.
+[Compatibility](Dev-Compatibility) covers the glibc baselines.
 
 ### format.h
 
@@ -714,45 +794,60 @@ The boot code reads the other `FSBPYR_*` variables, and `JOURNAL_STREAM`
 feeds `fsb_payload_parse`, the record accessors, lookups, path checks and blob decoding any
 bytes; the C probes in [`tests/probes/`][probes]; and the glibc tests named above. Apps built
 by the end-to-end tests run the rest: `tests/e2e/test_unbuffered.py` reads an app's output
-through a pipe with and without `PYTHONUNBUFFERED`, and a test of `tests/e2e/test_gc.py` starts
-an app with `HOME` unset, empty and relative and expects the background collection in the
-passwd home's cache. `tests/unit/runtime/test_toolchain_and_link.py` checks that `stub_command`
-passes the runtime id and that the define is outside the hashed flags.
+through a pipe with and without `PYTHONUNBUFFERED`; a test of `tests/e2e/test_gc.py` starts an
+app with `HOME` unset, empty and relative and expects the background collection in the passwd
+home's cache; and a test of `tests/e2e/test_cache_root.py` starts an app that imports a native
+extension, with a cache directory that others may write to, and expects the refusal line alone
+on stderr, nothing on stdout, and status 70. `tests/unit/runtime/test_toolchain_and_link.py`
+checks that `stub_command` passes the runtime id, that the define is outside the hashed flags,
+and that the message of a failed link starts the output it shows at a line boundary.
 
-[dir]: https://github.com/devitops-com/fsbpyr/tree/v0.26.0/src/fsbpyr/launcher
-[vendor]: https://github.com/devitops-com/fsbpyr/tree/v0.26.0/src/fsbpyr/launcher/vendor/zstd
-[main.c]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/main.c
-[main.c#L128]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/main.c#L128
-[payload.c]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/payload.c
-[payload.c#L108]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/payload.c#L108
-[payload.h]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/payload.h
-[integrity.c]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/integrity.c
-[integrity.c#L192]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/integrity.c#L192
-[parallel.c]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/parallel.c
-[slots.c]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/slots.c
-[slots.c#L86]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/slots.c#L86
-[due.c]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/due.c
-[due.c#L193]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/due.c#L193
-[way.c]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/way.c
-[way.c#L171]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/way.c#L171
-[way.h]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/way.h
-[cache.c]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/cache.c
-[cache.c#L1009]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/cache.c#L1009
-[cache.h]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/cache.h
-[module.c]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/module.c
-[module.c#L336]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/module.c#L336
-[module.c#L508]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/module.c#L508
-[module.c#L817]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/module.c#L817
-[glibc.c]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/glibc.c
-[format.h]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/format.h
-[launcher.h]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/launcher/launcher.h
-[format.py]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/payload/format.py
-[stub]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/runtime/stub.py
-[toolchain]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/runtime/toolchain.py
-[registry]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/runtime/registry.py
-[notices]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/runtime/notices.py
-[check-c]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/tools/check-c.py
-[fuzz]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/tests/fuzz/payload_fuzz.c
-[probes]: https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/probes
-[security-md]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/docs/security.md
-[pyi]: https://github.com/devitops-com/fsbpyr/blob/v0.26.0/stubs/_fsbpyr.pyi
+In the EL8 test mode (`FSBPYR_TEST_GLIBC=2.28`, `make test-el8-stub`) the end-to-end tests that
+run the stub, the launcher's among them (`test_edges.py`, `test_due.py`, `test_slots.py`,
+`test_gc.py`, `test_restore.py`, `test_find_object.py`, `test_cache_root.py`), run with the
+glibc 2.28 stub; `tests/e2e/test_el8.py` checks that the default and the EL8 stub each record
+the runtime id they were linked as and that the two ids differ, and that a release build
+refuses the default stub placed where the EL8 one belongs.
+
+[dir]: https://github.com/devitops-com/fsbpyr/tree/v0.27.0/src/fsbpyr/launcher
+[vendor]: https://github.com/devitops-com/fsbpyr/tree/v0.27.0/src/fsbpyr/launcher/vendor/zstd
+[main.c]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/main.c
+[main.c#L128]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/main.c#L128
+[payload.c]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/payload.c
+[payload.c#L108]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/payload.c#L108
+[payload.h]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/payload.h
+[integrity.c]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/integrity.c
+[integrity.c#L192]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/integrity.c#L192
+[parallel.c]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/parallel.c
+[slots.c]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/slots.c
+[slots.c#L86]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/slots.c#L86
+[due.c]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/due.c
+[due.c#L193]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/due.c#L193
+[way.c]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/way.c
+[way.c#L171]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/way.c#L171
+[way.h]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/way.h
+[cache.c]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/cache.c
+[cache.c#L1009]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/cache.c#L1009
+[cache.h]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/cache.h
+[module.c]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/module.c
+[module.c#L336]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/module.c#L336
+[module.c#L508]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/module.c#L508
+[module.c#L817]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/module.c#L817
+[glibc.c]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/glibc.c
+[format.h]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/format.h
+[launcher.h]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/launcher/launcher.h
+[format.py]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/payload/format.py
+[stub]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/runtime/stub.py
+[toolchain]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/runtime/toolchain.py
+[registry]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/runtime/registry.py
+[stubs]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/runtime/stubs.py
+[pins]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/runtime/pins.py
+[sysroot]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/runtime/sysroot.py
+[rpm]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/runtime/rpm.py
+[text]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/text.py
+[notices]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/runtime/notices.py
+[check-c]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tools/check-c.py
+[fuzz]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tests/fuzz/payload_fuzz.c
+[probes]: https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/probes
+[security-md]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/docs/security.md
+[pyi]: https://github.com/devitops-com/fsbpyr/blob/v0.27.0/stubs/_fsbpyr.pyi

@@ -39,6 +39,7 @@ digraph boot_startup {
   d_colon [shape=diamond label="target\nmodule:attr?"];
   runpy [label="runpy: run the module\nas __main__"];
   main [label="sys.exit(main())"];
+  extract [label="while the app runs: the first\nextraction into the cache (an extension,\nan fs-package, a resource as a path);\na refused cache directory: exit 70" style="rounded,filled,dashed"];
 
   { rank=same; launcher; hooks; extras; trace; }
   { rank=same; d_links; argv0; restart; table; service; }
@@ -76,4 +77,6 @@ digraph boot_startup {
   scriptdir -> d_colon;
   d_colon -> runpy [label="no"];
   d_colon -> main [label="yes"];
+  runpy -> extract [style=dashed];
+  main -> extract [style=dashed];
 }

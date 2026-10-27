@@ -68,6 +68,7 @@ digraph G {
     "fsbpyr";
     "targets";
     "compat";
+    "text";
   }
   "__main__" -> "cli";
   "assemble" -> "fsbpyr";
@@ -98,6 +99,7 @@ digraph G {
   "build" -> "staging" [color="#c8c8c8"];
   "build" -> "system" [color="#c8c8c8"];
   "build" -> "targets" [color="#c8c8c8"];
+  "build" -> "text" [color="#c8c8c8"];
   "build" -> "tools" [color="#c8c8c8"];
   "build" -> "vcs" [color="#c8c8c8"];
   "build" -> "venvdeps" [color="#c8c8c8"];
@@ -133,6 +135,7 @@ digraph G {
   "inspection" -> "runtime";
   "inspection" -> "sizes";
   "inspection" -> "system";
+  "inspection" -> "text";
   "inspection" -> "vcs";
   "legacy" -> "closure";
   "legacy" -> "loose";
@@ -172,6 +175,7 @@ digraph G {
   "staging" -> "loose";
   "staging" -> "pipenv";
   "staging" -> "project";
+  "staging" -> "text";
   "staging" -> "vcs";
   "syspath" -> "loose";
   "system" -> "elf";
@@ -181,6 +185,7 @@ digraph G {
   "tools" -> "foreign";
   "tools" -> "pipenv";
   "tools" -> "project";
+  "tools" -> "text";
   "venvdeps" -> "project";
   "payload" [label="payload/" shape=folder fillcolor="#eef3fb" color="#4a6fa5"];
   "runtime" [label="runtime/" shape=folder fillcolor="#eef3fb" color="#4a6fa5"];

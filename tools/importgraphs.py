@@ -34,7 +34,7 @@ GROUPS = {
     "Assembling": ["assemble"],
     "Reading executables": ["inspection", "sizes", "licensing"],
     "Tool upkeep": ["selfupdate", "manpage"],
-    "Shared helpers": ["fsbpyr", "targets", "compat"],
+    "Shared helpers": ["fsbpyr", "targets", "compat", "text"],
 }
 SUBPACKAGES = {"payload": "payload/", "runtime": "runtime/", "boot": "boot/ (in the executable)"}
 FAINT = {"Build driver", "Shared helpers"}

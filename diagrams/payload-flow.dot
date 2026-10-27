@@ -8,6 +8,7 @@ digraph payload_flow {
   cached [label="cached runtime\nstub, stdlib.fsbp" fillcolor="#eaf5ea" color="#3d8b3d"];
   own [label="running fsbpyr\nexecutable" fillcolor="#eaf5ea" color="#3d8b3d"];
   bootsrc [label="src/fsbpyr/boot/*.py" fillcolor="#eaf5ea" color="#3d8b3d"];
+  el8stub [label="glibc 2.28 stub of the release\n(beside fsbpyr, cached,\nor from el8-vX.Y.Z)" fillcolor="#f3eefb" color="#7a5aa5"];
 
   // making the spec
   classify [label="classify\nModule, File, Dist, Blob"];
@@ -35,6 +36,7 @@ digraph payload_flow {
   classify -> spec [label="app content"];
   cached -> runtime;
   own -> runtime [label="self-hosting"];
+  el8stub -> runtime [label="--glibc 2.28:\nstubs.paired" style=dashed];
   runtime -> spec [label="stub, stdlib"];
   bootsrc -> boot;
   boot -> spec [label="boot modules"];

@@ -1,6 +1,8 @@
-// The launcher's startup sequence at fsbpyr v0.26.0: main() in src/fsbpyr/launcher/main.c,
+// The launcher's startup sequence at fsbpyr v0.27.0: main() in src/fsbpyr/launcher/main.c,
 // with fsb_payload_open (payload.c), fsb_check_integrity (integrity.c), fsb_hold_slot (slots.c)
 // and fsb_collect_when_due (due.c). Steps run top to bottom; red edges are the failure exits.
+// After step 13 the boot code ends a start with 70 itself when the C code refuses the cache
+// directory (NativeCache.extract in boot/_fsbpyr_rt/native.py).
 // Steps 1 to 4 are fsb_payload_open. rankdir=TB, not the wiki's usual LR: 13 steps in sequence.
 digraph launcher_startup {
   graph [fontname="Helvetica" fontsize=11 rankdir=LR bgcolor="white" pad=0.3 nodesep=0.35 ranksep=0.5];
@@ -45,7 +47,7 @@ digraph launcher_startup {
   x10 [label="exit 70: cannot register _fsbpyr"];
   x11 [label="exit 70: executable path not absolute;\nCPython's exit on a config error"];
   x12 [label="CPython's exit\n(Py_ExitStatusException)"];
-  x13 [label="exit with the status\nPy_RunMain returns"];
+  x13 [label="exit with the status Py_RunMain returns;\nexit 70 from the boot code: cache\ndirectory refused (os._exit)"];
 
   { rank=same; locate; x1; }
   { rank=same; integrity; x2; }

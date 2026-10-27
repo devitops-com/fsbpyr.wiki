@@ -6,17 +6,18 @@ digraph runtime_build {
   // external inputs
   archive [label="PBS archive .tar.zst\n(GitHub release)" fillcolor="#f3eefb" color="#7a5aa5"];
   debs [label="Debian 12 packages .deb\n(deb.debian.org)" fillcolor="#f3eefb" color="#7a5aa5"];
+  rpms [label="Rocky Linux 8.10 packages .rpm\n(dl.rockylinux.org)" fillcolor="#f3eefb" color="#7a5aa5"];
   clang [label="clang + ld.lld\n(PATH or --clang)" fillcolor="#f3eefb" color="#7a5aa5"];
 
   // inputs inside fsbpyr
-  pins [label="pins.py\nPbsPin, SysrootPin"];
+  pins [label="pins.py\nPbsPin, SysrootPin\n(per glibc baseline)"];
   csrc [label="launcher C sources\nsrc/fsbpyr/launcher" fillcolor="#eaf5ea" color="#3d8b3d"];
   licences [label="supplied licence texts\nruntime/licenses/,\nlauncher/vendor/zstd/" fillcolor="#eaf5ea" color="#3d8b3d"];
 
   // steps
   rid [label="registry.runtime_id\nlauncher digest, pin,\nsysroot, layout"];
   fetch [label="pbs.fetch\nSHA-256, safe extract"];
-  sysfetch [label="sysroot.fetch_sysroot\nSHA-256, extract data.tar"];
+  sysfetch [label="sysroot.fetch_sysroot\nSHA-256, extract a .deb's data.tar\nor an .rpm's payload (rpm.py)"];
   find [label="toolchain.find_toolchain\nclang >= PBS's LLVM major"];
   stub [label="stub.build_stub\nclang -flto=full, lld"];
   stdlib [label="stdlib.fragment\ncompiled by PBS's python"];
@@ -35,7 +36,8 @@ digraph runtime_build {
   fetch -> downloads;
   fetch -> pbsdir;
   pins -> sysfetch [label="URLs, SHA-256"];
-  debs -> sysfetch;
+  debs -> sysfetch [label="--glibc 2.34\n(default)"];
+  rpms -> sysfetch [label="--glibc 2.28\n(EL8)"];
   sysfetch -> downloads;
   sysfetch -> sysdir;
   pins -> rid;

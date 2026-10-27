@@ -1,6 +1,6 @@
 // Which launcher source calls which (solid) and which header includes or is included where no
 // call shows it (dashed), from the #include lines and the fsb_* calls of src/fsbpyr/launcher/*.c
-// at fsbpyr v0.26.0. A ".c/.h" node is a source file with its own header. Purple: libraries the
+// at fsbpyr v0.27.0. A ".c/.h" node is a source file with its own header. Purple: libraries the
 // stub links from python-build-standalone (and glibc, linked dynamically).
 digraph launcher_files {
   graph [fontname="Helvetica" fontsize=11 rankdir=LR bgcolor="white" pad=0.3 nodesep=0.35 ranksep=0.5];
@@ -56,7 +56,7 @@ digraph launcher_files {
 
   due -> way [label="fsb_way_check"];
 
-  cpython -> glibc_c [label="hypot, _dl_find_object\n(--wrap at link)"];
+  cpython -> glibc_c [label="hypot, _dl_find_object\n(--wrap at link; the second\ncompiled out for glibc 2.28)"];
   glibc_c -> glibc   [label="dlvsym,\ndl_iterate_phdr"];
 
   edge [style=dashed label="#include"];

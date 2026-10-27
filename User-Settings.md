@@ -10,6 +10,7 @@ settings that real apps need, with examples from the [test corpus](User-Examples
 ```toml
 [tool.fsbpyr]
 python = "3.13"                    # as --python
+glibc = "2.28"                     # as --glibc: for EL8 hosts
 entry = "mytool"                   # as --entry
 output = "dist/mytool"             # as --output, relative to the project
 requirements = "requirements.txt"  # as --requirements; pip projects only, overrides uv.lock
@@ -27,6 +28,7 @@ strict = true                      # as --strict
 | Key | Type | Command line |
 |---|---|---|
 | `python` | string `"X.Y"`, 3.12 to 3.15 | `--python` |
+| `glibc` | string, `"2.34"` (default) or `"2.28"` ([Building for EL8](User-Building#building-for-el8-glibc-228)) | `--glibc` |
 | `entry` | string | `--entry` |
 | `output` | string, a path relative to the project | `-o`, `--output` |
 | `requirements` | string | `--requirements` |
@@ -113,7 +115,7 @@ Six packages are known to need it and are always on the list: babel, botocore, c
 litellm, matplotlib and torch (`fsbpyr inspect` shows them under `fs pkgs`).
 
 **Example: Flask templates.** The corpus app
-[`flask-jinja`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/corpus/flask-jinja)
+[`flask-jinja`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus/flask-jinja)
 serves a Jinja template and a static file from its own package `corpus_flask`:
 
 ```
@@ -128,7 +130,7 @@ cannot find the template and answers 500:
 
 ```console
 $ dist/no-setting
-[2026-10-27 12:59:45,884] ERROR in app: Exception on /Ada [GET]
+[2026-10-27 15:37:13,026] ERROR in app: Exception on /Ada [GET]
 Traceback (most recent call last):
   ...
 jinja2.exceptions.TemplateNotFound: hello.html
@@ -169,7 +171,7 @@ libraries. `allow-system-libs` names the libraries the target machine is expecte
 They appear in what the build prints as `target needs:` and in `fsbpyr inspect` as `needs`.
 
 **Example: LightGBM and OpenMP.** The corpus app
-[`boosting`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/corpus/boosting)
+[`boosting`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus/boosting)
 uses xgboost and lightgbm. Built without the setting:
 
 ```console
@@ -219,7 +221,7 @@ the name of one of the app's commands (its link) runs that command; it is no hel
 interpreter.
 
 **Example: scikit-learn with joblib.** The corpus app
-[`sklearn`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/corpus/sklearn) runs
+[`sklearn`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/corpus/sklearn) runs
 `cross_val_score(..., n_jobs=2)`. Built with only `fs-packages = ["sklearn"]`, the build already
 warns:
 

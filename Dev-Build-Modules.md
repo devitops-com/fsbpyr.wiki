@@ -1,8 +1,8 @@
 # Build modules
 
 This page is the reference for the Python modules directly under
-[`src/fsbpyr/`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/src/fsbpyr) in fsbpyr
-v0.26.0: the command line, the pipeline that turns a project, a directory of scripts or a single
+[`src/fsbpyr/`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/src/fsbpyr) in fsbpyr
+v0.27.0: the command line, the pipeline that turns a project, a directory of scripts or a single
 script into an executable, and the commands that read executables or keep the tool up to date. It
 starts with what `fsbpyr build` does, step by step, with the module and function behind each step
 and the point where each kind of input takes its own path. Then it describes every module,
@@ -23,6 +23,7 @@ function rather than at module level. Both lists come from the source's syntax t
   - [What a build starts from](#what-a-build-starts-from)
   - [The steps](#the-steps)
   - [Building for another Python](#building-for-another-python)
+  - [Building for glibc 2.28](#building-for-glibc-228)
 - [Command line and dispatch](#command-line-and-dispatch): `__main__`, `cli`, `dispatch`
 - [Build driver](#build-driver): `build`
 - [Project, settings, Python version](#project-settings-python-version): `project`, `config`, `pyversion`, `poetry1`
@@ -36,23 +37,25 @@ function rather than at module level. Both lists come from the source's syntax t
 - [Assembling](#assembling): `assemble`
 - [Reading executables](#reading-executables): `inspection`, `sizes`, `licensing`
 - [Tool upkeep](#tool-upkeep): `selfupdate`, `manpage`
-- [Shared helpers](#shared-helpers): `fsbpyr`, `targets`, `compat`
+- [Shared helpers](#shared-helpers): `fsbpyr`, `targets`, `compat`, `text`
 
 ## What `fsbpyr build` does, step by step
 
-`fsbpyr build` starts in [`cli.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/cli.py),
+`fsbpyr build` starts in [`cli.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/cli.py),
 which reads what it is given, decides which kind of input that is and which Python it builds
 with. If the Python is the one this fsbpyr runs on, the build runs in this process:
-[`build.build`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L652)
-calls [`build._build`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L712),
+[`build.build`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L655)
+calls [`build._build`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L715),
 which goes from the input to a new executable written beside the output, and then smoke-tests
-it, puts it in place and links its commands. The colours of the diagrams follow the wiki's
+it, puts it in place and links its commands. A build for glibc 2.28 (`--glibc 2.28`, for EL8
+hosts) runs the same steps; steps 8, 10, 12, 16 and 17 use its baseline instead of the default
+2.34 ([below](#building-for-glibc-228)). The colours of the diagrams follow the wiki's
 convention: blue for build-time code, green for files on disk, purple for external inputs.
 
 ### What a build starts from
 
 `fsbpyr build PROJECT` takes a directory (the current one by default) or a file.
-[`Project.load`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/project.py#L73)
+[`Project.load`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/project.py#L73)
 decides which of five kinds of input it is, and the kind decides how the project's wheel is made,
 where the commands come from and which lock sources count. The letters A to E name the kinds in
 the steps and in the second diagram.
@@ -76,117 +79,125 @@ user-facing side is on [Building](User-Building).
 ### The steps
 
 The numbers below are the steps in the diagram; a step marked with some of the letters runs, or
-takes that branch, only for those kinds.
+takes that branch, only for those kinds. The italic lines in the diagram say what a
+`--glibc 2.28` build does differently.
 
-![The steps of fsbpyr build in five phases: command line (cli.build_command, Project.load deciding A to E and config.load_config, pyversion.resolve), checks (check_before_staging, loose.Package.load for B, C and D or Package.tool_binary for E, find_uv, python_warnings, select_runtime, lock_source with infer_dependencies for C and D and lock_warnings), staging (staging_plan and run_plan with uv build for A or Package.write_wheel for B to E, SiteIndex.scan, rebuild_on_baseline, legacy.attach for A and tools.tool_scripts for E, walk with check_script_imports for B, C and D and resolve_entry), content (classify, glibc_report and system_report, build_info and App, entry check and check_strict) and writing (build_temporary, smoke test, commit and links.make_links for several commands). The project directory or script, uv, the runtime, the scripts' venv, the lock files, the package index and the glibc sysroot feed the steps that read them; the output is the executable and a link per command.](images/build-pipeline.svg)
+![The steps of fsbpyr build in five phases: command line (cli.build_command, Project.load deciding A to E and config.load_config, pyversion.resolve), checks (check_before_staging, loose.Package.load for B, C and D or Package.tool_binary for E, find_uv, python_warnings, select_runtime, which for glibc 2.28 pairs the executable's standard library with the EL8 stub of runtime.stubs, lock_source with infer_dependencies for C and D and lock_warnings), staging (staging_plan and run_plan with uv build for A or Package.write_wheel for B to E, with manylinux_2_28 wheels for glibc 2.28, SiteIndex.scan, rebuild_on_baseline against the EL8 sysroot for glibc 2.28, legacy.attach for A and tools.tool_scripts for E, walk with check_script_imports for B, C and D and resolve_entry), content (classify, glibc_report and system_report with the manylinux_2_28 limits for glibc 2.28, build_info with glibc_baseline for glibc 2.28 and App, entry check and check_strict) and writing (build_temporary, smoke test, commit and links.make_links for several commands). The project directory or script, uv, the runtime, the EL8 stub placed beside fsbpyr or cached, the companion release el8-vA.B.C, the scripts' venv, the lock files, the package index and the glibc sysroots feed the steps that read them; the output is the executable and a link per command.](images/build-pipeline.svg)
 
-**Command line** ([`cli.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/cli.py))
+**Command line** ([`cli.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/cli.py))
 
 1. The `fsbpyr` console script is `fsbpyr.cli:main`, and `python -m fsbpyr` reaches the same
-   [`main`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/cli.py#L543). It makes
+   [`main`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/cli.py#L546). It makes
    SIGTERM raise `KeyboardInterrupt`, so that a terminated build unwinds like an interrupted one,
    and runs the click group with the command line kept as the click context's object.
-   [`build_command`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/cli.py#L151)
+   [`build_command`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/cli.py#L152)
    stops with exit 1 on a Python other than 3.12 to 3.15, refuses `--fast-compression` together
    with `--best-compression` (a usage error, exit 2), collects the tool's cache when a collection
-   is due, and splits `--smoke-args` as a shell would.
-2. [`Project.load`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/project.py#L73)
+   is due, and splits `--smoke-args` as a shell would. `--glibc` takes `2.34` or `2.28`; click
+   refuses any other value (exit 2).
+2. [`Project.load`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/project.py#L73)
    reads PROJECT, with `--requirements` if given, and decides its kind
    ([above](#what-a-build-starts-from)); when a `Pipfile.lock` is the lock source it also reads
-   the Python the lock asks for. [`config.load_config`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/config.py#L168)
+   the Python the lock asks for. [`config.load_config`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/config.py#L168)
    merges the `[tool.fsbpyr]` table (of `pyproject.toml`, of a `pyproject.toml` of settings, or
-   of a script's PEP 723 block) with the options into a `BuildConfig`; options win.
-3. [`pyversion.resolve`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/pyversion.py#L89)
+   of a script's PEP 723 block) with the options into a `BuildConfig`; options win. Its `glibc`
+   is the baseline of the steps below: `--glibc`, else `glibc` in the table, else 2.34.
+3. [`pyversion.resolve`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/pyversion.py#L89)
    picks the Python. When it is not this fsbpyr's, `dispatch.run` runs the matching fsbpyr with
-   the same command line, and its exit status is this command's
+   the same command line, `--glibc` included, and its exit status is this command's
    ([below](#building-for-another-python)). Otherwise `build.build` runs.
 
 **Checks** (`build._build`)
 
 4. `_build` loads the project again, and
-   [`check_before_staging`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L421)
+   [`check_before_staging`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L423)
    refuses what `pyproject.toml` and the options already decide: a console script whose name is no
    command name when there are several, a project whose `[project]` lists no console script and
    that has no possible legacy script and no `__main__.py` or guarded module anywhere in its tree,
    an output path that is a directory, a version-control line in a requirements file that uv
    reads with `--require-hashes`, and an extra the project does not declare. Scripts and extras
    are checked here only when `[project]` lists them statically; otherwise after staging.
-5. For B to E, [`load_package`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L441)
+5. For B to E, [`load_package`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L443)
    reads the files into a `loose.Package`: for B, C and D the Python files, the commands and the
-   PEP 723 dependencies ([`Package.load`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/loose.py#L91)),
+   PEP 723 dependencies ([`Package.load`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/loose.py#L91)),
    with a warning for each file left out; for E an empty package named after the directory
-   ([`Package.tool_binary`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/loose.py#L142)).
+   ([`Package.tool_binary`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/loose.py#L142)).
    A package with no command fails the build here unless `--entry` names one. Step 10 writes the
    wheel from this package, so the files the build checks are the files it packages.
-6. [`staging.find_uv`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/staging.py#L81)
+6. [`staging.find_uv`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/staging.py#L82)
    requires uv on `PATH` before anything slow happens, and `uv_version` asks for its version, which
    build_info records.
-7. [`python_warnings`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L695)
+7. [`python_warnings`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L698)
    runs the version rule again for its warnings (a `.python-version` pin it ignores, say). It
    raises `BuildError` for a project that builds with another Python, which only a direct call of
    `build.build` reaches: the command line has dispatched such a build already.
-8. [`runtime.registry.select_runtime`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/runtime/registry.py#L310)
+8. [`runtime.registry.select_runtime`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/runtime/registry.py#L310)
    returns the runtime (the launcher stub and the standard library): the one embedded in the
-   running fsbpyr executable when its Python matches, else the one `fsbpyr runtime build` put in
-   the cache. `Project.check_python` then tests `requires-python` against the runtime's full
-   version, and `uv_mismatch` warns when uv is not the uv that built this fsbpyr executable.
-9. [`Project.lock_source`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/project.py#L212)
+   running fsbpyr executable when its Python and its glibc baseline match, else the one
+   `fsbpyr runtime build` put in the cache. For glibc 2.28 a released executable pairs its own
+   standard library with the stub of its release linked against the EL8 sysroot
+   (`runtime.stubs.paired`, [below](#building-for-glibc-228)). `Project.check_python` then tests
+   `requires-python` against the runtime's full version, and `uv_mismatch` warns when uv is not
+   the uv that built this fsbpyr executable.
+9. [`Project.lock_source`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/project.py#L212)
    chooses what the dependencies come from (the order is in the table above and under
    [`project`](#project)). For C and D with no lock source and no PEP 723 dependency,
-   [`infer_dependencies`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L523)
-   follows the commands' imports ([`importcheck.check_command`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/importcheck.py#L198));
+   [`infer_dependencies`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L525)
+   follows the commands' imports ([`importcheck.check_command`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/importcheck.py#L198));
    when the runtime lacks some of them and a venv is found
-   ([`venvdeps.find_venv`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/venvdeps.py#L58)),
-   [`venvdeps.infer`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/venvdeps.py#L179)
+   ([`venvdeps.find_venv`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/venvdeps.py#L58)),
+   [`venvdeps.infer`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/venvdeps.py#L179)
    pins the distributions that provide them. The lock source is then `inferred`, the package's
    wheel requires the pins, and a warning names the venv; with `--strict` the build fails here.
-   [`lock_warnings`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L340)
+   [`lock_warnings`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L342)
    warns about an unlocked build, requirement lines that are not pinned, and a Poetry, PDM or
    Pipenv lock that is older than its project file.
 
 **Staging**, in a temporary directory `fsbpyr-stage-*` that lives until the executable is written
 
-10. [`staging_plan`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/staging.py#L182)
+10. [`staging_plan`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/staging.py#L183)
     turns the lock source into uv commands, and
-    [`run_plan`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/staging.py#L392)
+    [`run_plan`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/staging.py#L393)
     runs them in the project directory. The project's wheel is made out of tree: by `uv build` for
-    A, by [`Package.write_wheel`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/loose.py#L191)
+    A, by [`Package.write_wheel`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/loose.py#L191)
     for B to E. Then the locked distributions and the wheel are installed into a throwaway
-    environment, with wheels chosen for the runtime's glibc baseline (`--python-platform`). A
+    environment, with wheels chosen for the glibc baseline (`--python-platform`:
+    `x86_64-manylinux_2_34`, or `x86_64-manylinux_2_28` for glibc 2.28, and likewise on aarch64). A
     Poetry, PDM or Pipenv lock is first converted into a requirements file in the staging
-    directory ([`foreign.export`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/foreign.py#L472),
-    [`pipenv.export`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/pipenv.py#L157)),
+    directory ([`foreign.export`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/foreign.py#L472),
+    [`pipenv.export`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/pipenv.py#L157)),
     and a script's lock is installed by `uv sync --script`. The commands run with
     `SOURCE_DATE_EPOCH` set.
-11. [`SiteIndex.scan`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/closure.py#L99)
+11. [`SiteIndex.scan`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/closure.py#L99)
     reads every `*.dist-info` in the staged site-packages, and
-    [`check_no_editable`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/closure.py#L107)
+    [`check_no_editable`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/closure.py#L107)
     refuses editable installs.
-12. [`built_here_above`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L180)
+12. [`built_here_above`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L182)
     finds the distributions uv built from sdists on this host (all their wheel tags are `linux_*`)
-    whose native files need a newer glibc than the baseline the runtime pins (2.34, in
-    `runtime.pins`).
-    [`rebuild_on_baseline`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L196)
-    builds them again against the pinned glibc sysroot (`runtime.sysroot.fetch_sysroot` and
-    `build_flags`, then `staging.rebuild_wheel` and `staging.rebuild`) and the site is scanned
+    whose native files need a newer glibc than the baseline, 2.34 or 2.28 (the `baseline` of the
+    sysroot pin that `runtime.pins.sysroot_for` returns for the target and `glibc`).
+    [`rebuild_on_baseline`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L198)
+    builds them again against that pin's sysroot (`runtime.sysroot.fetch_sysroot` and
+    `build_flags`, then `staging.rebuild_wheel` and `staging.rebuild`): Debian 12's packages
+    (glibc 2.36) for 2.34, Rocky Linux 8.10's RPMs (glibc 2.28) for 2.28. The site is then scanned
     again. When that cannot be done (offline, no sysroot, a failed build) the host's builds stay
     and a warning says why.
 13. `_installed_project` finds the project's own distribution in the site, by the name of the
     wheel built in step 10, and checks the extras that could not be checked in step 4.
-    [`legacy.attach`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/legacy.py#L39)
+    [`legacy.attach`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/legacy.py#L39)
     makes the wheel's `#!python` legacy scripts commands of it (only a wheel that a build backend
     made has any, so A). For E,
-    [`tool_binary`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L584)
-    has [`tools.tool_scripts`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/tools.py#L311)
+    [`tool_binary`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L586)
+    has [`tools.tool_scripts`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/tools.py#L312)
     choose the tools the lock names and their scripts, prints how it chose them, and
     `tools.with_commands` makes those scripts the project's own.
-14. [`SiteIndex.walk`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/closure.py#L126)
+14. [`SiteIndex.walk`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/closure.py#L126)
     follows `Requires-Dist` under the runtime's environment markers. For B, C and D,
-    [`check_script_imports`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L553)
+    [`check_script_imports`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L555)
     follows each command's imports and skips, with a warning naming `file:line`, a command that
     imports what neither the project, the staged site nor the runtime holds; `--strict` fails on
     that, and so does a build with no command left.
-    [`resolve_entry`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/closure.py#L232)
+    [`resolve_entry`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/closure.py#L232)
     gives the app's name and entry point: the `--entry`, the only command, a table of all the
     commands named after the project (`closure.command_table`, which checks every command name
     with `check_command_names`), or the inferred `__main__` package or guarded module. The
@@ -196,7 +207,7 @@ takes that branch, only for those kinds.
 
 **Content**, with a `payload.spill.Spill` beside the output that holds compressed bytes
 
-15. [`classify.classify`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/classify.py#L723)
+15. [`classify.classify`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/classify.py#L723)
     turns every installed distribution's `RECORD` into payload modules, files and native libraries:
     modules are compiled to canonical bytecode by `compiler` and `bytecode`, files are compressed,
     and the native libraries' dependencies are resolved by `natives` and `elf`. For the project's
@@ -204,38 +215,41 @@ takes that branch, only for those kinds.
     legacy scripts) the files they read next to their `__file__`.
 16. The warnings are gathered: the walk's, the classifier's, `best_compression_unused` and
     `helper_interpreter_hints`.
-    [`glibc_report`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L134)
-    computes the oldest glibc the app runs on, and
-    [`system.system_report`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/system.py#L122)
+    [`glibc_report`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L136)
+    computes the oldest glibc the app runs on (for glibc 2.28 never below 2.28), and
+    [`system.system_report`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/system.py#L122)
     lists the system libraries the target must provide; both warn about needs above the
-    manylinux_2_34 baseline.
+    baseline: glibc 2.34 and the manylinux_2_34 limits, or glibc 2.28 and the manylinux_2_28
+    limits.
 17. An `assemble.App` collects the content and the app's build_info:
-    [`_provenance`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L243)
+    [`_provenance`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L245)
     gives `schema`, `lock`, `dists` and `settings` (through `manifest`), and `build` adds
-    `project`, `fsbpyr_version`, `uv`, `glibc`, `system`, `zstd_level`, `native_compression`,
-    `interpreter_reexec`, `git` (`vcs.git_state`) and, for fsbpyr itself only, `release_asset`.
-18. [`_check_entry_module`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L102)
+    `project`, `fsbpyr_version`, `uv`, `glibc`, `glibc_baseline` (for glibc 2.28 only,
+    `baseline_record`), `system`, `zstd_level`, `native_compression`, `interpreter_reexec`, `git`
+    (`vcs.git_state`) and, for fsbpyr itself only, `release_asset`.
+18. [`_check_entry_module`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L104)
     refuses an entry module that is neither in the app nor in the runtime, and a package named as
     the entry without a `__main__` module; for a table of commands it checks every target. With
-    `--strict`, [`check_strict`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L391)
+    `--strict`, [`check_strict`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L393)
     raises `StrictError` for any warning that counts. Nothing has been written yet.
 
 **Writing**
 
-19. [`assemble.build_temporary`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/assemble.py#L123)
-    adds the boot modules and the runtime's build_info keys, and
-    [`payload.writer.write_temporary`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/payload/writer.py#L589)
+19. [`assemble.build_temporary`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/assemble.py#L123)
+    adds the boot modules and the runtime's build_info keys (for glibc 2.28, `runtime`,
+    `runtime_inputs` and `stub_sha256` name the EL8 runtime id, sysroot and stub), and
+    [`payload.writer.write_temporary`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/payload/writer.py#L589)
     streams the executable into a new `.<name>.XXXX.tmp` beside the output. When `_build`
     returns, the spill is closed and the staging directory removed.
 20. Unless `--no-smoke`,
-    [`smoke_test`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L608)
+    [`smoke_test`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L610)
     runs the new file with `FSBPYR_SELFTEST=1`, which checks every command's target; a script of
     B, C or D is found, not imported. With `--smoke-args`,
-    [`smoke_run`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py#L630)
+    [`smoke_run`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py#L633)
     also runs it as the app with those arguments.
-21. [`payload.writer.commit`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/payload/writer.py#L617)
+21. [`payload.writer.commit`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/payload/writer.py#L617)
     renames the new file over the output and syncs the directory. For a table of commands,
-    [`links.make_links`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/links.py#L32)
+    [`links.make_links`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/links.py#L32)
     then puts a relative symlink per command beside the output. `build_command` prints the
     warnings, a line `fsbpyr: built PATH (SIZE MB, entry ENTRY, glibc >= X.Y)` (`N commands` in
     place of the entry for a table), the commands and each link, `fsbpyr: target needs: ...` when
@@ -254,15 +268,79 @@ traceback, and Ctrl-C as `fsbpyr: interrupted` with exit 130.
 ### Building for another Python
 
 Each fsbpyr builds apps for the Python it runs on (`build.TARGET_PYTHON`). When step 3 chooses
-another version, [`dispatch.run`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/dispatch.py#L82)
+another version, [`dispatch.run`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/dispatch.py#L82)
 runs the fsbpyr of the same release built for that Python, with the command line as it was
 given, and its exit status becomes this command's. The variant then does the whole build itself,
 from step 1. `dispatch.variant` takes it from the tool's cache, or fetches the release asset
 first and refuses it when it needs a newer glibc than the host has; a developer build never
 fetches one. The version comes from a project's `requires-python` as much as from a single
 script's PEP 723 block or a `Pipfile.lock`, so a script can be handed on as a project can.
+`--glibc` travels with the command line, and the variant reads `glibc` in `[tool.fsbpyr]` as
+this fsbpyr does, so a glibc 2.28 build takes the stub that goes with the variant's Python.
+`load_config` checks the table before the Python is chosen: an unknown `glibc` there stops the
+build before any variant is fetched.
 
-![How fsbpyr build chooses: pyversion.resolve chooses X.Y; if it is this fsbpyr's Python, build.build runs in this process; a developer build stops with DispatchError and the make command to build the variant; a release looks for downloads/fsbpyr-X.Y-TARGET-vA.B.C in the cache, fetches the release's fsbpyr-X.Y-TARGET.xz into it when it is missing, verifies it and checks its glibc against the host's, and dispatch.run runs it with the same arguments.](images/build-dispatch.svg)
+![How fsbpyr build chooses: config.load_config checks the glibc setting and pyversion.resolve chooses X.Y; if it is this fsbpyr's Python, build.build runs in this process; a developer build stops with DispatchError and the make command to build the variant; a release looks for downloads/fsbpyr-X.Y-TARGET-vA.B.C in the cache, fetches the release's fsbpyr-X.Y-TARGET.xz into it when it is missing, verifies it and checks its glibc against the host's, and dispatch.run runs it with the same arguments, --glibc included; for glibc 2.28 the variant takes the EL8 stub for its own Python.](images/build-dispatch.svg)
+
+### Building for glibc 2.28
+
+`--glibc 2.28`, or `glibc = "2.28"` in `[tool.fsbpyr]`, builds an app for EL8 hosts, whose glibc
+is 2.28. The baselines are `runtime.pins.BASELINES`, the default `DEFAULT_BASELINE` (2.34) and
+2.28 (D46). The steps are those above; the baseline changes what these use:
+
+| Step | Default, glibc 2.34 | `--glibc 2.28` |
+|---|---|---|
+| 8, runtime | the runtime embedded in the fsbpyr executable, its stub linked against Debian 12's glibc 2.36 sysroot | the executable's standard library with its release's stub linked against Rocky Linux 8.10's glibc 2.28 sysroot (`runtime.stubs.paired`); a developer build or a checkout: the cache's runtime |
+| 10, wheels | `--python-platform` `x86_64-manylinux_2_34` or `aarch64-manylinux_2_34` (`Target.platform_for`) | `x86_64-manylinux_2_28` or `aarch64-manylinux_2_28` |
+| 12, rebuild | of distributions built here that need more than glibc 2.34, against the Debian 12 sysroot | more than glibc 2.28, against the Rocky Linux 8.10 sysroot, read from its RPMs |
+| 16, reports | glibc above 2.34, and libstdc++, libgcc_s and libz above the manylinux_2_34 limits (named systems: RHEL 9, Ubuntu 22.04), warn | glibc above 2.28, and the manylinux_2_28 limits (RHEL 8); the app's `glibc` is never below 2.28 |
+| 17, build_info | no `glibc_baseline`; `inspect` takes its absence as 2.34 | `glibc_baseline` `"2.28"` |
+
+`select_runtime` takes the executable's embedded runtime only when its Python and its baseline
+match; `registry` reads the embedded runtime's baseline from the sysroot identity in its
+`runtime_inputs`, and finds a cached runtime by its runtime id, whose digest covers the
+baseline's sysroot. A released fsbpyr carries one runtime, for 2.34. For 2.28,
+[`runtime.stubs.paired`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/runtime/stubs.py#L186)
+gives it the stub of its own release for its Python and target, the asset
+`fsbpyr-stub-X.Y-TARGET-glibc2.28` (`vcs.release_stub_asset`), which
+[`stub_for`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/runtime/stubs.py#L151)
+takes from the first of these that has it:
+
+1. A file of that name, or with `.xz` (unpacked in-process), placed beside the fsbpyr
+   executable: beside the path it was run by (looked up on `PATH` when it was run by name), then
+   beside its real path. This is for machines without GitHub.
+2. The tool's cache: `downloads/fsbpyr-stub-X.Y-TARGET-glibc2.28-vA.B.C`.
+3. The companion release `el8-vA.B.C` of the release `vA.B.C` (`vcs.release_stub_tag`), under the
+   download URL a variant is fetched from (`$FSBPYR_RELEASE_DOWNLOADS`, see
+   [`dispatch`](#dispatch)): first its `SHA256SUMS-glibc2.28` (`vcs.release_stub_sums`, read with
+   `selfupdate.download_text`), then the stub's `.xz`, unpacked with `selfupdate.unpack`. A stub
+   whose SHA-256 is not the one listed is refused and not kept.
+
+Wherever it comes from, the stub must carry the runtime id this fsbpyr computes for itself
+(`registry.runtime_id`): `cp<XY>-<target triple>-` and 12 hex digits of a SHA-256 over the
+launcher's sources and compile and link flags (`runtime.stub.launcher_digest`), the pinned
+python-build-standalone archive of that Python and target, the EL8 sysroot's identity and the
+runtime layout version. The launcher records its runtime id when it is linked, and
+`runtime.stub.stub_identity` reads it. A stub with another runtime id (another Python or target,
+or a release whose launcher, pins or sysroot differ), or a file that is no stub, is refused
+(`StubError`, a `RuntimeCacheError`) with the asset and the release to take instead. The id names
+no release: two releases with the same launcher, pins and sysroot compute the same id, so the
+EL8 stub of an earlier release such as that passes the check. A cached file that fails the
+check is removed and fetched again. A downloaded stub that passes is written into the cache whole
+or not at all. When the companion release does not exist or has no stub for this Python, the
+error says to place the stub beside the executable or to use a release that has one; any other
+failure to fetch it says how to build without the network. The paired runtime keeps the
+executable's standard library, Python version and component versions, and takes the stub, the
+EL8 runtime id and `runtime_inputs` naming the EL8 sysroot, which `assemble` writes into
+build_info.
+
+A developer build of fsbpyr, and fsbpyr run from a checkout, have no release to take a stub from:
+they use the runtime `fsbpyr runtime build --glibc 2.28` put in the cache (the stub linked
+against the EL8 sysroot, and the standard library), and stop with a `RuntimeCacheError` that
+names that command when there is none. The runtime side is on
+[runtime modules](Dev-Runtime-Modules); `fsbpyr inspect` shows the baseline
+([`inspection`](#inspection)), and `fsbpyr self update` warns about stubs placed beside the
+executable ([`selfupdate`](#selfupdate)).
 
 ## Command line and dispatch
 
@@ -272,7 +350,7 @@ of fsbpyr only inside the commands, so that `fsbpyr --version` stays fast.
 
 ### `__main__`
 
-[`src/fsbpyr/__main__.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/__main__.py)
+[`src/fsbpyr/__main__.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/__main__.py)
 
 `python -m fsbpyr`: it calls `cli.main` and exits with its status. The call is guarded by
 `if __name__ == "__main__":`, so a worker process that imports the main module (the build's
@@ -285,7 +363,7 @@ fsbpyr.
 
 ### `cli`
 
-[`src/fsbpyr/cli.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/cli.py)
+[`src/fsbpyr/cli.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/cli.py)
 
 The command line: the click group `fsbpyr` and its commands `build`, `inspect`,
 `runtime build`, `runtime list`, `cache gc`, `self update`, `completion` and `man`. The click
@@ -301,7 +379,7 @@ on standard error.
 | `build_command` | `fsbpyr build [PROJECT]`: PROJECT is a directory or a script file. Loads the project and the configuration, resolves the Python, hands the build to `dispatch.run` or runs `build.build`, and prints the result: warnings, the built line, the commands and their links, what the target needs and, for a build without a build system, the deploy lines. |
 | `inspect_command` | `fsbpyr inspect`: `inspection.read` and its text or JSON form; `--licenses` prints `licensing`'s notices instead. |
 | `runtime_group` | The `fsbpyr runtime` group. |
-| `runtime_build` | `fsbpyr runtime build`: `runtime.registry.build_runtime` for `--python` with `--clang`. |
+| `runtime_build` | `fsbpyr runtime build`: `runtime.registry.build_runtime` for `--python` and `--glibc` (the sysroot the stub is linked against: Debian 12's for 2.34, the default, or Rocky Linux 8.10's for 2.28), with `--clang`. |
 | `runtime_list` | `fsbpyr runtime list`: the embedded runtime and the cached ones, one per line, each with its Python and its glibc. |
 | `cache_group` | The `fsbpyr cache` group. |
 | `cache_gc` | `fsbpyr cache gc`: collects the tool's cache, then every app cache found; exit 1 if anything could not be removed. |
@@ -323,6 +401,9 @@ Rules it enforces:
   staging.
 - `--fast-compression` with `--best-compression`, a `--smoke-args` string that cannot be split,
   and `inspect --licenses` with another option are usage errors (exit 2).
+- `--glibc` of `build` and of `runtime build` takes `2.34` or `2.28` (a click choice: any other
+  value is a usage error). `runtime build` defaults to 2.34; `build` without it takes `glibc` in
+  `[tool.fsbpyr]`, else 2.34.
 - `build`, `inspect`, `runtime build` and `runtime list` first collect the tool's cache when a
   collection is due (`runtime.collect.collect_when_due`). No home directory, a cache it may not
   write and a read-only file system are ignored; other failures are printed and never stop the
@@ -338,14 +419,14 @@ Rules it enforces:
 - Imports: `assemble` (lazy), `build` (lazy), `bytecode` (lazy), `classify` (lazy), `closure`
   (lazy), `config` (lazy), `dispatch` (lazy), `inspection` (lazy), `licensing` (lazy), `links`
   (lazy), `manpage` (lazy), `project` (lazy), `pyversion` (lazy), `selfupdate` (lazy), `staging`
-  (lazy), `vcs` (lazy), `boot._fsbpyr_rt.gc` (lazy), `payload.format` (lazy), `runtime.collect`
-  (lazy), `runtime.pbs` (lazy), `runtime.registry` (lazy), `runtime.stdlib` (lazy), `runtime.stub`
-  (lazy), `runtime.sysroot` (lazy), `runtime.toolchain` (lazy).
+  (lazy), `text` (lazy), `vcs` (lazy), `boot._fsbpyr_rt.gc` (lazy), `payload.format` (lazy),
+  `runtime.collect` (lazy), `runtime.pbs` (lazy), `runtime.registry` (lazy), `runtime.stdlib`
+  (lazy), `runtime.stub` (lazy), `runtime.sysroot` (lazy), `runtime.toolchain` (lazy).
 - Imported by: `__main__`.
 
 ### `dispatch`
 
-[`src/fsbpyr/dispatch.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/dispatch.py)
+[`src/fsbpyr/dispatch.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/dispatch.py)
 
 `fsbpyr build` for a Python other than the running fsbpyr's. The matching variant of this
 fsbpyr's own release, the asset `fsbpyr-X.Y-TARGET`, is fetched the way `fsbpyr self update`
@@ -354,7 +435,11 @@ fetches: the `.xz` is unpacked in-process with lzma (`selfupdate.unpack`) and ve
 `downloads/fsbpyr-X.Y-TARGET-vA.B.C` and run with the same arguments, so once cached it needs no
 network. A developer build never fetches a released variant, which would mix released code into a
 development build: it stops and says how to build the variant from the checkout
-(`make build PYTHON=X.Y`).
+(`make build PYTHON=X.Y`). The variant gets the command line as it was given, `--glibc`
+included, so a glibc 2.28 build for another Python pairs the variant's standard library with the
+EL8 stub for that Python ([Building for glibc 2.28](#building-for-glibc-228)). `runtime.stubs`
+takes `DOWNLOADS_VARIABLE` and `DEFAULT_DOWNLOADS` from this module: the stubs' companion
+releases are under the same download URL as the variants.
 
 | Class | What it represents |
 |---|---|
@@ -386,13 +471,13 @@ Rules it enforces:
 
 `build` runs the steps above. It calls into almost every other build module and adds the logic
 that belongs to no single one: which input takes which branch, which warnings `--strict` counts,
-the venv rung of the dependencies, the import check's warnings, the glibc report, the rebuild of
-host-built extensions against the baseline sysroot, the smoke tests, the command links, and the
-app's half of build_info.
+the venv rung of the dependencies, the import check's warnings, what the glibc baseline decides,
+the glibc report, the rebuild of host-built extensions against the baseline sysroot, the smoke
+tests, the command links, and the app's half of build_info.
 
 ### `build`
 
-[`src/fsbpyr/build.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/build.py)
+[`src/fsbpyr/build.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/build.py)
 
 `fsbpyr build`'s pipeline: project, staging install, classification, executable. `build` runs
 `_build`, which ends with the new executable written beside the output, then smoke-tests it,
@@ -409,8 +494,8 @@ on the same Python as the fsbpyr that builds it.
 
 | Function | What it does |
 |---|---|
-| `glibc_report(stub, natives, *, baseline)` | The app's glibc requirement (the stub's, raised by the newest need of a bundled native file) and a warning when a native file needs more than the baseline. |
-| `baseline_record(glibc)` | Serves builds for glibc 2.28 (EL8), which this wiki does not cover yet. |
+| `glibc_report(stub, natives, *, baseline)` | The app's glibc requirement (the stub's, raised by the newest need of a bundled native file; for a baseline other than the default never below the baseline, since a launcher linked against glibc 2.28's headers may need only older symbols) and a warning when a native file needs more than both the baseline and the stub. |
+| `baseline_record(glibc)` | build_info's `glibc_baseline`: `("glibc_baseline", "2.28")` for a glibc 2.28 build, nothing for the default 2.34, whose build_info has no such key. |
 | `built_here_above(dists, baseline)` | Distributions built from sdists on this host (every wheel tag `linux_*`) with a native file that needs a newer glibc than `baseline`. |
 | `rebuild_on_baseline(plan, project_dir, wheel, names, baseline, *, offline, log, verbose)` | Builds `names` again from their sdists against the baseline's sysroot, the project's own wheel too when it is among them; returns warnings when it cannot. |
 | `settings_record(config)` | build_info's `settings`: entry, effective `fs_packages` (the built-in ones and the configured), `allow_system_libs`, extras, `include_source`. |
@@ -459,9 +544,13 @@ Rules it enforces:
 - The venv rung runs only for C and D with no lock source and no PEP 723 dependency, and only
   when a venv is found and the runtime lacks an import that a distribution in it provides; it
   installs pins, never copies.
+- The glibc baseline is `BuildConfig.glibc`, 2.34 or 2.28. It decides the runtime's stub, the
+  wheels' platform tag, the sysroot of a rebuild, the glibc and library limits of the reports, and
+  `glibc_baseline` in build_info ([Building for glibc 2.28](#building-for-glibc-228)).
 - A distribution built on this host against a newer glibc than the baseline is rebuilt against the
-  sysroot, except offline (warning). If the sysroot cannot be fetched or the rebuild fails, the
-  host's build is packaged and a warning says why (for a failed rebuild, uv's last line).
+  baseline's sysroot, except offline (warning). If the sysroot cannot be fetched or the rebuild
+  fails, the host's build is packaged and a warning says why (for a failed rebuild, uv's last
+  line).
 - Distributions installed but not reached by the dependency walk are packaged all the same, with a
   warning that they come from the lock or requirements file; C, D and E with a lock source or
   inferred pins get no such warning, since their file declares every dependency.
@@ -470,7 +559,8 @@ Rules it enforces:
 - The smoke test sets `FSBPYR_SELFTEST=1`, allows 120 seconds, and requires exit 0 and
   `fsbpyr selftest ok: <app>` on standard output. The smoke run passes the final output path as
   `argv[0]` while executing the new file, with standard input from `/dev/null` and the same time
-  limit. A failure shows the last 3000 characters of standard error.
+  limit. A failure shows the end of standard error: its last 3000 characters, from the first line
+  that starts in them, after a note of how many earlier lines were left out (`text.tail_lines`).
 - The new executable replaces the output only after the smoke test (at once with `--no-smoke`); on
   any failure or interrupt it is deleted, and the output directories the build created are
   removed while empty. The links of a table are made after the commit.
@@ -478,7 +568,7 @@ Rules it enforces:
 
 - Imports: `assemble`, `bytecode`, `classify`, `closure`, `config`, `elf`, `entry`, `foreign`,
   `importcheck`, `legacy`, `links`, `loose`, `manifest`, `natives`, `pipenv`, `project`,
-  `pyversion`, `staging`, `system`, `targets`, `tools`, `vcs`, `venvdeps`,
+  `pyversion`, `staging`, `system`, `targets`, `text`, `tools`, `vcs`, `venvdeps`,
   `boot._fsbpyr_rt.commands`, `payload.format`, `payload.spec`, `payload.spill`,
   `payload.writer`, `runtime.pbs`, `runtime.pins`, `runtime.registry`, `runtime.sysroot`.
 - Imported by: `cli` (lazy).
@@ -492,7 +582,7 @@ settings (`config`) and the Python to build for (`pyversion`). The user-facing s
 
 ### `project`
 
-[`src/fsbpyr/project.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/project.py)
+[`src/fsbpyr/project.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/project.py)
 
 Reads PROJECT and decides its kind ([What a build starts from](#what-a-build-starts-from)):
 `pyproject.toml`'s `[project]` table (name, `requires-python`, console scripts, optional
@@ -554,7 +644,7 @@ Rules it enforces:
 
 ### `config`
 
-[`src/fsbpyr/config.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/config.py)
+[`src/fsbpyr/config.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/config.py)
 
 The build settings. `BuildConfig` holds every setting of a build with its default; `load_config`
 reads the project's `[tool.fsbpyr]` table and lets the command-line options win. The table is the
@@ -562,8 +652,9 @@ one in `pyproject.toml`, in a `pyproject.toml` of settings beside a directory of
 single script's PEP 723 block. `CONFIG_KEYS` is the one list of table keys: the reader uses it,
 the unknown-key error names its keys, and the man page's CONFIGURATION section prints their
 descriptions. It has 14 keys (counted in the source); the options `--offline`, `--hints`,
-`--smoke` and `--verbose` have none. The `glibc` key and field serve builds for glibc 2.28
-(EL8), which this wiki does not cover yet.
+`--smoke` and `--verbose` have none. The `glibc` key and field, as `--glibc`, give the glibc the
+app is built for: `2.34`, the default (`runtime.pins.DEFAULT_BASELINE`), or `2.28` for EL8 hosts
+([Building for glibc 2.28](#building-for-glibc-228)).
 
 | Class | What it represents |
 |---|---|
@@ -580,7 +671,8 @@ Rules it enforces:
 - An unknown key raises `ConfigError` listing the supported ones; a value of the wrong type
   raises `ConfigError`.
 - `allow-system-libs` entries must be file names (not empty, no `/`); `fs-packages` entries must
-  be dotted identifiers; `output` is relative to the project directory.
+  be dotted identifiers; `output` is relative to the project directory; `glibc` must be one of
+  `runtime.pins.BASELINES` (2.34, 2.28), else the `ConfigError` names them.
 - `fast-compression` and `best-compression` exclude each other (`ConfigError`). A compression flag
   given on the command line also drops the other one set in the table.
 
@@ -589,7 +681,7 @@ Rules it enforces:
 
 ### `pyversion`
 
-[`src/fsbpyr/pyversion.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/pyversion.py)
+[`src/fsbpyr/pyversion.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/pyversion.py)
 
 The Python a build uses, strongest first: `--python X.Y`, then `python` in `[tool.fsbpyr]`, then a
 `.python-version` pin, then `requires-python`. `requires-python` gives the lowest supported
@@ -627,7 +719,7 @@ Rules it enforces:
 
 ### `poetry1`
 
-[`src/fsbpyr/poetry1.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/poetry1.py)
+[`src/fsbpyr/poetry1.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/poetry1.py)
 
 A Poetry 1 project that is not packaged (`[tool.poetry] package-mode = false`, no `[project]`
 table), read as the `[project]` table of a project without a build system (B). Poetry 1 keeps the
@@ -667,7 +759,7 @@ executable with several commands, is made by [`closure`](#closure) (`resolve_ent
 
 ### `entry`
 
-[`src/fsbpyr/entry.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/entry.py)
+[`src/fsbpyr/entry.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/entry.py)
 
 Entry inference for a project with no console scripts: a top-level package with `__main__.py`
 (run as `python -m pkg`), or a top-level module with a main guard. The sources are parsed with
@@ -694,7 +786,7 @@ the module `__main__`.
 
 ### `links`
 
-[`src/fsbpyr/links.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/links.py)
+[`src/fsbpyr/links.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/links.py)
 
 The command links of a multi-command executable: `<dir>/<command>` pointing at the executable's
 name, and the lines the build prints on how to deploy them. `COMMAND_NAME` is the rule every
@@ -723,7 +815,7 @@ never a file; the check runs again just before the rename.
 
 ### `loose`
 
-[`src/fsbpyr/loose.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/loose.py)
+[`src/fsbpyr/loose.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/loose.py)
 
 The wheel of a project that has no build system (D5): B, C, D and the empty project of E.
 `uv run main.py` runs the Python files of a directory as they lie, and fsbpyr packages them the
@@ -806,7 +898,7 @@ Rules it enforces:
 
 ### `legacy`
 
-[`src/fsbpyr/legacy.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/legacy.py)
+[`src/fsbpyr/legacy.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/legacy.py)
 
 Legacy scripts of the project's wheel: the files of `setup.py`'s `scripts=` (or setuptools'
 `script-files`) under `<dist>.data/scripts/`. An installer rewrites their first line `#!python`
@@ -830,7 +922,7 @@ example, is not packaged, and `classify` warns naming it.
 
 ### `tools`
 
-[`src/fsbpyr/tools.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/tools.py)
+[`src/fsbpyr/tools.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/tools.py)
 
 A tool binary (E): a directory with no Python file and a lock source is an empty project whose
 requirements are the tools. The build installs the lock as for any project, and the console and
@@ -876,7 +968,7 @@ Rules it enforces:
 - The build prints which tools it took and why, each meta-package and family taken through, and
   the commands with their distributions and versions.
 
-- Imports: `closure`, `foreign`, `pipenv`, `project`.
+- Imports: `closure`, `foreign`, `pipenv`, `project`, `text`.
 - Imported by: `build`.
 
 ## Locks of other tools, inferred dependencies
@@ -889,7 +981,7 @@ The user-facing side is on [Building](User-Building).
 
 ### `foreign`
 
-[`src/fsbpyr/foreign.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/foreign.py)
+[`src/fsbpyr/foreign.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/foreign.py)
 
 `poetry.lock` and `pdm.lock` as the lock of a build (D5). The packages of the main (Poetry) or
 default (PDM) group, plus the project's extras, are written as requirement lines with the
@@ -941,7 +1033,7 @@ Rules it enforces:
 
 ### `pipenv`
 
-[`src/fsbpyr/pipenv.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/pipenv.py)
+[`src/fsbpyr/pipenv.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/pipenv.py)
 
 `Pipfile.lock` as the lock of a build (D5), for a project and for a directory of scripts. Pipenv's
 lock is JSON; its `default` section (never `develop`) becomes the same hashed requirements file
@@ -975,7 +1067,7 @@ Rules it enforces:
 - The Pipfile's hash follows `Pipfile.get_hash` of Pipenv's `plette` (`_pipfile_hash`): the
   SHA-256 of the sources, the `requires` and the package tables as sorted compact JSON. The
   `foreign` fixture's
-  [README](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/tests/fixtures/projects/foreign/README.md)
+  [README](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tests/fixtures/projects/foreign/README.md)
   notes that the formula has not been checked against a lock that Pipenv wrote.
 
 - Imports: `foreign`, `project`.
@@ -983,7 +1075,7 @@ Rules it enforces:
 
 ### `venvdeps`
 
-[`src/fsbpyr/venvdeps.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/venvdeps.py)
+[`src/fsbpyr/venvdeps.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/venvdeps.py)
 
 The dependencies a script's own environment holds: the venv rung, for C and D when nothing
 declares a dependency and a command imports what the runtime lacks. The venv's `*.dist-info`
@@ -1029,7 +1121,7 @@ hold. `importcheck` follows the imports, `syspath` the directories a script adds
 
 ### `importcheck`
 
-[`src/fsbpyr/importcheck.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/importcheck.py)
+[`src/fsbpyr/importcheck.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/importcheck.py)
 
 The static import check of a project's script commands. For each command it follows the imports
 of the script and of the project's own modules it reaches, and reports every required import that
@@ -1081,7 +1173,7 @@ Rules it enforces:
 
 ### `syspath`
 
-[`src/fsbpyr/syspath.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/syspath.py)
+[`src/fsbpyr/syspath.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/syspath.py)
 
 The directories a script puts on `sys.path` with a path built from its own `__file__` (the common
 `sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pylib"))`), found with
@@ -1112,7 +1204,7 @@ a temporary environment, and packages what is installed there.
 
 ### `staging`
 
-[`src/fsbpyr/staging.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/staging.py)
+[`src/fsbpyr/staging.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/staging.py)
 
 The staging install (D5), done entirely by uv (D26), pip projects included, so that every build
 picks wheels for the runtime's glibc baseline. A project with a build system (A) is always built
@@ -1132,8 +1224,9 @@ requirements files resolve as the user expects.
 | `poetry.lock`, `pdm.lock`, `Pipfile.lock` | as a requirements file, from `WORK/<lock>.requirements.txt`, which `foreign.export` or `pipenv.export` writes; `--require-hashes` when every line carries a hash |
 | unlocked, inferred | `uv venv`, then `uv pip install` the wheel with its extras, which resolves the dependencies now (for inferred, the pins the wheel requires) |
 
-Every install command gets `--python-platform` with the target's uv platform (for example
-`x86_64-manylinux_2_34`), `--offline` for an offline build, and `--quiet`; `uv build` is not quiet,
+Every install command gets `--python-platform` with the target's uv platform for the glibc
+baseline (for example `x86_64-manylinux_2_34`, or `x86_64-manylinux_2_28` for glibc 2.28),
+`--offline` for an offline build, and `--quiet`; `uv build` is not quiet,
 so that a failure carries the build backend's own reason. `uv venv` runs with `UV_VENV_SEED=0`,
 since a seeded environment would ship pip.
 
@@ -1162,13 +1255,14 @@ Rules it enforces:
   is a `StagingError`.
 - A `uv.lock` project needs `[project] name` (`StagingError`); `uv build` must leave exactly one
   wheel, and runs inside `leave_tree_unchanged`.
-- A failing uv command raises `StagingError` naming the step, with the last 3000 characters of
-  uv's output. With `--verbose` each command is printed and uv's standard error goes straight
-  through.
+- A failing uv command raises `StagingError` naming the step, with the end of uv's output: its
+  last 3000 characters from the first line that starts in them (`text.tail_lines`); so does a
+  `uv --version` that reports no version. With `--verbose` each command is printed and uv's
+  standard error goes straight through.
 - `rebuild` skips `uv venv` and adds `--reinstall-package` for each name; uv builds before it
   installs, so a failed rebuild leaves the staged site as it was.
 
-- Imports: `closure`, `foreign`, `loose`, `pipenv`, `project`, `vcs`.
+- Imports: `closure`, `foreign`, `loose`, `pipenv`, `project`, `text`, `vcs`.
 - Imported by: `build`, `cli` (lazy).
 
 ## What the app contains and needs
@@ -1182,7 +1276,7 @@ and [executable format](Dev-Executable-Format).
 
 ### `closure`
 
-[`src/fsbpyr/closure.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/closure.py)
+[`src/fsbpyr/closure.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/closure.py)
 
 The installed distributions of a staging site. `SiteIndex.scan` reads each `*.dist-info`
 (`METADATA`, `RECORD`, `entry_points.txt`, `direct_url.json`). The index finds the project's own
@@ -1228,7 +1322,7 @@ Rules it enforces:
 
 ### `classify`
 
-[`src/fsbpyr/classify.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/classify.py)
+[`src/fsbpyr/classify.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/classify.py)
 
 `RECORD` entries to payload modules, files and namespace packages. For every installed
 distribution, in name order, each file its `RECORD` lists becomes a module (a `.py` with an
@@ -1302,7 +1396,7 @@ Rules it enforces:
 
 ### `scan`
 
-[`src/fsbpyr/scan.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/scan.py)
+[`src/fsbpyr/scan.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/scan.py)
 
 The heuristics behind `--hints` and the build's notes on scripts, over a module's syntax tree. In
 an executable a module's `__file__` points into the payload's virtual tree, so code that reads
@@ -1328,7 +1422,7 @@ names assigned from a tainted expression are followed for at most 5 passes; jinj
 
 ### `natives`
 
-[`src/fsbpyr/natives.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/natives.py)
+[`src/fsbpyr/natives.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/natives.py)
 
 Native dependency analysis at build time. Every `DT_NEEDED` entry of every shared object in the
 payload must resolve to another payload file, through the object's RUNPATH (or RPATH) with
@@ -1350,12 +1444,22 @@ run time.
 |---|---|
 | `system_libraries()` | The libraries native code may take from the system: the auditwheel manylinux list in `_SYSTEM_LIBRARIES` plus the host's dynamic loader. |
 | `glibc_libraries()` | The libraries that are glibc itself, plus the loader. |
-| `manylinux_tag(baseline)` | The wheel platform tag of a glibc baseline: `manylinux_2_34` for `2.34`. |
-| `manylinux_limits(baseline)` | The newest GLIBCXX, CXXABI, GCC and ZLIB versions that auditwheel's policy for the baseline's manylinux tag allows (manylinux_2_34 by default), for the host's target. |
+| `manylinux_tag(baseline)` | The wheel platform tag of a glibc baseline: `manylinux_2_34` for `2.34`, `manylinux_2_28` for `2.28`. |
+| `manylinux_limits(baseline)` | The newest GLIBCXX, CXXABI, GCC and ZLIB versions that auditwheel's policy for the baseline's manylinux tag allows (2.34 by default), for the host's target (`MANYLINUX_LIMITS`). |
 | `opened(native)` | A native file's content as given, or its file mapped read-only, never read whole (D38). |
 | `init_symbol(path)` | The `PyInit_<name>` C string CPython looks up in an extension; a compiled package `__init__` takes the package's name. |
 | `is_extension_module(path, data)` | Whether a shared object contains that symbol name. |
 | `closures(natives, extensions, *, allowed, warn, system, executables)` | For each extension module, the bundled shared objects it loads, transitively. |
+
+`MANYLINUX_LIMITS` holds the limits per baseline and target, taken from auditwheel's policy file
+(the source says when it was read); `BASELINE_SYSTEMS` names the systems a baseline stands for in
+`system`'s warnings, and `MANYLINUX_MARKERS` the non-numeric CXXABI versions that need no
+warning (`CXXABI_TM_1`, `CXXABI_FLOAT128`, one set for every target):
+
+| Baseline | Policy | GLIBCXX | CXXABI | GCC (libgcc_s) | ZLIB | Systems in warnings |
+|---|---|---|---|---|---|---|
+| 2.34, the default | manylinux_2_34 | 3.4.29 | 1.3.13 | 7.0.0 on x86-64, 11.0 on aarch64 | 1.2.9 | RHEL 9, Ubuntu 22.04 |
+| 2.28 | manylinux_2_28 | 3.4.24 | 1.3.11 | 7.0.0 | 1.2.9 | RHEL 8 |
 
 Rules it enforces:
 
@@ -1380,7 +1484,7 @@ Rules it enforces:
 
 ### `elf`
 
-[`src/fsbpyr/elf.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/elf.py)
+[`src/fsbpyr/elf.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/elf.py)
 
 A minimal ELF64 reader for what bundling native code needs: the dynamic section (`DT_NEEDED`,
 `DT_RPATH`, `DT_RUNPATH`, `DT_SONAME`), the symbol versions an object requires (`DT_VERNEED`),
@@ -1417,11 +1521,12 @@ cannot multiply the work.
 
 ### `system`
 
-[`src/fsbpyr/system.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/system.py)
+[`src/fsbpyr/system.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/system.py)
 
 What the target must provide beyond what is bundled: the system libraries and their symbol
 versions, checked against the floors of the manylinux policy of the glibc baseline the wheels
-were chosen for (manylinux_2_34). glibc has its own report (`build.glibc_report`); here are the
+were chosen for (manylinux_2_34, or manylinux_2_28 for glibc 2.28; the limits are under
+[`natives`](#natives)). glibc has its own report (`build.glibc_report`); here are the
 libraries around it, libstdc++, libgcc_s, libz, X11 and the like, and the launcher stub's own
 needs, which appear as `(stub)`.
 
@@ -1431,11 +1536,11 @@ needs, which appear as `(stub)`.
 | `system_report(stub, use, baseline)` | build_info's library table (per library: the files that need it, the newest version per namespace, markers) and the warnings. |
 | `system_info(libraries, use)` | build_info's `system`: the libraries and, with `--hints`, the libraries Python code may open by name. |
 
-Rules: one warning per library and namespace whose need is above the manylinux_2_34 limit, naming
-the newest need, how many other files go over, and the systems that policy stands for (RHEL 9,
-Ubuntu 22.04); a warning for any file that needs `GLIBC_PRIVATE`, and for a non-numeric version in
-those namespaces that the manylinux policy does not list (`MANYLINUX_MARKERS`). A stub that cannot
-be read adds nothing.
+Rules: one warning per library and namespace whose need is above the baseline policy's limit,
+naming the newest need, how many other files go over, and the systems that policy stands for
+(RHEL 9 and Ubuntu 22.04 for manylinux_2_34, RHEL 8 for manylinux_2_28); a warning for any file
+that needs `GLIBC_PRIVATE`, and for a non-numeric version in those namespaces that the manylinux
+policy does not list (`MANYLINUX_MARKERS`). A stub that cannot be read adds nothing.
 
 - Imports: `elf`, `natives`, `runtime.pins`.
 - Imported by: `build`, `inspection`.
@@ -1448,7 +1553,7 @@ processes (D15, D16, D39).
 
 ### `compiler`
 
-[`src/fsbpyr/compiler.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/compiler.py)
+[`src/fsbpyr/compiler.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/compiler.py)
 
 Modules compiled ahead of the classifier (D39). A build's modules are compiled, canonicalized and
 compressed on up to 8 worker processes (the GIL keeps threads from compiling), with a window of
@@ -1484,7 +1589,7 @@ main module free of side effects.
 
 ### `bytecode`
 
-[`src/fsbpyr/bytecode.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/bytecode.py)
+[`src/fsbpyr/bytecode.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/bytecode.py)
 
 Canonical marshal encoding of code objects (D16). `marshal.dumps` output depends on the process
 that runs it: `FLAG_REF` is set on any object whose reference count is above one, and whether a
@@ -1531,7 +1636,7 @@ distribution; `vcs` the project's git commit, and fsbpyr's own version and relea
 
 ### `manifest`
 
-[`src/fsbpyr/manifest.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/manifest.py)
+[`src/fsbpyr/manifest.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/manifest.py)
 
 build_info's `lock` and `dists` (REP-3). Everything here is a pure function of the lock file's
 bytes and the staged site, so identical inputs give identical records, whatever directory the
@@ -1570,14 +1675,18 @@ hashes. An unreadable lock raises `LockError`, which `build` turns into `BuildEr
 
 ### `vcs`
 
-[`src/fsbpyr/vcs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/vcs.py)
+[`src/fsbpyr/vcs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/vcs.py)
 
 The git commit and release tag a project is built from, the files a git work tree tracks, and
 fsbpyr's version string. Releases are tagged `vX.Y.Z` (D28). A build records HEAD's commit and the
 highest release tag pointing at it in build_info's `git`. `fsbpyr --version` prints
 `0.1.0-6457a95b` for a build of a `v0.1.0` tag and `untagged-6457a95b` otherwise; an executable has
 no git, so it prints what its build recorded (read through the built-in `_fsbpyr` module), and a
-source checkout asks git. The module also names fsbpyr's release assets.
+source checkout asks git. The module also names fsbpyr's release assets, and the companion
+release that holds a release's glibc 2.28 stubs with its assets: a published release takes no new
+assets, so the stubs of `vA.B.C` are a release of their own, `el8-vA.B.C`, published by
+[`el8.yml`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/.github/workflows/el8.yml), and a
+version may have none (D46).
 
 | Function | What it does |
 |---|---|
@@ -1587,14 +1696,18 @@ source checkout asks git. The module also names fsbpyr's release assets.
 | `version_string(state)` | `X.Y.Z-<8 hex>`, `untagged-<8 hex>`, or `untagged-unknown` without a commit. |
 | `own_version()` | fsbpyr's version: what the running executable's build recorded, else the checkout's. |
 | `release_asset(python, target)` | The asset name without `.xz`, `fsbpyr-3.12-x86_64-linux-gnu`. |
-| `release_stub_asset(python, target, glibc)` | Serves builds for glibc 2.28 (EL8), which this wiki does not cover yet. |
-| `release_stub_sums(glibc)` | Serves builds for glibc 2.28 (EL8), which this wiki does not cover yet. |
+| `release_stub_asset(python, target, glibc)` | The companion release's asset (without `.xz`) of the stub linked for the baseline `glibc` that goes with the fsbpyr of `python` on `target`, the launcher alone: `fsbpyr-stub-3.12-x86_64-linux-gnu-glibc2.28`. |
+| `release_stub_sums(glibc)` | The companion release's asset that lists the SHA-256 of each stub of the baseline as `sha256sum` does, over the unpacked stubs: `SHA256SUMS-glibc2.28`. |
+| `release_stub_tag(glibc, tag)` | The tag of the companion release that holds the stubs of release `tag` for the baseline: `el8-v0.27.0` for `v0.27.0`; `ValueError` for a baseline without one (2.34). |
 | `release_asset_record(project, python, target)` | build_info's `release_asset`, only when the project is fsbpyr. |
 
 Rules: git runs with `LC_ALL=C`, a 10-second timeout, and without the `GIT_DIR`-style variables a
 hook or script could have set, which would point it at another repository. A directory that HEAD's
 tree does not contain (a project copied into another repository) records no commit. A git error
-other than "not a git repository" is passed to `warn` (an `Uncounted` warning in `build`).
+other than "not a git repository" is passed to `warn` (an `Uncounted` warning in `build`). Only
+tags that are `vX.Y.Z` whole count as release tags, so the prefix of a companion release's tag
+(`el8-` for 2.28, `_STUB_RELEASE_PREFIXES`) must not start with `v`: `el8-v1.2.0` on the same
+commit as `v1.2.0` leaves the recorded tag `v1.2.0`.
 
 - Imports: nothing from fsbpyr.
 - Imported by: `build`, `cli` (lazy), `dispatch`, `inspection`, `loose`, `selfupdate`, `staging`,
@@ -1608,7 +1721,7 @@ payload spec and hands it to the payload writer. The layout it produces is on
 
 ### `assemble`
 
-[`src/fsbpyr/assemble.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/assemble.py)
+[`src/fsbpyr/assemble.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/assemble.py)
 
 Composes runtime, boot code and application content into one executable. `build_temporary` checks
 that the app fits the runtime, compiles the boot modules afresh, adds the runtime's build_info
@@ -1651,15 +1764,18 @@ file may not be trusted, text output never carries control characters. The user-
 
 ### `inspection`
 
-[`src/fsbpyr/inspection.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/inspection.py)
+[`src/fsbpyr/inspection.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/inspection.py)
 
 `fsbpyr inspect`: what an executable was built from, and with which fsbpyr (D28). `read` opens the
 file, optionally verifies its digest, and gathers the build_info, distributions, modules by
 distribution, shared libraries and extension modules, the stub's toolchain (its `.comment`
 section), the sizes (`sizes.measure`) and, with `--files`, every `RECORD` entry as packaged.
 `as_text` and `as_json` present the report; lists are laid out in as many columns as the terminal
-fits, as `ls` does. An executable with several commands shows each command and its target
-(`commands` in the JSON, read with the boot's `_fsbpyr_rt.commands.parse`), and a build whose
+fits, as `ls` does. The JSON always has `glibc_baseline`: the one build_info records, else 2.34,
+the default, which a build records nothing for (D46); the text adds a line
+`baseline   glibc 2.28` only when build_info records one. An executable with several commands
+shows each command and its target (`commands` in the JSON, read with the boot's
+`_fsbpyr_rt.commands.parse`), and a build whose
 dependencies came from a venv shows its lock as `inferred from <venv>` with the pins. `self update`
 and `dispatch` use `read(verify=True)` to check a download before anything runs it.
 
@@ -1681,13 +1797,13 @@ SHA-256 of the whole file is computed only with `--verify`. An extension-module 
 plain `.so` (no ABI tag) is listed as an extension only if it contains its `PyInit_` name.
 Non-printable text is shown as its `repr`.
 
-- Imports: `elf`, `natives`, `sizes`, `system`, `vcs`, `boot._fsbpyr_rt.commands`,
+- Imports: `elf`, `natives`, `sizes`, `system`, `text`, `vcs`, `boot._fsbpyr_rt.commands`,
   `payload.format`, `payload.reader`, `runtime.pins`.
 - Imported by: `cli` (lazy), `dispatch`, `selfupdate`.
 
 ### `sizes`
 
-[`src/fsbpyr/sizes.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/sizes.py)
+[`src/fsbpyr/sizes.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/sizes.py)
 
 Where an executable's bytes go (DX-5), from the reader's records alone. The file is the stub, zero
 padding to a 64 KiB boundary, the payload and the trailer; the payload is the header, the tables
@@ -1712,7 +1828,7 @@ stub's own zero tail counts as padding.
 
 ### `licensing`
 
-[`src/fsbpyr/licensing.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/licensing.py)
+[`src/fsbpyr/licensing.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/licensing.py)
 
 `fsbpyr inspect --licenses`: the third-party licence notices an executable carries (REP-4). The
 runtime's own, under `_fsbpyr_licenses/` (the libraries linked into the stub, and fsbpyr's), are
@@ -1744,7 +1860,7 @@ release, and rendering its man page. The user-facing side is on
 
 ### `selfupdate`
 
-[`src/fsbpyr/selfupdate.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/selfupdate.py)
+[`src/fsbpyr/selfupdate.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/selfupdate.py)
 
 `fsbpyr self update`: replaces the running executable with the latest GitHub release. It fetches
 the release's `fsbpyr-3.X-<target>.xz` for the Python the executable runs on (the asset its
@@ -1770,8 +1886,8 @@ after it. Only released executables update themselves.
 | `own_asset()` | The asset this executable was released as, from its build_info, else the asset for its Python and the host. |
 | `latest_release(asset)` | The latest release from the GitHub API and the URL of `asset.xz`. |
 | `unpack(url, target, limit)` | Downloads an xz file and writes it unpacked as it arrives; `UpdateError` when the unpacked file would exceed `limit` bytes. |
-| `download_text(url, limit)` | Serves builds for glibc 2.28 (EL8), which this wiki does not cover yet. |
-| `check_glibc(baseline, host)` | Refuses a new executable whose recorded `glibc` is newer than the host's glibc; a host that is not glibc, and a build that records none, pass. |
+| `download_text(url, limit)` | A small file's body as text, at most `limit` bytes (1 MiB by default): `runtime.stubs` reads a companion release's `SHA256SUMS-glibc2.28` with it. `NotFound` for HTTP 404, `UpdateError` for a larger body or another failure. |
+| `check_glibc(baseline, host)` | Refuses a new executable whose recorded `glibc` is newer than the host's glibc (`os.confstr("CS_GNU_LIBC_VERSION")`, compared as major and minor numbers); a host that is not glibc, and a build that records none, pass. `dispatch` checks a variant with it too. |
 | `update(log, warn)` | The update; False when already up to date. |
 
 Rules it enforces:
@@ -1786,20 +1902,31 @@ Rules it enforces:
 - The man page and completions (`share/man/man1/fsbpyr.1` and the bash, zsh and fish completion
   files) are rewritten only if they exist under the prefix, and only when the executable is in a
   `bin` directory; otherwise a warning says how to write them.
+- After an update, a warning names the glibc 2.28 stubs placed beside the executable (files
+  `fsbpyr-stub-*-glibc*` in the directory of its real path) as the old release's, and says to
+  place the new release's stubs there, or to remove these and let `--glibc` download them; the
+  files themselves are left alone. The warning also says that `--glibc` will refuse them, which
+  holds only when the new release computes another runtime id: the id covers the launcher, the
+  pins and the sysroot, not the release, so with those unchanged the old stubs pass the check
+  ([Building for glibc 2.28](#building-for-glibc-228)).
 
 - Imports: `inspection`, `targets`, `vcs`.
 - Imported by: `cli` (lazy), `dispatch`, `runtime.stubs`.
 
 ### `manpage`
 
-[`src/fsbpyr/manpage.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/manpage.py)
+[`src/fsbpyr/manpage.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/manpage.py)
 
 The man page, rendered from the click commands that also give the help text and the shell
 completions (D40). Help texts set code in backticks; the page sets it in bold. Besides the
 commands it has a CONFIGURATION section made from `config.CONFIG_KEYS`, EXIT STATUS, ENVIRONMENT
 and FILES sections whose rows this module holds (`FSBPYR_INSTALL_LINKS`, which makes a built
 executable link its commands into a directory, among the variables), and the examples `cli`
-passes in.
+passes in. EXIT STATUS lists 0, 1, 2 (usage error), 130 (interrupted) and 70, which a built
+executable, not `fsbpyr`, exits with when it refuses to start; that row names a failed integrity
+check, a start with privileges changed (set-uid or set-gid to another user or group, or file
+capabilities), a start of itself as a Python interpreter without `--interpreter-reexec`, and as
+many copies running as `FSBPYR_MAX_INSTANCES` allows.
 
 | Function | What it does |
 |---|---|
@@ -1814,14 +1941,14 @@ kept in step with the source by a test (as its comment says).
 
 ## Shared helpers
 
-Small modules that many others use: the package itself, the platform table and the differences
-between the Python versions fsbpyr runs on.
+Small modules that many others use: the package itself, the platform table, the differences
+between the Python versions fsbpyr runs on, and two text helpers for messages.
 
 ### `fsbpyr`
 
-[`src/fsbpyr/__init__.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/__init__.py)
+[`src/fsbpyr/__init__.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/__init__.py)
 
-The package. It holds only `__version__` (`"0.26.0"`), the release number: `assemble` writes it
+The package. It holds only `__version__` (`"0.27.0"`), the release number: `assemble` writes it
 into build_info as `fsbpyr` and the man page puts it in its header. The version with the commit,
 which `fsbpyr --version` prints, comes from `vcs.own_version`.
 
@@ -1831,7 +1958,7 @@ which `fsbpyr --version` prints, comes from `vcs.own_version`.
 
 ### `targets`
 
-[`src/fsbpyr/targets.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/targets.py)
+[`src/fsbpyr/targets.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/targets.py)
 
 The platforms fsbpyr knows and what differs between them. Each fsbpyr builds apps for the
 platform it runs on, so the host's target is detected from `sys.platform`, the machine and the C
@@ -1842,7 +1969,7 @@ ones have pins in `runtime.pins`. See [Compatibility](Dev-Compatibility).
 | Class | What it represents |
 |---|---|
 | `UnsupportedHost` | The host is none of the targets. |
-| `Target` | One platform: release-asset name, python-build-standalone triple and flavour, architecture name, ELF machine, dynamic loader, C library, xz filter for native files, multiarch directory, uv's `--python-platform` for the default glibc baseline. `platform_for(manylinux)` gives uv's platform for a baseline's manylinux tag (`x86_64-manylinux_2_34` for `2.34`); a musl or macOS target keeps its own. |
+| `Target` | One platform: release-asset name, python-build-standalone triple and flavour, architecture name, ELF machine, dynamic loader, C library, xz filter for native files, multiarch directory, uv's `--python-platform` for the default glibc baseline. `platform_for(manylinux)` gives uv's platform for a baseline's manylinux tag (`x86_64-manylinux_2_34` for `2.34`, `x86_64-manylinux_2_28` for `2.28`); a musl or macOS target keeps its own. |
 
 | Function | What it does |
 |---|---|
@@ -1857,7 +1984,7 @@ ones have pins in `runtime.pins`. See [Compatibility](Dev-Compatibility).
 
 ### `compat`
 
-[`src/fsbpyr/compat.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/src/fsbpyr/compat.py)
+[`src/fsbpyr/compat.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/compat.py)
 
 What differs between the Python versions fsbpyr itself runs on (3.12 to 3.15). It exports `zstd`
 and `tarfile`: the standard library's `compression.zstd` and `tarfile` on 3.14 and later, and the
@@ -1871,3 +1998,25 @@ fsbpyr depends on only below 3.14.
 - Imports: nothing from fsbpyr.
 - Imported by: `assemble`, `payload.format`, `payload.reader`, `payload.spec`, `payload.spill`,
   `payload.writer`, `runtime.pbs`.
+
+### `text`
+
+[`src/fsbpyr/text.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/src/fsbpyr/text.py)
+
+Small text helpers for messages: a count with its noun in the right number, and the end of a
+long output cut at a line, which is how an error shows what a failed program printed.
+
+| Function | What it does |
+|---|---|
+| `plural(count, noun)` | `count` and `noun`, the noun with an `s` unless the count is one: `1 distribution`, `2 distributions`. |
+| `tail_lines(text, limit)` | The last `limit` characters of `text` (trailing newlines dropped), from the first line that starts in them, after a line `(N earlier lines left out)`; text no longer than `limit` comes back whole. |
+
+Rules: when no newline follows the cut (the last line alone is longer than `limit`), the text is
+cut where it is, with no note. `build` (the smoke test and the smoke run) and `staging` (uv's
+output) keep 3000 characters; the runtime modules use it for their own error output (see
+[runtime modules](Dev-Runtime-Modules)). `build`, `cli`, `inspection` and `tools` count with
+`plural`.
+
+- Imports: nothing from fsbpyr.
+- Imported by: `build`, `cli` (lazy), `inspection`, `staging`, `tools`, `runtime.pbs`,
+  `runtime.stdlib`, `runtime.stub`.

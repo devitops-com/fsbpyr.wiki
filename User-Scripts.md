@@ -3,7 +3,7 @@
 Not every Python program is a packaged project. fsbpyr also builds a project without a build
 system, a directory of loose scripts, a single script, and the tools a requirements file names.
 The result is the same kind of executable as for a project, with a command per script and a
-link per command. This page shows each case with a real run of fsbpyr 0.26.0, then how to
+link per command. This page shows each case with a real run of fsbpyr 0.27.0, then how to
 deploy the result, and what scripts find next to the executable. What is common to every build
 (options, locks, the Python version) is on [Building an app](User-Building).
 
@@ -54,7 +54,7 @@ is the project's command, several make an executable with a command per file (`m
 `__main__.py` named after the project). Test files (`test_*.py`, `*_test.py`, `conftest.py`, and
 files below a `test/` or `tests/` directory) are never commands.
 
-The test fixture [`scripts`](https://github.com/devitops-com/fsbpyr/tree/v0.26.0/tests/fixtures/projects/scripts)
+The test fixture [`scripts`](https://github.com/devitops-com/fsbpyr/tree/v0.27.0/tests/fixtures/projects/scripts)
 has a `pyproject.toml` with only a `[project]` table, a `uv.lock`, and:
 
 ```python
@@ -79,8 +79,8 @@ with `utils.py` and a `helpers/` package beside it:
 ```console
 $ fsbpyr build --python 3.14
 fsbpyr: staging scripts from uv.lock
-fsbpyr: collecting 1 distributions
-fsbpyr: smoke-testing .../scripts/dist/.scripts.arphfdql.tmp
+fsbpyr: collecting 1 distribution
+fsbpyr: smoke-testing .../scripts/dist/.scripts.m_6o8xgc.tmp
 fsbpyr: built .../scripts/dist/scripts (27.8 MB, entry _fsbpyr_scripts.main, glibc >= 2.34)
 fsbpyr: target needs: glibc >= 2.34
 fsbpyr: to deploy, copy the file and link it by each command's name (DEST: a directory on the host):
@@ -126,12 +126,12 @@ normalised as a project name is: a directory `My_Tools/` gives `dist/my-tools`.
   venv the scripts run in ([below](#dependencies-from-the-venv-the-scripts-run-in)); else none.
 - **Settings:** a `pyproject.toml` beside the scripts that holds only `[tool]` tables (no
   `[project]`, `[build-system]` or `[tool.poetry]`), with no `setup.py` or `setup.cfg` beside it,
-  is their settings file: its `[tool.fsbpyr]` is read as for any project. A `[tool.fsbpyr]`
+  is their settings file: its `[tool.fsbpyr]` (`python`, `glibc`, `strict`, ...) is read as for any project. A `[tool.fsbpyr]`
   table in a command's PEP 723 block is ignored in a directory build, with a warning naming the
   file.
 
 The directory below is the one fsbpyr's own end-to-end test
-[`test_loose_directory.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/tests/e2e/test_loose_directory.py)
+[`test_loose_directory.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tests/e2e/test_loose_directory.py)
 builds: four commands (one extensionless, one whose name starts with a digit), two helper
 modules, one of them named like the standard library's `calendar`, and a requirements file that
 names a local library `greet`:
@@ -151,7 +151,7 @@ ops-scripts/
 $ fsbpyr build --python 3.14
 fsbpyr: staging ops-scripts from requirements
 fsbpyr: collecting 2 distributions
-fsbpyr: smoke-testing .../ops-scripts/dist/.ops-scripts.j6_0ry6w.tmp
+fsbpyr: smoke-testing .../ops-scripts/dist/.ops-scripts.gg8t7isk.tmp
 fsbpyr: warning: requirements not pinned with ==, a commit SHA or a hash, so resolved now and not reproducible: ../greetlib
 fsbpyr: built .../ops-scripts/dist/ops-scripts (27.8 MB, 4 commands, glibc >= 2.34)
 fsbpyr: commands: 10-backup, check-disk, check_mem, report; start one through its link, or as ops-scripts COMMAND
@@ -279,7 +279,7 @@ kept, and written to `dist/<name>` in the script's directory, or to `-o`.
   fsbpyr writes nothing beside the script: no lock, environment or cache.
 
 The case of the end-to-end test
-[`test_single_script.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/tests/e2e/test_single_script.py):
+[`test_single_script.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tests/e2e/test_single_script.py):
 `report.py` with a block and a sibling `helpers.py`, and an unrelated `other.py` beside them:
 
 ```python
@@ -298,8 +298,8 @@ if __name__ == '__main__':
 ```console
 $ fsbpyr build --python 3.14 ops/report.py
 fsbpyr: staging report from unlocked
-fsbpyr: collecting 1 distributions
-fsbpyr: smoke-testing .../ops/dist/.report.v_wr5ukr.tmp
+fsbpyr: collecting 1 distribution
+fsbpyr: smoke-testing .../ops/dist/.report.9nu5symu.tmp
 fsbpyr: built .../ops/dist/report (27.8 MB, entry _fsbpyr_scripts.report, glibc >= 2.34)
 ...
 $ ops/dist/report -x --y
@@ -338,7 +338,7 @@ scripts instead, whatever its requirements say.
 - **Build:** the lock is installed as for any pip project; nothing of the directory is packaged.
 
 The case of the end-to-end test
-[`test_tool_binary.py`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/tests/e2e/test_tool_binary.py),
+[`test_tool_binary.py`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/tests/e2e/test_tool_binary.py),
 a `linters/requirements.txt` written by `pip freeze` of an environment with flake8:
 
 ```
@@ -354,7 +354,7 @@ fsbpyr: staging linters from requirements
 fsbpyr: requirements.txt lists all 4 installed distributions, so the tools are the 1 that no other listed distribution requires: flake8
 fsbpyr: commands: flake8 (flake8 7.1.1)
 fsbpyr: collecting 5 distributions
-fsbpyr: smoke-testing .../linters/dist/.flake8.0c1pmgcj.tmp
+fsbpyr: smoke-testing .../linters/dist/.flake8.5tle0jxy.tmp
 fsbpyr: built .../linters/dist/flake8 (28.2 MB, entry flake8.main.cli:main, glibc >= 2.34)
 ...
 $ cd .. && linters/dist/flake8 sample.py

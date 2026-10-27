@@ -35,10 +35,10 @@ empty cache and then again (the columns are the trace's keys):
 
 | Run | `extracted` | `decompressed_bytes` | `stored_bytes` | `integrity_ns` |
 |---|---|---|---|---|
-| first | 57 files | 77,017,572 | 22,464,268 | 4,502,292 (4.5 ms) |
-| second | 0 files | 18,454,199 | 6,958,020 | 4,377,246 (4.4 ms) |
+| first | 57 files | 77,021,875 | 22,465,859 | 6,125,008 (6.1 ms) |
+| second | 0 files | 18,458,502 | 6,959,611 | 5,136,828 (5.1 ms) |
 
-(One run each on a 24-core x86-64 machine with the file in the page cache, fsbpyr 0.26.0. The
+(One run each on a 24-core x86-64 machine with the file in the page cache, fsbpyr 0.27.0, while other builds ran. The
 project's own measurements, release by release, are in [Performance](Dev-Performance).)
 
 ## Integrity
@@ -58,7 +58,7 @@ What the check cannot stop is someone who can write the file and rewrites the di
 patches the check out: the code that checks is in the same file. To prove where an app came
 from, attest it when you build it (for example with GitHub's `attest-build-provenance` action)
 and verify the attestation where it runs.
-[`.github/workflows/attest-example.yml`](https://github.com/devitops-com/fsbpyr/blob/v0.26.0/.github/workflows/attest-example.yml)
+[`.github/workflows/attest-example.yml`](https://github.com/devitops-com/fsbpyr/blob/v0.27.0/.github/workflows/attest-example.yml)
 is a workflow that builds an app and attests it.
 
 ## The cache
@@ -74,7 +74,17 @@ Since what is extracted there is loaded as code, the cache must be safe from oth
 directory must be yours, and it and every directory leading to it must be owned by root or by
 you and writable by no other user (not by others, nor by a group other than your primary one)
 unless sticky, as `/tmp` is. Symlinks on the way must be root's or yours. A cache that fails
-this is refused, and the error names the directory at fault. The cache must also be on a file
+this is refused: when the app first needs the cache, the start ends with exit 70 and a line that
+names the directory at fault, here a cache below a directory with mode 777:
+
+```console
+$ FSBPYR_CACHE_DIR=$PWD/shared/cache dist/corpus-pandas-csv work/sales.csv
+fsbpyr: cannot start .../dist/corpus-pandas-csv: refusing cache directory .../shared: other users may write to it
+$ echo $?
+70
+```
+
+The check runs when the app first extracts something into the cache; an app that extracts nothing is not affected. The cache must also be on a file
 system that allows execution: on a `noexec` mount the import fails and the error suggests
 `FSBPYR_CACHE_DIR`.
 
@@ -171,8 +181,11 @@ fsbpyr selftest ok: corpus-pandas-csv
 ## What the target needs
 
 - Linux x86-64 or aarch64 with the glibc and the libraries the build listed as `target needs:`
-  (`fsbpyr inspect` shows them again as `needs`): glibc 2.34 or newer, newer still when bundled
-  native code needs it.
+  (`fsbpyr inspect` shows them again as `needs`): glibc 2.34 or newer, or 2.28 or newer for an
+  app built with `--glibc 2.28` ([Building for EL8](User-Building#building-for-el8-glibc-228)),
+  newer still when bundled native code needs it.
+- On aarch64, a kernel with 4K or 64K pages. Kernels with 16K pages (the Raspberry Pi 5's
+  default kernel, Asahi Linux on Apple Silicon) are not tested and not supported.
 - A mounted `/proc`: the executable finds itself through `/proc/self/exe`.
 - A cache directory as described above, on a file system that allows execution.
 - Time zone data, terminfo, the CA store and `openssl.cnf` come from the system, as for any
@@ -185,11 +198,14 @@ shell reports the executable as "not found" although the file is there.
 
 An executable exits 70 without running the app when:
 
+- its integrity check fails, or its payload is otherwise damaged
+  ([above](#what-a-start-does));
 - it is set-uid, set-gid or has file capabilities: the cache location comes from the caller's
   environment, so such a start would not be safe;
 - as many copies of the app run already as the instance limit allows (`FSBPYR_MAX_INSTANCES`,
   [above](#environment-variables)): an app that keeps starting itself, by whatever route, stops
   there;
+- the cache directory is refused ([above](#the-cache)), when the app first extracts a file into it;
 - the app started a copy of itself as a Python interpreter (`sys.executable -m ...`) and the
   build left `interpreter-reexec` unset, the default ([Settings](User-Settings#interpreter-reexec));
   with `interpreter-reexec = false` the copy runs the app instead. A script that starts one of
