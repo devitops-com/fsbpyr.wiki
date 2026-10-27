@@ -21,6 +21,8 @@ curl -LsSf https://github.com/devitops-com/fsbpyr/releases/latest/download/insta
 
 For people who build and ship apps with fsbpyr.
 
+The whole guide as one PDF: [fsbpyr-User-Guide-0.27.0.pdf](fsbpyr-User-Guide-0.27.0.pdf)
+
 1. [What fsbpyr is](User-Overview): goals and main use cases
 2. [Installing fsbpyr](User-Installing)
 3. [Building an app](User-Building): what fsbpyr builds, several commands, locks, every option
@@ -36,6 +38,8 @@ For people who build and ship apps with fsbpyr.
 ## Developer Guide
 
 For people who work on fsbpyr or want to know how it works.
+
+The whole guide as one PDF: [fsbpyr-Developer-Guide-0.27.0.pdf](fsbpyr-Developer-Guide-0.27.0.pdf)
 
 1. [Overview](Dev-Overview): components, goals, use cases
 2. [Architecture](Dev-Architecture): how the parts fit, with diagrams and import graphs

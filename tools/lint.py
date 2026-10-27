@@ -76,12 +76,13 @@ def main() -> None:
                 issue = None
             else:
                 base, _, frag = target.partition("#")
-                if base not in pages:
-                    issue = f"no such page: {base}"
-                elif frag and frag not in page_anchors[base]:
-                    issue = f"anchor not found: {base}#{frag}"
-                else:
+                if base in pages:
+                    issue = (f"anchor not found: {base}#{frag}"
+                             if frag and frag not in page_anchors[base] else None)
+                elif (wiki / base).is_file():  # a file of the wiki, such as a guide's PDF
                     issue = None
+                else:
+                    issue = f"no such page or file: {base}"
             if issue:
                 problems += 1
                 print(f"{name}: {issue}")
