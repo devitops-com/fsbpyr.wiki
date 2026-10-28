@@ -23,6 +23,7 @@
 - [Boot modules](Dev-Boot-Modules)
 - [Launcher](Dev-Launcher)
 - [Executable format](Dev-Executable-Format)
+- [Self-hosting](Dev-Self-Hosting)
 - [Compatibility](Dev-Compatibility)
 - [Performance](Dev-Performance)
 - [Security](Dev-Security)

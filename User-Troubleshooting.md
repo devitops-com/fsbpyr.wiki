@@ -68,5 +68,5 @@ fsbpyr's [compatibility notes](Dev-Compatibility); the rest from running the
 
 Open an issue at <https://github.com/devitops-com/fsbpyr/issues> with the build output, the
 output of `fsbpyr inspect BINARY`, and the failing command. A vulnerability goes to a private
-report as [SECURITY.md](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/SECURITY.md)
+report as [SECURITY.md](https://github.com/devitops-com/fsbpyr/blob/v0.28.1/SECURITY.md)
 describes, not to an issue.

@@ -12,8 +12,8 @@ curl -LsSf https://github.com/devitops-com/fsbpyr/releases/latest/download/insta
 ~/.local/bin/fsbpyr build report.py  # one script: writes dist/report
 ```
 
-> This wiki describes **fsbpyr 0.28.0**. Links into the repository point at the
-> [`v0.28.0`](https://github.com/devitops-com/fsbpyr/tree/v0.28.0) tag. For a later release, the
+> This wiki describes **fsbpyr 0.28.1**. Links into the repository point at the
+> [`v0.28.1`](https://github.com/devitops-com/fsbpyr/tree/v0.28.1) tag. For a later release, the
 > repository's [changelog](https://github.com/devitops-com/fsbpyr/blob/main/CHANGELOG.md) says
 > what changed.
 
@@ -47,6 +47,8 @@ The whole guide as one PDF: [fsbpyr-Developer-Guide.pdf](fsbpyr-Developer-Guide.
    [runtime](Dev-Runtime-Modules), [boot (inside the executable)](Dev-Boot-Modules)
 4. [The C launcher](Dev-Launcher)
 5. [Executable format](Dev-Executable-Format)
-6. [Compatibility](Dev-Compatibility), [Performance](Dev-Performance), [Security](Dev-Security)
-7. [Testing](Dev-Testing)
-8. [The repository](Dev-Repository): plans, CI and releases, other documents
+6. [Self-hosting](Dev-Self-Hosting): fsbpyr builds itself in three stages, from source or
+   from a release
+7. [Compatibility](Dev-Compatibility), [Performance](Dev-Performance), [Security](Dev-Security)
+8. [Testing](Dev-Testing)
+9. [The repository](Dev-Repository): plans, CI and releases, other documents

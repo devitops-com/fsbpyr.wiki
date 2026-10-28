@@ -39,6 +39,7 @@ Where to read on:
 | Code that runs inside the executable (`boot/`) | [Boot modules](Dev-Boot-Modules) |
 | The C launcher | [Launcher](Dev-Launcher) |
 | The byte layout of an executable | [Executable format](Dev-Executable-Format) |
+| How fsbpyr builds itself in three stages, from source or from a release | [Self-hosting](Dev-Self-Hosting) |
 | How an app differs from a venv, what is tested, every corpus app | [Compatibility](Dev-Compatibility) |
 | Startup and build measurements | [Performance](Dev-Performance) |
 | Threat model and defences | [Security](Dev-Security) |
@@ -48,14 +49,14 @@ Where to read on:
 ## Goals
 
 The project's requirements are listed in the implementation plan,
-[§0 Requirements](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/docs/IMPLEMENTATION_PLAN.md#0-requirements).
-How the code meets each one in 0.28.0:
+[§0 Requirements](https://github.com/devitops-com/fsbpyr/blob/v0.28.1/docs/IMPLEMENTATION_PLAN.md#0-requirements).
+How the code meets each one in 0.28.1:
 
 | Goal | How it is met | Where |
 |---|---|---|
 | **One command.** A project maintained with uv or pip becomes one executable with `fsbpyr build` | uv installs every project, pip projects too, from `uv.lock`, `pylock.toml` or a requirements file; Poetry, PDM and Pipenv locks are converted to requirements for uv; a released fsbpyr carries its runtime, so no compiler is needed | `build.py`, `staging.py`, `foreign.py`, `pipenv.py` ([Build modules](Dev-Build-Modules)) |
 | **No questions.** What the build is given decides what it builds, without a choice to make | several console scripts become one executable with a command table and a link per command; a project with no script gets an inferred entry; a project without a build system, a directory of scripts and a single script are packaged from their Python files by a wheel fsbpyr writes itself; a directory of only a requirements file builds the tools it names; dependencies nothing declares come from the venv's metadata | `entry.py`, `links.py`, `loose.py`, `legacy.py`, `tools.py`, `venvdeps.py`, `importcheck.py`; `_fsbpyr_rt/commands.py` |
-| **Self-hosting.** fsbpyr builds its own executable | `make bootstrap` runs fsbpyr from source to build stage 1, which builds stage 2, which builds stage 3; stages 2 and 3 must be byte-identical | `tools/bootstrap.sh` ([Repository](Dev-Repository)) |
+| **Self-hosting.** fsbpyr builds its own executable | `make bootstrap` runs fsbpyr from source to build stage 1, which builds stage 2, which builds stage 3; stages 2 and 3 must be byte-identical; a released fsbpyr can start the three stages without a compiler | `tools/bootstrap.sh` ([Self-hosting](Dev-Self-Hosting), [Repository](Dev-Repository)) |
 | **One file.** Only the loader, glibc and explicitly allowed system libraries stay outside | every distribution's modules, data and native files go into the payload; native files that need other libraries stop the build unless `allow-system-libs` names them | `natives.py`, `classify.py` |
 | **Startup scales with what runs.** Startup work follows the import path, not the size of the dependencies | an index of modules and files is searched by name, and only what is imported is decompressed | [Executable format](Dev-Executable-Format), [Boot modules](Dev-Boot-Modules) |
 | **Independently addressable compression.** No whole-file compression; what is never asked for is never decompressed | zstd frames per blob, with small blobs packed into shared blocks; xz for native files only with `--best-compression` | `payload/writer.py`, `payload/spec.py` |
@@ -69,7 +70,7 @@ Two further properties are kept by the test suite: **reproducible builds** (the 
 lock, fsbpyr and uv give the same bytes) and **the same behaviour as in a venv** for every corpus
 app's commands.
 
-## Scope and limits (0.28.0)
+## Scope and limits (0.28.1)
 
 - **Targets:** Linux x86-64 and aarch64 with glibc 2.34 or newer, or glibc 2.28 (EL8) for an
   app built with `--glibc 2.28`, whose launcher is linked against Rocky Linux 8.10's sysroot.
@@ -81,13 +82,13 @@ app's commands.
   a directory of scripts and a single script, packaged from their Python files; the console
   scripts of the tools a requirements file names. Some packages need [settings](User-Settings).
   A file whose shebang names `python2` is not taken for a script (`_SHEBANG_PROGRAM` in
-  [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/loose.py)).
+  [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/v0.28.1/src/fsbpyr/loose.py)).
 
 ## Use cases
 
 Every use case below is one the tests establish. Two kinds of test do:
 
-- **The corpus** ([`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/v0.28.0/tests/corpus)):
+- **The corpus** ([`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/v0.28.1/tests/corpus)):
   65 packaged projects, one console script each. Each app's commands give the same exit code,
   stdout and stderr as in a venv, on every Python and target where its packages have wheels.
   The corpus is organised by field ([Compatibility](Dev-Compatibility#tested-on-real-applications)
@@ -97,8 +98,8 @@ Every use case below is one the tests establish. Two kinds of test do:
   locks, services): each builds a fixture or a directory it writes, and most compare the
   executable's output with what `python3 script.py` or uv prints for the same code. They are
   listed under [By how the code is kept](#by-how-the-code-is-kept). The research behind them is
-  [`docs/use-case-research.md`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/docs/use-case-research.md),
-  written before they were built; the code and these tests are what 0.28.0 does.
+  [`docs/use-case-research.md`](https://github.com/devitops-com/fsbpyr/blob/v0.28.1/docs/use-case-research.md),
+  written before they were built; the code and these tests are what 0.28.1 does.
 
 ### By field
 
@@ -171,4 +172,4 @@ Every use case below is one the tests establish. Two kinds of test do:
 | **scripts root** | `_fsbpyr_scripts`, the reserved top-level package under which the Python files of a project without a build system, a directory of scripts or a single script are stored |
 | **tool binary** | an executable built from a directory that holds only a requirements file, whose commands are the named tools' scripts |
 | **corpus** | the 65 real applications in `tests/corpus` |
-| **D1, D2, ...** | numbered design decisions, cited in code comments and on some pages; defined in the implementation plan's [§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/docs/IMPLEMENTATION_PLAN.md#2-key-decisions) |
+| **D1, D2, ...** | numbered design decisions, cited in code comments and on some pages; defined in the implementation plan's [§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.28.1/docs/IMPLEMENTATION_PLAN.md#2-key-decisions) |

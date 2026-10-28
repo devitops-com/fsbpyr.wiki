@@ -11,9 +11,9 @@ pages on each part go into detail; this page is the map.
 
 | Program | Source | Runs | Details |
 |---|---|---|---|
-| **fsbpyr**, the tool | [`src/fsbpyr/`](https://github.com/devitops-com/fsbpyr/tree/v0.28.0/src/fsbpyr) without `boot/` and `launcher/` | on the build machine, from source or as its own executable | [Build modules](Dev-Build-Modules), [Payload modules](Dev-Payload-Modules), [Runtime modules](Dev-Runtime-Modules) |
-| **the launcher** | [`src/fsbpyr/launcher/`](https://github.com/devitops-com/fsbpyr/tree/v0.28.0/src/fsbpyr/launcher), C, linked statically with CPython | first, in every executable | [Launcher](Dev-Launcher) |
-| **the boot code** | [`src/fsbpyr/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.28.0/src/fsbpyr/boot), Python | inside every executable, after the launcher | [Boot modules](Dev-Boot-Modules) |
+| **fsbpyr**, the tool | [`src/fsbpyr/`](https://github.com/devitops-com/fsbpyr/tree/v0.28.1/src/fsbpyr) without `boot/` and `launcher/` | on the build machine, from source or as its own executable | [Build modules](Dev-Build-Modules), [Payload modules](Dev-Payload-Modules), [Runtime modules](Dev-Runtime-Modules) |
+| **the launcher** | [`src/fsbpyr/launcher/`](https://github.com/devitops-com/fsbpyr/tree/v0.28.1/src/fsbpyr/launcher), C, linked statically with CPython | first, in every executable | [Launcher](Dev-Launcher) |
+| **the boot code** | [`src/fsbpyr/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.28.1/src/fsbpyr/boot), Python | inside every executable, after the launcher | [Boot modules](Dev-Boot-Modules) |
 
 They meet at two interfaces:
 
@@ -22,8 +22,8 @@ They meet at two interfaces:
   self-hosting); the launcher reads it in C (`launcher/format.h`, `payload.c`). The record layouts
   are defined twice, in `payload/format.py` and `launcher/format.h`, and kept equal by tests.
 - **The `_fsbpyr` built-in module** that the launcher gives the boot code
-  ([`launcher/module.c`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/src/fsbpyr/launcher/module.c),
-  typed in [`stubs/_fsbpyr.pyi`](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/stubs/_fsbpyr.pyi)):
+  ([`launcher/module.c`](https://github.com/devitops-com/fsbpyr/blob/v0.28.1/src/fsbpyr/launcher/module.c),
+  typed in [`stubs/_fsbpyr.pyi`](https://github.com/devitops-com/fsbpyr/blob/v0.28.1/stubs/_fsbpyr.pyi)):
   lookups in the index, reads of blobs, directory views, `info()` (which includes the path
   `execve` was given, `AT_EXECFN`, for `sys.argv[0]`), and `sync`, which writes files into the
   cache. The boot code never parses the payload itself. Its unit tests run against a Python
@@ -184,12 +184,13 @@ safe from other users ([Security](Dev-Security)).
   interpreter's flags or hash seed, the wheel fsbpyr writes for a project without a build system
   has fixed timestamps and a sorted record, and the launcher links reproducibly. Tests build the same
   project from another path, user mask, cache and CPU count and require identical bytes, and
-  fsbpyr's three bootstrap stages must be byte-identical
-  ([Testing: determinism checks](Dev-Testing#determinism-checks)). The zstd library version is
-  part of the input and is recorded in the build information.
+  fsbpyr's bootstrap stages must be byte-identical: stages 2 and 3 in `make bootstrap`, all
+  three in the test suite ([Testing: determinism checks](Dev-Testing#determinism-checks)).
+  The zstd library version is part of the input and is recorded in the build information.
 - **Self-hosting.** fsbpyr's own executable is built by fsbpyr. A released fsbpyr takes the stub
   and standard library from itself when it builds for its own Python (`registry`), so it needs no
-  compiler.
+  compiler. [Self-hosting](Dev-Self-Hosting) describes the three stages, from source and from
+  a release.
 - **One definition, several outputs.** The click command definitions produce `--help`, the shell
   completions and the man page; the list of `[tool.fsbpyr]` keys in `config.py` drives parsing,
   error messages and the man page's configuration section.
@@ -207,4 +208,4 @@ safe from other users ([Security](Dev-Security)).
 
 Comments in the code, and some of these pages, cite design decisions by number (D9, D38, ...).
 They are defined in the implementation plan,
-[§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.28.0/docs/IMPLEMENTATION_PLAN.md#2-key-decisions).
+[§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.28.1/docs/IMPLEMENTATION_PLAN.md#2-key-decisions).
