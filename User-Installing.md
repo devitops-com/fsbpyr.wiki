@@ -122,7 +122,7 @@ Then the file's own digest, which every start checks as well:
 ```
 
 A release can also be rebuilt from its tag and compared byte for byte: check (a) of
-[Verifying a release](https://github.com/devitops-com/fsbpyr/blob/f2b081f4d173880f4197048fdcdc78053820decc/CONTRIBUTING.md#verifying-a-release);
+[Verifying a release](https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/CONTRIBUTING.md#verifying-a-release);
 [Self-hosting](Dev-Self-Hosting#from-a-released-fsbpyr) shows it too.
 
 ## Updating
@@ -149,14 +149,14 @@ $ fsbpyr --version
 ```
 
 A build from an untagged commit prints `untagged-<commit>`. What changed in each release is in
-the [changelog](https://github.com/devitops-com/fsbpyr/blob/f2b081f4d173880f4197048fdcdc78053820decc/CHANGELOG.md).
+the [changelog](https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/CHANGELOG.md).
 
 ## Building fsbpyr from source
 
 For contributors: `make bootstrap` takes a checkout to an installed fsbpyr. It needs `make`, uv,
 and on Debian trixie the pinned Python, `curl` and `zstd`; elsewhere podman. The steps are
 described at the top of
-[`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/f2b081f4d173880f4197048fdcdc78053820decc/tools/bootstrap.sh);
+[`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/tools/bootstrap.sh);
 see also [Self-hosting](Dev-Self-Hosting) in the Developer Guide, which also shows how to
 run the three stages from a released fsbpyr, without a compiler (that way checks fsbpyr's Python
 code, not its runtime).
