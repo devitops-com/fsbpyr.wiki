@@ -13,7 +13,8 @@ curl -LsSf https://github.com/devitops-com/fsbpyr/releases/latest/download/insta
 ```
 
 > This wiki describes **fsbpyr 0.28.1**. Links into the repository point at the
-> [`v0.28.1`](https://github.com/devitops-com/fsbpyr/tree/v0.28.1) tag. For a later release, the
+> [commit](https://github.com/devitops-com/fsbpyr/tree/f2b081f4d173880f4197048fdcdc78053820decc) the wiki was published from, whose code is that of v0.28.1. For a later
+> release, the
 > repository's [changelog](https://github.com/devitops-com/fsbpyr/blob/main/CHANGELOG.md) says
 > what changed.
 
