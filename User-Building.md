@@ -84,7 +84,7 @@ path, and the build refuses `hello.cli:main`.
 
 ## A first build
 
-The corpus app [`pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/tests/corpus/pandas-csv)
+The corpus app [`pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/525d6237a4cee2ea16d18f4b164b8b8404cce496/tests/corpus/pandas-csv)
 sums a CSV file with pandas. Its `pyproject.toml` has `requires-python = ">=3.12"`, a console
 script `corpus-pandas-csv` and a `uv.lock`. Built with fsbpyr 0.28.0 for Python 3.14:
 
@@ -177,7 +177,7 @@ variant: it says how to build one from a checkout.
 to use for now: some widely used packages publish no 3.15 wheel yet, or none for the glibc 2.34
 baseline. The release's tests do not run what needs one of them on 3.15: onnxruntime, PyYAML,
 orjson, gnureadline, h5py and spaCy among others
-([`tests/support/no-wheels.txt`](https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/tests/support/no-wheels.txt)
+([`tests/support/no-wheels.txt`](https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/tests/support/no-wheels.txt)
 keeps the list). The build prints `built on this host from sdists, not reproducible elsewhere:`
 and the names of every distribution it had to build from source.
 
@@ -206,7 +206,7 @@ record no groups: fsbpyr starts from the project's dependencies and follows the 
 so dev-only packages stay out. A PDM lock needs a group per package (the `inherit_metadata`
 strategy) or only the default group.
 
-The project fixture [`foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/tests/fixtures/projects/foreign/poetry2)
+The project fixture [`foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/525d6237a4cee2ea16d18f4b164b8b8404cce496/tests/fixtures/projects/foreign/poetry2)
 (Poetry 2, `package-mode = false`, a `main.py` that prints which distributions are installed)
 built from its `poetry.lock`:
 
@@ -230,14 +230,14 @@ iniconfig absent
 colorama is locked for Windows only, packaging only in the extra `fancy`, and iniconfig only in
 the dev group, so none of them is installed. `fsbpyr inspect` shows the lock as
 `poetry.lock sha256:...`, `pdm.lock sha256:...` or `Pipfile.lock sha256:...`. The
-[`foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/tests/fixtures/projects/foreign/pipenv)
+[`foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/525d6237a4cee2ea16d18f4b164b8b8404cce496/tests/fixtures/projects/foreign/pipenv)
 fixture, the same program with a `Pipfile` and `Pipfile.lock` and no `pyproject.toml`, builds
 with Python 3.12 because its lock says `"python_version": "3.12"`.
 
 ## Several commands in one executable
 
 A project with several console scripts and no `--entry` builds **one** executable that holds all
-of them. The test fixture [`multi`](https://github.com/devitops-com/fsbpyr/tree/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/tests/fixtures/projects/multi)
+of them. The test fixture [`multi`](https://github.com/devitops-com/fsbpyr/tree/525d6237a4cee2ea16d18f4b164b8b8404cce496/tests/fixtures/projects/multi)
 declares two:
 
 ```toml
@@ -323,6 +323,7 @@ script that is not Python (a shell script) is not packaged, and the build warns,
 
 | Option | `[tool.fsbpyr]` key | What it does |
 |---|---|---|
+| `--signing-key KEY` | — | sign the output with this `.key` file after the smoke test, writing `OUTPUT.sig` (default: `FSBPYR_SIGNING_KEY`, else unsigned); a key that cannot be used gives a warning and an unsigned build ([Signing](User-Security#signing-your-own-apps)) |
 | `--python X.Y` | `python` | the Python to build for, 3.12 to 3.15, inside `requires-python` ([above](#which-python)) |
 | `--glibc X.Y` | `glibc` | the glibc the app is built for: `2.34` (the default) or `2.28`, for EL8 hosts ([below](#building-for-el8-glibc-228)) |
 | `--entry NAME` | `entry` | a console script name, `module` or `module:function` (default: the only script, else all of them as one executable, else the inferred `__main__` package or guarded module) |

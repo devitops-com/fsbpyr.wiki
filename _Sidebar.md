@@ -3,6 +3,7 @@
 **User Guide**
 
 - [What fsbpyr is](User-Overview)
+- [Security](User-Security)
 - [Installing](User-Installing)
 - [Building](User-Building)
 - [Scripts and tools](User-Scripts)
@@ -17,6 +18,7 @@
 
 - [Overview](Dev-Overview)
 - [Architecture](Dev-Architecture)
+- [Security](Dev-Security)
 - [Build modules](Dev-Build-Modules)
 - [Payload modules](Dev-Payload-Modules)
 - [Runtime modules](Dev-Runtime-Modules)
@@ -26,6 +28,5 @@
 - [Self-hosting](Dev-Self-Hosting)
 - [Compatibility](Dev-Compatibility)
 - [Performance](Dev-Performance)
-- [Security](Dev-Security)
 - [Testing](Dev-Testing)
 - [Repository](Dev-Repository)

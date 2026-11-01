@@ -12,8 +12,14 @@ curl -LsSf https://github.com/devitops-com/fsbpyr/releases/latest/download/insta
 ~/.local/bin/fsbpyr build report.py  # one script: writes dist/report
 ```
 
-> This wiki describes **fsbpyr 0.28.1**. Links into the repository point at the
-> [commit](https://github.com/devitops-com/fsbpyr/tree/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a) the wiki was published from, whose code is that of v0.28.1. For a later
+**Security is built in, on by default, with nothing to install.** Every release is signed twice,
+with Ed25519 and the post-quantum ML-DSA-65, on the maintainer's own machine, so that even a stolen
+GitHub account cannot ship you an update: `fsbpyr self update` refuses anything those keys did not
+sign. Every executable checks its whole file before it runs, and you can sign your own apps with
+one option. [Security](User-Security) covers all of it.
+
+> This wiki describes **fsbpyr 0.29.0**. Links into the repository point at the
+> [commit](https://github.com/devitops-com/fsbpyr/tree/525d6237a4cee2ea16d18f4b164b8b8404cce496) the wiki was published from, whose code is that of v0.29.0. For a later
 > release, the
 > repository's [changelog](https://github.com/devitops-com/fsbpyr/blob/main/CHANGELOG.md) says
 > what changed.
@@ -25,16 +31,18 @@ For people who build and ship apps with fsbpyr.
 The whole guide as one PDF: [fsbpyr-User-Guide.pdf](fsbpyr-User-Guide.pdf)
 
 1. [What fsbpyr is](User-Overview): goals and main use cases
-2. [Installing fsbpyr](User-Installing)
-3. [Building an app](User-Building): what fsbpyr builds, several commands, locks, every option
-4. [Scripts and tools](User-Scripts): projects without a build system, directories of scripts,
+2. [**Security**](User-Security): what protects you, updating, the messages to watch for,
+   checking and restoring fsbpyr, signing your own apps
+3. [Installing fsbpyr](User-Installing)
+4. [Building an app](User-Building): what fsbpyr builds, several commands, locks, every option
+5. [Scripts and tools](User-Scripts): projects without a build system, directories of scripts,
    single scripts, tools from a requirements file, deploying them
-5. [Settings in `pyproject.toml`](User-Settings): `fs-packages`, `allow-system-libs`, `interpreter-reexec`
-6. [Inspecting an executable](User-Inspecting)
-7. [Running a built app](User-Running): the cache, environment variables, services, checking a target
-8. [Other commands](User-Other-Commands): `cache`, `runtime`, `self`, `completion`, `man`
-9. [Worked examples](User-Examples)
-10. [Troubleshooting](User-Troubleshooting)
+6. [Settings in `pyproject.toml`](User-Settings): `fs-packages`, `allow-system-libs`, `interpreter-reexec`
+7. [Inspecting an executable](User-Inspecting)
+8. [Running a built app](User-Running): the cache, environment variables, services, checking a target
+9. [Other commands](User-Other-Commands): `cache`, `runtime`, `self`, `completion`, `man`
+10. [Worked examples](User-Examples)
+11. [Troubleshooting](User-Troubleshooting)
 
 ## Developer Guide
 
@@ -44,12 +52,14 @@ The whole guide as one PDF: [fsbpyr-Developer-Guide.pdf](fsbpyr-Developer-Guide.
 
 1. [Overview](Dev-Overview): components, goals, use cases
 2. [Architecture](Dev-Architecture): how the parts fit, with diagrams and import graphs
-3. Python modules: [build side](Dev-Build-Modules), [payload](Dev-Payload-Modules),
+3. [**Security**](Dev-Security): the threat model, every defence and where it sits in the code,
+   the release chain, the known limits
+4. Python modules: [build side](Dev-Build-Modules), [payload](Dev-Payload-Modules),
    [runtime](Dev-Runtime-Modules), [boot (inside the executable)](Dev-Boot-Modules)
-4. [The C launcher](Dev-Launcher)
-5. [Executable format](Dev-Executable-Format)
-6. [Self-hosting](Dev-Self-Hosting): fsbpyr builds itself in three stages, from source or
+5. [The C launcher](Dev-Launcher)
+6. [Executable format](Dev-Executable-Format)
+7. [Self-hosting](Dev-Self-Hosting): fsbpyr builds itself in three stages, from source or
    from a release
-7. [Compatibility](Dev-Compatibility), [Performance](Dev-Performance), [Security](Dev-Security)
-8. [Testing](Dev-Testing)
-9. [The repository](Dev-Repository): plans, CI and releases, other documents
+8. [Compatibility](Dev-Compatibility), [Performance](Dev-Performance)
+9. [Testing](Dev-Testing)
+10. [The repository](Dev-Repository): plans, CI and releases, signing and the audit, other documents

@@ -58,7 +58,7 @@ What the check cannot stop is someone who can write the file and rewrites the di
 patches the check out: the code that checks is in the same file. To prove where an app came
 from, attest it when you build it (for example with GitHub's `attest-build-provenance` action)
 and verify the attestation where it runs.
-[`.github/workflows/attest-example.yml`](https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/.github/workflows/attest-example.yml)
+[`.github/workflows/attest-example.yml`](https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/.github/workflows/attest-example.yml)
 is a workflow that builds an app and attests it.
 
 ## The cache

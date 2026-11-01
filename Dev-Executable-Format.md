@@ -1,7 +1,7 @@
 # Executable format
 
 This page specifies the file format of the executables fsbpyr builds, format version 7 (fsbpyr
-v0.28.1): the byte layout, the trailer, the integrity digest, the payload header (with the
+v0.29.0): the byte layout, the trailer, the integrity digest, the payload header (with the
 entry point of an app of several commands and of an app of scripts), the eight sections and
 their records, the codecs, the rules a reader must enforce, the build information
 and determinism. It carries over [`docs/format.md`][format-md], checked against the two
@@ -106,7 +106,8 @@ and exits with status 70. The time the check took is `integrity_ns` in `FSBPYR_T
 **What it detects** is any change to the file that leaves the stored digest alone: damage,
 truncation, a patch. **What it cannot detect** is a change that also rewrites the digest or
 removes the check, since the checking code is in the same file. Provenance against deliberate
-modification needs a signature checked with a key from outside the file. Damage to the
+modification needs a signature checked with a key from outside the file:
+[Security](User-Security#signing-your-own-apps), which signs a file's SHA-256, not this digest. Damage to the
 launcher's own code can also crash it before the check runs, without the message.
 
 **Cached files.** Files extracted to the cache (natives, FS_REQUIRED packages, resources asked
@@ -185,7 +186,7 @@ system, a directory of scripts or a single script
 [A single script](User-Scripts#a-single-script)). Before it starts such a target, the boot code puts
 the target's module directory first on `sys.path`: the executable's directory joined with the
 dotted name's path below `_fsbpyr_scripts` without its last part (`_script_directory` in
-[`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/boot/_fsbpyr_boot.py)). A target without `:attr` is run as `__main__`, and the
+[`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/boot/_fsbpyr_boot.py)). A target without `:attr` is run as `__main__`, and the
 selftest only finds it, never imports it.
 
 A directory below `_fsbpyr_scripts` whose name is no Python name (`sub-dir`) is recorded under
@@ -527,7 +528,7 @@ directory: nothing in it names the builder's paths, time or host.
 | Key | Content |
 |---|---|
 | `schema` | `1`. Incremented when a key changes meaning, never for a new key |
-| `lock` | `{kind, path, sha256, hashed}`: `kind` is `uv.lock`, `script.lock` (uv's `<script>.lock` beside a single script), `pylock.toml`, `requirements`, `poetry.lock`, `pdm.lock`, `Pipfile.lock`, `inferred` or `unlocked`; `path` is relative to the project directory (`../uv.lock` for a workspace member), null if unlocked; `sha256` is of the file; `hashed` says whether it pins artifact hashes (a `Pipfile.lock` does, but the hashes of its registry entries carry no file names, so such a distribution has no `artifact_sha256`; a `file` entry with exactly one hash is the exception: the hash is of the file it names (`_entry` in [`pipenv.py`](https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/pipenv.py)), and that distribution gets it as `artifact_sha256` when the file is a wheel for the target, or as that of its sdist when it is built from one). For `inferred` (a directory of scripts or a single script that declared nothing, whose versions were read from the venv it runs in), `path` is that venv, relative to the project directory (just its directory name when it lies outside), `sha256` is null, `hashed` is false, and a fifth key, `pins`, lists the `name==version` pins installed |
+| `lock` | `{kind, path, sha256, hashed}`: `kind` is `uv.lock`, `script.lock` (uv's `<script>.lock` beside a single script), `pylock.toml`, `requirements`, `poetry.lock`, `pdm.lock`, `Pipfile.lock`, `inferred` or `unlocked`; `path` is relative to the project directory (`../uv.lock` for a workspace member), null if unlocked; `sha256` is of the file; `hashed` says whether it pins artifact hashes (a `Pipfile.lock` does, but the hashes of its registry entries carry no file names, so such a distribution has no `artifact_sha256`; a `file` entry with exactly one hash is the exception: the hash is of the file it names (`_entry` in [`pipenv.py`](https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/pipenv.py)), and that distribution gets it as `artifact_sha256` when the file is a wheel for the target, or as that of its sdist when it is built from one). For `inferred` (a directory of scripts or a single script that declared nothing, whose versions were read from the venv it runs in), `path` is that venv, relative to the project directory (just its directory name when it lies outside), `sha256` is null, `hashed` is false, and a fifth key, `pins`, lists the `name==version` pins installed |
 | `dists` | `[{name, version, source, artifact_sha256, backend}]`, sorted by name: `artifact_sha256` where the lock names the artifact, `backend` for `built-from-sdist` only (below) |
 | `runtime` | the runtime's id, `cp<python>-<triple>-<12 hex digits>` (a digest of the launcher sources and their compile and link flags for the target, the PBS pin, the sysroot and the layout version, so the default and the glibc 2.28 runtime of one Python and target have different ids). It names the stub's inputs, which several releases may share, not a release. The stub records it too, as `fsbpyr-stub-identity=<id>` in its `.rodata`: that is how a build checks that a stub it was handed (a glibc 2.28 one) was linked from the same inputs ([Launcher](Dev-Launcher#how-it-is-compiled-and-linked)) |
 | `runtime_tag` | the PBS distribution's tag and the target triple (`<tag>-<triple>`); it seeds `generation_id` |
@@ -537,7 +538,7 @@ directory: nothing in it names the builder's paths, time or host.
 | `zstd` | the libzstd version that compressed the payload (see [Determinism](#determinism)) |
 | `resources` | `sha256` over every payload file's path, content digest and mode, cut to 32 hex digits: the name of the tree where resources extracted on demand live (D27) |
 | `runtime_inputs` | `{pbs: {release, name, sha256}, sysroot, layout}`: the python-build-standalone archive and the glibc sysroot the runtime was made from, and its layout version. `sysroot` is the sysroot's identity, its name and 12 hex digits of a digest of its packages' SHA-256: `debian12-glibc2.36-<arch>-…` for the default baseline, `rocky8-glibc2.28-<arch>-…` for glibc 2.28; a runtime taken from an fsbpyr executable reads its baseline back from it |
-| `runtime_components` | versions the runtime's interpreter reports: `openssl`, `sqlite`, `zlib`, `expat`, `libmpdec`; and `zstd`, the version string in the `libzstd.a` the launcher links (`zstd_version` in [`runtime/pbs.py`](https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/runtime/pbs.py); absent when the archive gives none). Read once when the runtime is built; an executable that builds another passes them on |
+| `runtime_components` | versions the runtime's interpreter reports: `openssl`, `sqlite`, `zlib`, `expat`, `libmpdec`; and `zstd`, the version string in the `libzstd.a` the launcher links (`zstd_version` in [`runtime/pbs.py`](https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/runtime/pbs.py); absent when the archive gives none). Read once when the runtime is built; an executable that builds another passes them on |
 | `stub_sha256` | SHA-256 of the bytes before the payload (the stub and its zero padding): `head -c <payload_offset> app \| sha256sum`. The same in every app built by the same fsbpyr release for the same Python, target and glibc baseline; the glibc 2.28 stub is another file than the default one (D46), so each baseline has its own value. There is no digest of the builder |
 | `settings` | `{entry, fs_packages, allow_system_libs, extras, include_source}`: `fs_packages` is the effective list (the built-in packages and the configured ones) |
 | `glibc_baseline` | only in an app built with `--glibc 2.28` (`baseline_record` in `build.py`, D46): `"2.28"`, the glibc baseline it is built for. An app without the key is built for the default, 2.34. Such an app's stub is linked against Rocky Linux 8.10's glibc 2.28: the stub of the companion release `el8-vX.Y.Z` (`fsbpyr-stub-3.X-<target>-glibc2.28`), one placed beside fsbpyr, or that of a runtime built with `fsbpyr runtime build --glibc 2.28`; a build takes a stub it did not link only if its recorded `fsbpyr-stub-identity` is the runtime id. `fsbpyr inspect --json` reports `glibc_baseline` for every app (`2.34` where the key is missing); the text report adds the line `baseline   glibc 2.28` where it is recorded |
@@ -583,7 +584,7 @@ The same spec always encodes to the same bytes with the same zstd library versio
 version is part of the build environment and is recorded in `build_info` (`zstd`). A
 self-hosted fsbpyr binary carries its own statically linked libzstd, so the check that fsbpyr's
 second and third bootstrap stages are byte-identical (`make bootstrap`, step 3 of
-[`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/tools/bootstrap.sh);
+[`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/tools/bootstrap.sh);
 [Self-hosting](Dev-Self-Hosting))
 is not affected.
 
@@ -656,18 +657,18 @@ of its uncompressed content, and stored sizes were attributed per blob, a block'
 in proportion to their size. For the byte-level figure, every stored region (a zstd frame, a
 block, a piece) was compared by the SHA-256 of its stored bytes.
 
-[format-md]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/docs/format.md
-[parts-md]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/docs/executable-parts.md
-[plan]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/docs/IMPLEMENTATION_PLAN.md
-[format.py]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/payload/format.py
-[format.h]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/launcher/format.h
-[payload.c]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/launcher/payload.c
-[reader.py]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/payload/reader.py
-[writer.py]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/payload/writer.py
-[assemble.py]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/assemble.py
-[build.py]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/build.py
-[closure.py]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/closure.py
-[links.py]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/links.py
-[vm-smoke]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/tools/vm-smoke.py
-[vm-pins]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/tools/vm-pins.toml
-[stubs]: https://github.com/devitops-com/fsbpyr/blob/fadc3d93774a94648257e0e2b81d7bdbd4e39c7a/src/fsbpyr/runtime/stubs.py
+[format-md]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/docs/format.md
+[parts-md]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/docs/executable-parts.md
+[plan]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/docs/IMPLEMENTATION_PLAN.md
+[format.py]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/payload/format.py
+[format.h]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/launcher/format.h
+[payload.c]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/launcher/payload.c
+[reader.py]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/payload/reader.py
+[writer.py]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/payload/writer.py
+[assemble.py]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/assemble.py
+[build.py]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/build.py
+[closure.py]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/closure.py
+[links.py]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/links.py
+[vm-smoke]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/tools/vm-smoke.py
+[vm-pins]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/tools/vm-pins.toml
+[stubs]: https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/runtime/stubs.py

@@ -18,7 +18,7 @@ fsbpyr build report.py  # one script: writes dist/report
 ## Supported Linux distributions
 
 The launcher at the start of every executable is linked against one of two sysroots, and
-that decides where the app runs. fsbpyr 0.28.1 is tested on the distributions of the first
+that decides where the app runs. fsbpyr 0.29.0 is tested on the distributions of the first
 table for every Python (3.12 to 3.15), and `--glibc 2.28` builds on those of the second for
 the default Python, 3.14. Other distributions on x86-64 or aarch64 with glibc 2.34 or newer
 (2.28 or newer for a `--glibc 2.28` build) are supported but not tested.
@@ -49,6 +49,10 @@ aarch64 kernels with 16K pages), is in [What the target needs](User-Running#what
 
 ## Main goals
 
+- **Secure by default.** Security is a feature of its own here, not an afterthought: every release
+  is signed twice, with Ed25519 and the post-quantum ML-DSA-65, on the maintainer's machine and
+  never on GitHub; `fsbpyr self update` refuses what those keys did not sign; and you sign your own
+  apps with one option. [Security](User-Security) covers all of it.
 - **One command, one file, no questions.** `fsbpyr build` turns what it finds into a single
   executable: a project maintained with uv, pip, Poetry, PDM or Pipenv, a directory of scripts,
   a script. Several commands become one executable with a link per command. Only the system's
@@ -101,15 +105,16 @@ aarch64 kernels with 16K pages), is in [What the target needs](User-Running#what
 
 ## Where to go next
 
-1. [Installing fsbpyr](User-Installing)
-2. [Building an app](User-Building), with every option
-3. [Scripts and tools](User-Scripts): projects without a build system, directories of scripts,
+1. [Security](User-Security): what protects you, and what to do when something looks wrong
+2. [Installing fsbpyr](User-Installing)
+3. [Building an app](User-Building), with every option
+4. [Scripts and tools](User-Scripts): projects without a build system, directories of scripts,
    single scripts, tools from a requirements file
-4. [Settings in `pyproject.toml`](User-Settings): which apps need them, and how to tell
-5. [Inspecting an executable](User-Inspecting)
-6. [Running a built app](User-Running): the cache, environment variables, services, helper processes
-7. [Other commands](User-Other-Commands): `cache`, `runtime`, `self`, `completion`, `man`
-8. [Worked examples](User-Examples)
-9. [Troubleshooting](User-Troubleshooting)
+5. [Settings in `pyproject.toml`](User-Settings): which apps need them, and how to tell
+6. [Inspecting an executable](User-Inspecting)
+7. [Running a built app](User-Running): the cache, environment variables, services, helper processes
+8. [Other commands](User-Other-Commands): `cache`, `runtime`, `self`, `completion`, `man`
+9. [Worked examples](User-Examples)
+10. [Troubleshooting](User-Troubleshooting)
 
 How fsbpyr works inside is in the [Developer Guide](Dev-Overview).
