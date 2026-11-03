@@ -3,8 +3,8 @@
 **User Guide**
 
 - [What fsbpyr is](User-Overview)
-- [Security](User-Security)
 - [Installing](User-Installing)
+- [Security](User-Security)
 - [Building](User-Building)
 - [Scripts and tools](User-Scripts)
 - [Settings](User-Settings)

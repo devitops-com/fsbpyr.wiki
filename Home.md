@@ -18,8 +18,8 @@ GitHub account cannot ship you an update: `fsbpyr self update` refuses anything 
 sign. Every executable checks its whole file before it runs, and you can sign your own apps with
 one option. [Security](User-Security) covers all of it.
 
-> This wiki describes **fsbpyr 0.29.0**. Links into the repository point at the
-> [commit](https://github.com/devitops-com/fsbpyr/tree/525d6237a4cee2ea16d18f4b164b8b8404cce496) the wiki was published from, whose code is that of v0.29.0. For a later
+> This wiki describes **fsbpyr 0.30.0**. Links into the repository point at the
+> [commit](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250) the wiki was published from, whose code is that of v0.30.0. For a later
 > release, the
 > repository's [changelog](https://github.com/devitops-com/fsbpyr/blob/main/CHANGELOG.md) says
 > what changed.
@@ -31,9 +31,10 @@ For people who build and ship apps with fsbpyr.
 The whole guide as one PDF: [fsbpyr-User-Guide.pdf](fsbpyr-User-Guide.pdf)
 
 1. [What fsbpyr is](User-Overview): goals and main use cases
-2. [**Security**](User-Security): what protects you, updating, the messages to watch for,
-   checking and restoring fsbpyr, signing your own apps
-3. [Installing fsbpyr](User-Installing)
+2. [Installing fsbpyr](User-Installing): every Python and architecture, the installer, updating,
+   building fsbpyr from source
+3. [**Security**](User-Security): what protects you, the messages to watch for, checking and
+   restoring fsbpyr, signing your own apps
 4. [Building an app](User-Building): what fsbpyr builds, several commands, locks, every option
 5. [Scripts and tools](User-Scripts): projects without a build system, directories of scripts,
    single scripts, tools from a requirements file, deploying them

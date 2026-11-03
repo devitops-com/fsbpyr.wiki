@@ -49,8 +49,8 @@ Where to read on:
 ## Goals
 
 The project's requirements are listed in the implementation plan,
-[§0 Requirements](https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/docs/IMPLEMENTATION_PLAN.md#0-requirements).
-How the code meets each one in 0.29.0:
+[§0 Requirements](https://github.com/devitops-com/fsbpyr/blob/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/docs/IMPLEMENTATION_PLAN.md#0-requirements).
+How the code meets each one in 0.30.0:
 
 | Goal | How it is met | Where |
 |---|---|---|
@@ -70,7 +70,7 @@ Two further properties are kept by the test suite: **reproducible builds** (the 
 lock, fsbpyr and uv give the same bytes) and **the same behaviour as in a venv** for every corpus
 app's commands.
 
-## Scope and limits (0.29.0)
+## Scope and limits (0.30.0)
 
 - **Targets:** Linux x86-64 and aarch64 with glibc 2.34 or newer, or glibc 2.28 (EL8) for an
   app built with `--glibc 2.28`, whose launcher is linked against Rocky Linux 8.10's sysroot.
@@ -82,13 +82,13 @@ app's commands.
   a directory of scripts and a single script, packaged from their Python files; the console
   scripts of the tools a requirements file names. Some packages need [settings](User-Settings).
   A file whose shebang names `python2` is not taken for a script (`_SHEBANG_PROGRAM` in
-  [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/src/fsbpyr/loose.py)).
+  [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/src/fsbpyr/loose.py)).
 
 ## Use cases
 
 Every use case below is one the tests establish. Two kinds of test do:
 
-- **The corpus** ([`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/525d6237a4cee2ea16d18f4b164b8b8404cce496/tests/corpus)):
+- **The corpus** ([`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/corpus)):
   65 packaged projects, one console script each. Each app's commands give the same exit code,
   stdout and stderr as in a venv, on every Python and target where its packages have wheels.
   The corpus is organised by field ([Compatibility](Dev-Compatibility#tested-on-real-applications)
@@ -98,8 +98,8 @@ Every use case below is one the tests establish. Two kinds of test do:
   locks, services): each builds a fixture or a directory it writes, and most compare the
   executable's output with what `python3 script.py` or uv prints for the same code. They are
   listed under [By how the code is kept](#by-how-the-code-is-kept). The research behind them is
-  [`docs/use-case-research.md`](https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/docs/use-case-research.md),
-  written before they were built; the code and these tests are what 0.29.0 does.
+  [`docs/use-case-research.md`](https://github.com/devitops-com/fsbpyr/blob/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/docs/use-case-research.md),
+  written before they were built; the code and these tests are what 0.30.0 does.
 
 ### By field
 
@@ -172,4 +172,4 @@ Every use case below is one the tests establish. Two kinds of test do:
 | **scripts root** | `_fsbpyr_scripts`, the reserved top-level package under which the Python files of a project without a build system, a directory of scripts or a single script are stored |
 | **tool binary** | an executable built from a directory that holds only a requirements file, whose commands are the named tools' scripts |
 | **corpus** | the 65 real applications in `tests/corpus` |
-| **D1, D2, ...** | numbered design decisions, cited in code comments and on some pages; defined in the implementation plan's [§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/525d6237a4cee2ea16d18f4b164b8b8404cce496/docs/IMPLEMENTATION_PLAN.md#2-key-decisions) |
+| **D1, D2, ...** | numbered design decisions, cited in code comments and on some pages; defined in the implementation plan's [§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/docs/IMPLEMENTATION_PLAN.md#2-key-decisions) |
