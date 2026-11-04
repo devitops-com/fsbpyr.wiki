@@ -84,7 +84,7 @@ path, and the build refuses `hello.cli:main`.
 
 ## A first build
 
-The corpus app [`pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/pandas-csv)
+The corpus app [`pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/corpus/pandas-csv)
 sums a CSV file with pandas. Its `pyproject.toml` has `requires-python = ">=3.12"`, a console
 script `corpus-pandas-csv` and a `uv.lock`. Built with fsbpyr 0.30.0 for Python 3.14:
 
@@ -177,7 +177,7 @@ variant: it says how to build one from a checkout.
 to use for now: some widely used packages publish no 3.15 wheel yet, or none for the glibc 2.34
 baseline. The release's tests do not run what needs one of them on 3.15: onnxruntime, PyYAML,
 orjson, gnureadline, h5py and spaCy among others
-([`tests/support/no-wheels.txt`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/support/no-wheels.txt)
+([`tests/support/no-wheels.txt`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/support/no-wheels.txt)
 keeps the list). The build prints `built on this host from sdists, not reproducible elsewhere:`
 and the names of every distribution it had to build from source.
 
@@ -206,7 +206,7 @@ record no groups: fsbpyr starts from the project's dependencies and follows the 
 so dev-only packages stay out. A PDM lock needs a group per package (the `inherit_metadata`
 strategy) or only the default group.
 
-The project fixture [`foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/fixtures/projects/foreign/poetry2)
+The project fixture [`foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/fixtures/projects/foreign/poetry2)
 (Poetry 2, `package-mode = false`, a `main.py` that prints which distributions are installed)
 built from its `poetry.lock`:
 
@@ -235,14 +235,14 @@ iniconfig absent
 colorama is locked for Windows only, packaging only in the extra `fancy`, and iniconfig only in
 the dev group, so none of them is installed. `fsbpyr inspect` shows the lock as
 `poetry.lock sha256:...`, `pdm.lock sha256:...` or `Pipfile.lock sha256:...`. The
-[`foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/fixtures/projects/foreign/pipenv)
+[`foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/fixtures/projects/foreign/pipenv)
 fixture, the same program with a `Pipfile` and `Pipfile.lock` and no `pyproject.toml`, builds
 with Python 3.12 because its lock says `"python_version": "3.12"`.
 
 ## Several commands in one executable
 
 A project with several console scripts and no `--entry` builds **one** executable that holds all
-of them. The test fixture [`multi`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/fixtures/projects/multi)
+of them. The test fixture [`multi`](https://github.com/devitops-com/fsbpyr/tree/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/fixtures/projects/multi)
 declares two:
 
 ```toml

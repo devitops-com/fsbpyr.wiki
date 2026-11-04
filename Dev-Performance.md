@@ -1,7 +1,7 @@
 # Performance
 
-Where the time, memory and bytes of an fsbpyr executable go, measured with the release 0.30.0, so
-that a regression can be traced to the part that grew. The mechanisms are described on
+Where the time, memory and bytes of an fsbpyr executable go, measured with the release 0.30.0 (very
+large files also with the code since), so that a regression can be traced to the part that grew. The mechanisms are described on
 [Dev-Launcher](Dev-Launcher), [Dev-Executable-Format](Dev-Executable-Format) and
 [Dev-Security](Dev-Security).
 
@@ -21,12 +21,12 @@ that a regression can be traced to the part that grew. The mechanisms are descri
   is in the page cache and the files it extracts are in its cache. Runs of 30 ms and more vary by
   a few percent between rounds; compare columns, not tables.
 - **Apps:** fixtures of the repository, `noop` (a project whose `main()` returns at once),
-  [`hello`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/fixtures/projects/hello) (prints its arguments),
-  [`heavy`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/fixtures/projects/heavy) (each command imports one native dependency: `json`
+  [`hello`](https://github.com/devitops-com/fsbpyr/tree/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/fixtures/projects/hello) (prints its arguments),
+  [`heavy`](https://github.com/devitops-com/fsbpyr/tree/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/fixtures/projects/heavy) (each command imports one native dependency: `json`
   orjson, `model` pydantic, `crypto` cryptography, `np` numpy, `onnx` onnxruntime and numpy) and
-  [`mp`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/fixtures/projects/mp), and corpus apps:
-  [`pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/pandas-csv), [`nlp`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/nlp) (nltk, spaCy,
-  sentencepiece and tiktoken; 53 locked packages) and [`torch`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/torch) (CPU
+  [`mp`](https://github.com/devitops-com/fsbpyr/tree/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/fixtures/projects/mp), and corpus apps:
+  [`pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/corpus/pandas-csv), [`nlp`](https://github.com/devitops-com/fsbpyr/tree/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/corpus/nlp) (nltk, spaCy,
+  sentencepiece and tiktoken; 53 locked packages) and [`torch`](https://github.com/devitops-com/fsbpyr/tree/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/corpus/torch) (CPU
   torch 2.14.1: trains, scripts, compiles and loads a model).
 - **A hybrid CPU moves small runs.** A run right after a heavy multi-threaded one may land on an
   efficiency core: `hello` after `heavy model` took 13.1 ms and twice the CPU time, 7.9 ms on
@@ -34,7 +34,7 @@ that a regression can be traced to the part that grew. The mechanisms are descri
 
 **No budget.** No test compares the time of a start, or of anything else fsbpyr does, with a
 budget: the time limits in the tests are timeouts, and Hypothesis runs without a per-example
-deadline ([`tests/conftest.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/conftest.py)), since a time limit fails a slow or loaded
+deadline ([`tests/conftest.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/conftest.py)), since a time limit fails a slow or loaded
 machine, not a wrong result.
 
 ## Starting a no-op app
@@ -53,35 +53,39 @@ launcher and the boot code do at every start is in the "App" column: the instanc
 `PYTHONUNBUFFERED`, `FSBPYR_INSTALL_LINKS` and `JOURNAL_STREAM` lookups, `sys.argv[0]` from
 `AT_EXECFN`, the restart idiom's scan of `argv` and the test for a table of commands; each
 imports its `_fsbpyr_rt` module only when its cheap test passes. The instance slot (an `open` and
-an `fcntl`, `fsb_hold_slot` in [`launcher/slots.c`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/launcher/slots.c)) costs
+an `fcntl`, `fsb_hold_slot` in [`launcher/slots.c`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/launcher/slots.c)) costs
 nothing measurable: with `FSBPYR_MAX_INSTANCES=0` the app took 7.73–7.77 ms.
 
 ## The integrity check
 
 Every start hashes the whole executable before it reads anything else of it (`fsb_check_integrity`
-in [`launcher/integrity.c`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/launcher/integrity.c), called from `fsb_payload_open`
-in [`launcher/payload.c`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/launcher/payload.c)). The digest is SHA-256 over the
+in [`launcher/integrity.c`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/launcher/integrity.c), called from `fsb_payload_open`
+in [`launcher/payload.c`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/launcher/payload.c)). The digest is SHA-256 over the
 SHA-256 of each 1 MiB leaf. `fsb_parallel` in
-[`launcher/parallel.c`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/launcher/parallel.c) hashes the leaves on one thread per 4
+[`launcher/parallel.c`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/launcher/parallel.c) hashes the leaves on one thread per 4
 leaves (`LEAVES_PER_THREAD`), at most 8 (`FSB_PARALLEL_MAX_THREADS`) and never more than the
 cores the process may use (`sched_getaffinity`). The SHA-256 is OpenSSL's from the static runtime,
 with SHA-NI where the CPU has it. Each thread reads its leaves with `pread` through a 64 KiB
 buffer of its own (`READ_PIECE`), never mapping the file, so its size stays out of resident
-memory; a pass hashes at most 4096 leaves (`FSB_PASS_LEAVES`). `FSBPYR_TRACE` reports the time as
+memory; a leaf inside a hole is not read, and a leaf of zeros takes the digest of zeros unhashed
+([Very large files](#very-large-files)); a pass hashes at most 4096 leaves (`FSB_PASS_LEAVES`). `FSBPYR_TRACE` reports the time as
 `integrity_ns`.
 
 `hello` (27.9 MB) and the same app with 206 MB and 996 MB of random data, which does not
 compress, built with `--fast-compression` (244 MB and 1,073 MB); median of 31 runs, warm page
 cache:
 
-| Executable | Up to 8 threads | One core | Up to 8 threads, no SHA-NI | One core, no SHA-NI |
+| Executable | SHA-NI, up to 8 threads | SHA-NI, one core | Worst case (no SHA-NI), up to 8 threads | Worst case (no SHA-NI), one core |
 |---|---|---|---|---|
 | 27.9 MB | 1.65 ms | 6.9 ms | 6.4 ms | 34.8 ms |
 | 244 MB | 9.6 ms | 61.6 ms | 44.3 ms | 305 ms |
 | 1,073 MB | 40.3 ms | 266 ms | 181 ms | 1,340 ms |
 | per GB (from 1,073 MB) | 38 ms | 248 ms | 168 ms | 1,250 ms |
 
-"One core" is `taskset -c 2`, "no SHA-NI" `OPENSSL_ia32cap=:~0x20000000`. Past a few hundred MB
+The machine has SHA-NI; CPUs without it (Intel cores before Ice Lake, such as Skylake and
+Cascade Lake Xeons) are the worst case, about 4.5 times as slow on 8 threads. "One core" is
+`taskset -c 2`, "no SHA-NI" `OPENSSL_ia32cap=:~0x20000000` on this CPU, which leaves the rest of
+it as fast as it is: an older CPU is slower again. Past a few hundred MB
 the time grows linearly with the size. The check reads the file from the page cache; after a
 reboot the disk read comes on top ([Cold start](#cold-start)). Reproduce, from a checkout, with
 `fsbpyr` installed:
@@ -101,7 +105,7 @@ every size, but put the file's pages into resident memory.
 ## Cold start
 
 Starts with the page cache empty of the executable and, separately, of the files extracted to
-its cache. [`spikes/bench.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/spikes/bench.py) `--cold` skips the warm-up runs and, before
+its cache. [`spikes/bench.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/spikes/bench.py) `--cold` skips the warm-up runs and, before
 each sample, writes the executable out and drops its pages with `posix_fadvise(POSIX_FADV_DONTNEED)`,
 with `--cache DIR` those of every file under DIR as well; that needs no root, but the files must
 be on a disk file system (on tmpfs nothing is evicted). 51 runs, two rounds. numpy's OpenBLAS ran
@@ -130,7 +134,7 @@ python3 spikes/bench.py -n 51 --cold "hello=$D/small.app"
 ## Whole runs and the cache check
 
 Each process hashes the extracted files it uses once, before it first uses them, with the same
-digest as the executable's: `fsb_cache_sync` in [`launcher/cache.c`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/launcher/cache.c),
+digest as the executable's: `fsb_cache_sync` in [`launcher/cache.c`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/launcher/cache.c),
 reached from Python as `_fsbpyr.sync`, walks, checks and restores them in C without the GIL. A
 run therefore costs what its venv's run costs, plus the integrity check (above) and the check of
 the natives it loads.
@@ -155,13 +159,13 @@ the run uses from the cache. `nlp` has spaCy and thinc as `fs-packages`, 232 MB 
 
 ## Compression and build options
 
-The methods are set in [`payload/spec.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/payload/spec.py): zstd level 9 by default
+The methods are set in [`payload/spec.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/payload/spec.py): zstd level 9 by default
 (`ZSTD_LEVEL`), level 3 with `--fast-compression` (`ZSTD_FAST_LEVEL`), and with
 `--best-compression` xz preset 6 (`XZ_PRESET`) for native files, after the host target's BCJ
 filter (the x86 filter on x86-64, none on aarch64: `xz_filter` in
-[`targets.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/targets.py); Python's `lzma` has no ARM64 filter). Large content is
+[`targets.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/targets.py); Python's `lzma` has no ARM64 filter). Large content is
 stored in pieces that decode in parallel: 4 MiB for xz (`FSB_XZ_PIECE`), 8 MiB for zstd
-(`FSB_ZSTD_PIECE`, both in [`launcher/format.h`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/launcher/format.h)). An xz -6
+(`FSB_ZSTD_PIECE`, both in [`launcher/format.h`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/launcher/format.h)). An xz -6
 encoder holds about 55 MiB, so a build compressing on 8 threads needs about 0.5 GiB more.
 
 | App | Default (zstd 9) | `--fast-compression` | `--best-compression` | `--no-source` |
@@ -194,7 +198,7 @@ interleaved and in both orders, `hello` took 8.02–8.05 ms against 7.72–7.73 
 
 `fsbpyr inspect` (and `inspect --json`, under `sizes`) splits the stored size of an executable
 into the parts of its layout, from the reader's records alone (`measure` in
-[`sizes.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/sizes.py)); the rows add up to the file's size less the 64-byte
+[`sizes.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/sizes.py)); the rows add up to the file's size less the 64-byte
 trailer. Blocks of small blobs mix owners, so a block's stored size is split by its members' raw
 sizes; a blob shared by several owners counts for the first in path order. "Standard library and
 boot" is every blob of a module or file that belongs to no distribution. Bytes, built by 0.30.0
@@ -217,14 +221,14 @@ boot" is every blob of a module or file that belongs to no distribution. Bytes, 
 The floor of every app is the stub plus the standard library, 27.8 MB. `hello` adds about 100 KB
 of tables and a few hundred bytes of its own. In `heavy`, onnxruntime and numpy hold 31 of the
 37 MB of natives. The stub records the runtime id it was linked as; the payload starts at a
-64 KiB boundary (`PAYLOAD_ALIGN` in [`payload/format.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/payload/format.py)).
+64 KiB boundary (`PAYLOAD_ALIGN` in [`payload/format.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/payload/format.py)).
 
 ## What executables share
 
-[docs/executable-parts.md](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/docs/executable-parts.md)'s method, repeated with 0.30.0 for `hello`
+[docs/executable-parts.md](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/docs/executable-parts.md)'s method, repeated with 0.30.0 for `hello`
 and `mp` (pure-Python fixtures, 26.61 MiB each) and `pandas-csv` (pandas and numpy, 62.11 MiB),
 each built with `fsbpyr build --python 3.14` and read with fsbpyr's payload reader
-([`payload/reader.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/payload/reader.py)): every module's code and source and every
+([`payload/reader.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/payload/reader.py)): every module's code and source and every
 file compared across the apps by name and by the SHA-256 of its content, stored sizes attributed
 per blob (a block's to its members in proportion to their size), and every stored region (a zstd
 frame, a block, a piece) compared by the SHA-256 of its stored bytes. The table is on
@@ -249,7 +253,7 @@ frame, a block, a piece) compared by the SHA-256 of its stored bytes. The table 
 
 An app built with `--glibc 2.28` carries the EL8 stub instead (21,004,065 bytes and 32,991 of
 padding for 3.14 on x86-64); a release fsbpyr pairs it with its own standard library and boot
-code (`paired` in [`runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/runtime/stubs.py)), so those parts are the
+code (`paired` in [`runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/runtime/stubs.py)), so those parts are the
 same in both, and the stub, its padding and the build information's runtime fields differ.
 
 ## A large app: PyTorch
@@ -292,51 +296,63 @@ largest process):
 | `torch`, default | 8.41 s | 32.95 s | 417 MiB |
 | `torch`, `--best-compression` | 17.13 s | 101.94 s | 639 MiB |
 
-The 1 GB memory rule (D38 in [IMPLEMENTATION_PLAN.md](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/docs/IMPLEMENTATION_PLAN.md)) counts
+The 1 GB memory rule (D38 in [IMPLEMENTATION_PLAN.md](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/docs/IMPLEMENTATION_PLAN.md)) counts
 all of a build's processes: their proportional set size (PSS, shared pages divided among the
 processes that map them), summed from `/proc/PID/smaps_rollup` every 50 ms, peaked at 347 MiB for
 `heavy`, 429 MiB for `nlp`, 708 MiB for `torch` and 728 MiB for `torch --best-compression`, with
 up to 9 processes (the build and 8 compile workers; their RSS summed, which counts shared pages
 once per process, 1,314 and 1,337 MiB for `torch`). The workers are bounded: 4 jobs each and
 64 MiB of sources in flight (`_AHEAD` and `_AHEAD_BYTES` in
-[`compiler.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/compiler.py)).
+[`compiler.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/compiler.py)).
 
 What keeps a build's bytes the same on one core or eight: `compile()`'s constant sharing depends
 on what was interned before, so a worker's code could differ from the process's by one reference;
 the canonical bytecode merges equal immutable values
-([`bytecode.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/bytecode.py)). The classifier's own work and the closure search
+([`bytecode.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/bytecode.py)). The classifier's own work and the closure search
 stay on one thread (the GIL).
 
 ## Very large files
 
-[`tests/e2e/test_large.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/e2e/test_large.py)'s app, with its own build script: one
+[`tests/e2e/test_large.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/tests/e2e/test_large.py)'s app, with its own build script: one
 sparse file of zeros, built compressed (zstd) and raw, run (the integrity check, a stream through
-it, an extraction), and `inspect --verify` of the raw one; each process's peak RSS (`VmHWM`), from
-v0.30.0's tree. Wall times, one run each:
+it, an extraction), and `inspect --verify` of the raw one; each process's peak RSS (`VmHWM`). Wall
+times, one run each, of release 0.30.0 and of the code since (one sparse file of 5 GiB is 5.4 GB,
+40 MB on disk, raw, and 28.1 MB compressed; 1 TiB is 1.1 TB, 40 MB on disk, and 69.8 MB):
 
-| | Executable | Build | Run | `inspect --verify` | Peak RSS, build / run |
-|---|---|---|---|---|---|
-| 5 GiB compressed | 28.1 MB | 1.1 s | 2.4 s | — | 317 / 120 MiB |
-| 5 GiB raw | 5.4 GB, 40 MB on disk | 0.4 s | 3.6 s | 1.5 s | 106 / 119 MiB |
-| 1 TiB compressed | 69.8 MB | 149.5 s | 486.6 s | — | 435 / 158 MiB |
-| 1 TiB raw | 1.1 TB, 40 MB on disk | 14.7 s | 991.1 s | 324.3 s | 106 / 119 MiB |
+| | 0.30.0 | Since 0.30.0 |
+|---|---|---|
+| 5 GiB compressed: build / run | 1.1 / 2.4 s | 0.3 / 1.9 s |
+| 5 GiB raw: build / run / `inspect --verify` | 0.4 / 3.6 / 1.5 s | 0.4 / 1.8 / 1.2 s |
+| 1 TiB compressed: build / run | 149.5 / 486.6 s | 4.8 / 394.2 s |
+| 1 TiB raw: build / run / `inspect --verify` | 14.7 / 991.1 / 324.3 s | 14.3 / 347.5 / 216.2 s |
+| 1 TiB raw: the launcher's check at start | 68.8 s | 0.4 s |
+| Peak RSS, builds / runs | 106–435 / 118–158 MiB | 106–180 / 119–158 MiB |
 
-The runs had a task limit; the compressed 1 TiB one also `MemoryMax=8G`, under which the raw run
-took 1,151 s and its `inspect` 336 s, since the page cache counts against the limit.
+The runs had a task limit; the compressed ones also `MemoryMax=8G`, the raw ones since 0.30.0
+`MemoryMax=48G`. Under 8G the 0.30.0 raw run took 1,151 s and its `inspect` 336 s, since the
+page cache counts against the limit.
 
-Compressed, the file is zstd pieces of 8 MiB, compressed and decoded on up to 8 threads. A raw
-build finds holes on the calling thread and reads only data on the threads (`is_hole` and
-`file_digest` in `payload/format.py`); the executable and the extracted file stay sparse. Of the
-raw run, only the integrity check is spread over threads: 68.8 s for the 1.1 TB, about 16 GB/s.
-The extraction reads each 64 MiB window with one `pread` and writes it on one thread, hashing
-only its leaves on up to 8, and the test app counts the zeros it streams on one core.
-`inspect --verify` adds the file's plain SHA-256 on one core after the tree digest.
+Compressed, the file is zstd pieces of 8 MiB, compressed and decoded on up to 8 threads; a piece
+inside a hole is not compressed: the zeros of its size are compressed once per build and every
+such piece takes those bytes, the ones compressing it gives (D15; the 1 TiB executables are the
+same bytes). A raw build finds holes on the calling thread and reads only data on the threads
+(`is_hole` and `file_digest` in `payload/format.py`); the executable and the extracted file stay
+sparse. A raw window is read on up to 8 threads, a leaf each (`raw_window` in
+`launcher/payload.c`), every leaf is written by the thread that hashes it (`write_leaf` in
+`launcher/cache.c`), a leaf inside a hole is not read (`fsb_in_hole`: reading a hole fills
+page-cache pages with zeros), and a leaf of zeros takes the digest of zeros unhashed and is not
+written. 0.30.0 read each 64 MiB window with one `pread`, read and hashed the holes, and wrote
+on one thread. On 64 GiB, 19 of the raw run's 27 s are the test app's own `bytes.count`, on one
+thread; extraction runs at 24.6 GiB/s stored raw (0.30.0: 2.2) and 18.7 GiB/s compressed (6.8).
+`inspect --verify` takes the integrity digest and the plain SHA-256 from one read
+(`executable_digests` in `payload/format.py`), other threads reading and hashing the leaves;
+0.30.0 read the file twice. The SHA-256 is one thread's and sets the time: 216 s for 1.1 TB.
 
 ## Building a runtime
 
 `fsbpyr runtime build` links the launcher with python-build-standalone's static CPython under full
 LTO with clang and lld 23 (`COMPILE_FLAGS` and `LINK_FLAGS` in
-[`runtime/stub.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/runtime/stub.py)) and compiles the standard library. From
+[`runtime/stub.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/runtime/stub.py)) and compiles the standard library. From
 v0.30.0's tree, with the archive and the sysroot already in the cache: 41.3 s, on one core
 (41.9 s of CPU), 2.23 GiB peak RSS, over the 1 GB rule, in this one command (app builds reuse
 the runtime and never link); `--glibc 2.28`, against the Rocky Linux 8.10 sysroot, 41.9 s and the
@@ -462,9 +478,9 @@ every start unpacks its archive into a new `_MEI` directory under `TMPDIR` and r
 ## Where to look when a start gets slower
 
 1. `FSBPYR_TRACE=1 app ...` prints one `fsbpyr-trace` JSON line on stderr at exit
-   ([`_fsbpyr_rt/trace.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/src/fsbpyr/boot/_fsbpyr_rt/trace.py), counters from
+   ([`_fsbpyr_rt/trace.py`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/src/fsbpyr/boot/_fsbpyr_rt/trace.py), counters from
    `_fsbpyr.stats` in `launcher/module.c`): `integrity_ns` (the whole-file check), `reads`,
-   `decompressed_bytes` and `stored_bytes` (payload reads), `extracted` (files written to the
+   `decompressed_bytes`, `stored_bytes` and `hole_bytes` (payload reads), `extracted` (files written to the
    cache) and `modules` (the modules loaded per distribution). Under cProfile, `_fsbpyr.sync` is
    the cache check, and the extraction on a first run.
 2. `FSBPYR_IMPORTTIME=1 app ...`: CPython's import-time table, per module (the launcher sets

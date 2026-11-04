@@ -160,7 +160,7 @@ $ fsbpyr --version
 ```
 
 A build from an untagged commit prints `untagged-<commit>`. What changed in each release is in
-the [changelog](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/CHANGELOG.md).
+the [changelog](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/CHANGELOG.md).
 
 ## Building fsbpyr from source
 
@@ -187,4 +187,4 @@ runtime of the fsbpyr that runs it, so only fsbpyr's Python code comes from your
 
 To trust no fsbpyr at all, `make bootstrap` takes a checkout to an installed fsbpyr. It needs `make`,
 uv, and on Debian trixie the pinned Python, `curl` and `zstd`; elsewhere podman. The steps are
-described at the top of [`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tools/bootstrap.sh).
+described at the top of [`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/tools/bootstrap.sh).

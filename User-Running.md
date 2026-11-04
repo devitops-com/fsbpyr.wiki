@@ -58,7 +58,7 @@ What the check cannot stop is someone who can write the file and rewrites the di
 patches the check out: the code that checks is in the same file. To prove where an app came
 from, attest it when you build it (for example with GitHub's `attest-build-provenance` action)
 and verify the attestation where it runs.
-[`.github/workflows/attest-example.yml`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/.github/workflows/attest-example.yml)
+[`.github/workflows/attest-example.yml`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/.github/workflows/attest-example.yml)
 is a workflow that builds an app and attests it.
 
 ## The cache
@@ -118,8 +118,9 @@ such a directory collected anyway: `touch "$FSBPYR_CACHE_DIR/.fsbpyr-cache"`.
 | `JOURNAL_STREAM` | set by systemd: a stdout or stderr that is the journal is line-buffered ([below](#under-systemd-in-a-container-from-cron)) |
 
 `FSBPYR_TRACE=1` writes a line that starts with `fsbpyr-trace ` followed by a JSON object with
-the keys `decompressed_bytes`, `extracted` (the files extracted in this run), `integrity_ns`,
-`modules`, `reads` and `stored_bytes`:
+the keys `decompressed_bytes`, `extracted` (the files extracted in this run), `hole_bytes` (what
+was found in holes of the executable instead of read), `integrity_ns`, `modules`, `reads` and
+`stored_bytes`:
 
 ```console
 $ FSBPYR_TRACE=1 dist/corpus-pandas-csv work/sales.csv 2>trace.txt >/dev/null
