@@ -18,8 +18,8 @@ GitHub account cannot ship you an update: `fsbpyr self update` refuses anything 
 sign. Every executable checks its whole file before it runs, and you can sign your own apps with
 one option. [Security](User-Security) covers all of it.
 
-> This wiki describes **fsbpyr 0.30.0**. Links into the repository point at the
-> [commit](https://github.com/devitops-com/fsbpyr/tree/d29d5fc9c8023ea4622574de0472fd1372eb934f) the wiki was published from, whose code is that of v0.30.0. For a later
+> This wiki describes **fsbpyr 0.31.0**. Links into the repository point at the
+> [commit](https://github.com/devitops-com/fsbpyr/tree/e485c316cf6c16e745b09b1a75c7823063239c71) the wiki was published from, whose code is that of v0.31.0. For a later
 > release, the
 > repository's [changelog](https://github.com/devitops-com/fsbpyr/blob/main/CHANGELOG.md) says
 > what changed.

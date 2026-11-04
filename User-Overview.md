@@ -18,7 +18,7 @@ fsbpyr build report.py  # one script: writes dist/report
 ## Supported Linux distributions
 
 The launcher at the start of every executable is linked against one of two sysroots, and
-that decides where the app runs. fsbpyr 0.30.0 is tested on the distributions of the first
+that decides where the app runs. fsbpyr 0.31.0 is tested on the distributions of the first
 table for every Python (3.12 to 3.15), and `--glibc 2.28` builds on those of the second for
 the default Python, 3.14. Other distributions on x86-64 or aarch64 with glibc 2.34 or newer
 (2.28 or newer for a `--glibc 2.28` build) are supported but not tested.

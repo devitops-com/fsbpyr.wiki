@@ -86,7 +86,7 @@ curl -LsSf "$url" | FSBPYR_VERIFY=1 sh                      # also check the att
 curl -LsSf "$url" | FSBPYR_INSTALL_DIR=/opt/fsbpyr/bin sh   # into this directory
 ```
 
-A tag's own copy installs that version: `https://github.com/devitops-com/fsbpyr/releases/download/v0.30.0/install.sh`.
+A tag's own copy installs that version: `https://github.com/devitops-com/fsbpyr/releases/download/v0.31.0/install.sh`.
 
 The shell the installer ran from does not see the change: the installer prints the `source`
 line that puts the directory on its `PATH` (`source $HOME/.local/bin/env`). Until you run it or
@@ -160,7 +160,7 @@ $ fsbpyr --version
 ```
 
 A build from an untagged commit prints `untagged-<commit>`. What changed in each release is in
-the [changelog](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/CHANGELOG.md).
+the [changelog](https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/CHANGELOG.md).
 
 ## Building fsbpyr from source
 
@@ -187,4 +187,4 @@ runtime of the fsbpyr that runs it, so only fsbpyr's Python code comes from your
 
 To trust no fsbpyr at all, `make bootstrap` takes a checkout to an installed fsbpyr. It needs `make`,
 uv, and on Debian trixie the pinned Python, `curl` and `zstd`; elsewhere podman. The steps are
-described at the top of [`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/d29d5fc9c8023ea4622574de0472fd1372eb934f/tools/bootstrap.sh).
+described at the top of [`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/tools/bootstrap.sh).
