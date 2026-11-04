@@ -19,7 +19,7 @@ sign. Every executable checks its whole file before it runs, and you can sign yo
 one option. [Security](User-Security) covers all of it.
 
 > This wiki describes **fsbpyr 0.31.0**. Links into the repository point at the
-> [commit](https://github.com/devitops-com/fsbpyr/tree/e485c316cf6c16e745b09b1a75c7823063239c71) the wiki was published from, whose code is that of v0.31.0. For a later
+> [commit](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d) the wiki was published from, whose code is that of v0.31.0. For a later
 > release, the
 > repository's [changelog](https://github.com/devitops-com/fsbpyr/blob/main/CHANGELOG.md) says
 > what changed.

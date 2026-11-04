@@ -28,7 +28,7 @@ dependencies, and a trailer with the whole-file digest.
 ## Goals
 
 How 0.31.0 meets the implementation plan's
-[§0 Requirements](https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/docs/IMPLEMENTATION_PLAN.md#0-requirements):
+[§0 Requirements](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/IMPLEMENTATION_PLAN.md#0-requirements):
 
 | Goal | How it is met | Where |
 |---|---|---|
@@ -57,17 +57,17 @@ in a venv**.
 - **Apps:** anything uv can install that has an entry point, and the inputs
   [below](#by-how-the-code-is-kept). Some packages need [settings](User-Settings). A file
   whose shebang names `python2` is no script (`_SHEBANG_PROGRAM` in
-  [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/loose.py)).
+  [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/loose.py)).
 
 ## Use cases
 
-Tests establish every use case below: the corpus ([`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/e485c316cf6c16e745b09b1a75c7823063239c71/tests/corpus)) is 65
+Tests establish every use case below: the corpus ([`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/corpus)) is 65
 projects, one console script each, whose commands give the same exit code, stdout and stderr as
 in a venv on every Python and target where their packages have wheels;
 [Compatibility](Dev-Compatibility#tested-on-real-applications) lists each app's risk and
 settings. End-to-end tests cover the other ways code is kept, most comparing the executable's
 output with what `python3 script.py` or uv prints
-([research](https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/docs/use-case-research.md)).
+([research](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/use-case-research.md)).
 
 ### By field
 
@@ -142,4 +142,4 @@ Rows that name no setting need none.
 | **scripts root** | `_fsbpyr_scripts`, the reserved package for the files of a project without a build system, a directory of scripts or a single script |
 | **tool binary** | an executable built from a directory holding only a requirements file |
 | **corpus** | the 65 applications in `tests/corpus` |
-| **D1, D2, ...** | design decisions of the implementation plan's [§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/docs/IMPLEMENTATION_PLAN.md#2-key-decisions) |
+| **D1, D2, ...** | design decisions of the implementation plan's [§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/IMPLEMENTATION_PLAN.md#2-key-decisions) |

@@ -15,7 +15,7 @@ and others).
 `fsbpyr runtime build` (`build_runtime` in [`runtime/registry.py`][registry]) builds the stub
 once per runtime: one Python on one target for one glibc baseline, 2.34 by default or 2.28 for
 EL8 hosts (`--glibc 2.28`). Every app built for a runtime gets the same stub, so the same
-`stub_sha256` (`stub_digest` in [`assemble.py`](https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/assemble.py)); a released fsbpyr
+`stub_sha256` (`stub_digest` in [`assemble.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/assemble.py)); a released fsbpyr
 gives the default baseline's apps its own stub (`Runtime.from_executable`;
 [its size](Dev-Executable-Format#what-executables-share)). [`runtime/stub.py`][stub] reads the C
 sources, package data of `fsbpyr.launcher`, through `importlib.resources`, so an fsbpyr
@@ -538,7 +538,7 @@ it`), `OSError` with the path, or `MemoryError`. The first sync into a tree hold
 lock's descriptor is kept for the process's life, taken again if the app closed it.
 
 A refused cache directory ends the start (D41): `NativeCache.extract` in
-[`_fsbpyr_rt/native.py`](https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/boot/_fsbpyr_rt/native.py) writes
+[`_fsbpyr_rt/native.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/boot/_fsbpyr_rt/native.py) writes
 `fsbpyr: cannot start <path>: <message>` (`<path>` the `executable` of `info()`, as `fatal()`
 names it) to descriptor 2 and calls `os._exit(70)`, with no traceback; other `CacheError`s and
 `OSError`s stay errors the app sees
@@ -613,46 +613,46 @@ record accessors, lookups, path checks and blob decoding any bytes, and `sig_fuz
 `test_unbuffered.py`, `test_gc.py` and `test_cache_root.py`, run with both stubs
 ([EL8 test mode](Dev-Testing#the-el8-test-mode), `test_el8.py`).
 
-[dir]: https://github.com/devitops-com/fsbpyr/tree/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher
-[vendor]: https://github.com/devitops-com/fsbpyr/tree/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/vendor/zstd
-[main.c]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/main.c
-[main.c#L129]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/main.c#L129
-[payload.c]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/payload.c
-[payload.c#L108]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/payload.c#L108
-[payload.h]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/payload.h
-[integrity.c]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/integrity.c
-[integrity.c#L257]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/integrity.c#L257
-[parallel.c]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/parallel.c
-[slots.c]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/slots.c
-[slots.c#L86]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/slots.c#L86
-[due.c]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/due.c
-[due.c#L196]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/due.c#L196
-[way.c]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/way.c
-[way.c#L171]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/way.c#L171
-[way.h]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/way.h
-[cache.c]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/cache.c
-[cache.c#L1028]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/cache.c#L1028
-[cache.h]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/cache.h
-[module.c]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/module.c
-[module.c#L338]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/module.c#L338
-[module.c#L510]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/module.c#L510
-[module.c#L821]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/module.c#L821
-[sig.c]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/sig.c
-[glibc.c]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/glibc.c
-[format.h]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/format.h
-[launcher.h]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/launcher/launcher.h
-[format.py]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/payload/format.py
-[stub]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/runtime/stub.py
-[toolchain]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/runtime/toolchain.py
-[registry]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/runtime/registry.py
-[stubs]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/runtime/stubs.py
-[pins]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/runtime/pins.py
-[sysroot]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/runtime/sysroot.py
-[rpm]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/runtime/rpm.py
-[text]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/text.py
-[notices]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/src/fsbpyr/runtime/notices.py
-[check-c]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/tools/check-c.py
-[fuzz]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/tests/fuzz/payload_fuzz.c
-[probes]: https://github.com/devitops-com/fsbpyr/tree/e485c316cf6c16e745b09b1a75c7823063239c71/tests/probes
-[security-md]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/docs/security.md
-[pyi]: https://github.com/devitops-com/fsbpyr/blob/e485c316cf6c16e745b09b1a75c7823063239c71/stubs/_fsbpyr.pyi
+[dir]: https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher
+[vendor]: https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/vendor/zstd
+[main.c]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/main.c
+[main.c#L129]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/main.c#L129
+[payload.c]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/payload.c
+[payload.c#L108]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/payload.c#L108
+[payload.h]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/payload.h
+[integrity.c]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/integrity.c
+[integrity.c#L257]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/integrity.c#L257
+[parallel.c]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/parallel.c
+[slots.c]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/slots.c
+[slots.c#L86]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/slots.c#L86
+[due.c]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/due.c
+[due.c#L196]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/due.c#L196
+[way.c]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/way.c
+[way.c#L171]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/way.c#L171
+[way.h]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/way.h
+[cache.c]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/cache.c
+[cache.c#L1028]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/cache.c#L1028
+[cache.h]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/cache.h
+[module.c]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/module.c
+[module.c#L338]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/module.c#L338
+[module.c#L510]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/module.c#L510
+[module.c#L821]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/module.c#L821
+[sig.c]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/sig.c
+[glibc.c]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/glibc.c
+[format.h]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/format.h
+[launcher.h]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher/launcher.h
+[format.py]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/payload/format.py
+[stub]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/stub.py
+[toolchain]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/toolchain.py
+[registry]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/registry.py
+[stubs]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/stubs.py
+[pins]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/pins.py
+[sysroot]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/sysroot.py
+[rpm]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/rpm.py
+[text]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/text.py
+[notices]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/notices.py
+[check-c]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tools/check-c.py
+[fuzz]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/fuzz/payload_fuzz.c
+[probes]: https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/probes
+[security-md]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/security.md
+[pyi]: https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/stubs/_fsbpyr.pyi
