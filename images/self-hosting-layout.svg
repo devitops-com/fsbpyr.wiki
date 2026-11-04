@@ -94,7 +94,7 @@
 <polygon fill="#e2d5f5" stroke="transparent" points="676,-328 676,-358 853,-358 853,-328 676,-328"/>
 <polygon fill="none" stroke="#888888" points="676,-328 676,-358 853,-358 853,-328 676,-328"/>
 <text text-anchor="start" x="732.5" y="-346" font-family="Helvetica,sans-Serif" font-size="10.00">the release&#39;s</text>
-<text text-anchor="start" x="719.5" y="-335" font-family="Helvetica,sans-Serif" font-size="10.00">(0.28.0&#45;b9b1144d)</text>
+<text text-anchor="start" x="720" y="-335" font-family="Helvetica,sans-Serif" font-size="10.00">(0.30.0&#45;8d35b93c)</text>
 <polygon fill="#cfe8cf" stroke="transparent" points="853,-328 853,-358 987,-358 987,-328 853,-328"/>
 <polygon fill="none" stroke="#888888" points="853,-328 853,-358 987,-358 987,-328 853,-328"/>
 <text text-anchor="start" x="857" y="-340.5" font-family="Helvetica,sans-Serif" font-size="10.00">the checkout&#39;s (stage 1&#39;s)</text>
@@ -219,11 +219,11 @@
 <text text-anchor="start" x="5" y="-43" font-family="Helvetica,sans-Serif" font-size="10.00">(the scratch commit)</text>
 <polygon fill="none" stroke="#888888" points="238,-36 238,-64 409,-64 409,-36 238,-36"/>
 <polygon fill="none" stroke="#888888" points="409,-36 409,-64 676,-64 676,-36 409,-36"/>
-<text text-anchor="start" x="485.5" y="-47.5" font-family="Helvetica,sans-Serif" font-size="10.00">bd865477… in all three</text>
+<text text-anchor="start" x="486.5" y="-47.5" font-family="Helvetica,sans-Serif" font-size="10.00">27f2242b… in all three</text>
 <polygon fill="none" stroke="#888888" points="676,-36 676,-64 853,-64 853,-36 676,-36"/>
-<text text-anchor="start" x="736" y="-47.5" font-family="Helvetica,sans-Serif" font-size="10.00">b98cdb8c…</text>
+<text text-anchor="start" x="735.5" y="-47.5" font-family="Helvetica,sans-Serif" font-size="10.00">6a175382…</text>
 <polygon fill="none" stroke="#888888" points="853,-36 853,-64 987,-64 987,-36 853,-36"/>
-<text text-anchor="start" x="872.5" y="-47.5" font-family="Helvetica,sans-Serif" font-size="10.00">9e7ee8e7… in both</text>
+<text text-anchor="start" x="872.5" y="-47.5" font-family="Helvetica,sans-Serif" font-size="10.00">581e589b… in both</text>
 <polygon fill="none" stroke="#888888" points="1,-1 1,-36 987,-36 987,-1 1,-1"/>
 <text text-anchor="start" x="26" y="-17" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00">key</text>
 <polygon fill="#cfe8cf" stroke="transparent" points="68,-9 68,-28 175,-28 175,-9 68,-9"/>

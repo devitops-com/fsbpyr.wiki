@@ -35,10 +35,10 @@ empty cache and then again (the columns are the trace's keys):
 
 | Run | `extracted` | `decompressed_bytes` | `stored_bytes` | `integrity_ns` |
 |---|---|---|---|---|
-| first | 57 files | 77,023,578 | 22,466,605 | 4,917,785 (4.9 ms) |
-| second | 0 files | 18,460,205 | 6,960,357 | 3,159,106 (3.2 ms) |
+| first | 57 files | 77,023,578 | 22,466,605 | 3,670,605 (3.7 ms) |
+| second | 0 files | 18,460,205 | 6,960,357 | 4,511,068 (4.5 ms) |
 
-(One run each on a 24-core x86-64 machine with the file in the page cache, fsbpyr 0.28.0. The
+(One run each on a 24-core x86-64 machine with the file in the page cache, fsbpyr 0.30.0. The
 project's own measurements, release by release, are in [Performance](Dev-Performance).)
 
 ## Integrity
@@ -58,7 +58,7 @@ What the check cannot stop is someone who can write the file and rewrites the di
 patches the check out: the code that checks is in the same file. To prove where an app came
 from, attest it when you build it (for example with GitHub's `attest-build-provenance` action)
 and verify the attestation where it runs.
-[`.github/workflows/attest-example.yml`](https://github.com/devitops-com/fsbpyr/blob/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/.github/workflows/attest-example.yml)
+[`.github/workflows/attest-example.yml`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/.github/workflows/attest-example.yml)
 is a workflow that builds an app and attests it.
 
 ## The cache
@@ -239,8 +239,8 @@ The main differences:
 - `sys.prefix` is the executable's directory; files a wheel installs outside `site-packages`
   (`share/`, `etc/`, scripts) are not in the app.
 - `tkinter`, `idlelib`, `ensurepip`, `turtledemo` and `test` are left out of the standard
-  library, and so are `_dbm` and `_gdbm`, so `dbm.ndbm` and `dbm.gnu` are missing; `dbm.sqlite3`
-  and `dbm.dumb` work.
+  library, and so are `_dbm` and `_gdbm`, so `dbm.ndbm` and `dbm.gnu` are missing; `dbm.dumb`
+  and, from Python 3.13, `dbm.sqlite3` work.
 - `sys.frozen` is not set (it is PyInstaller's flag, and code that sees it looks for PyInstaller's
   layout).
 - On Python 3.15, an uncaught `ModuleNotFoundError` for a module outside the standard library

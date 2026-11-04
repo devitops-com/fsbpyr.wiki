@@ -1,7 +1,7 @@
 # Worked examples
 
 fsbpyr is tested on a corpus of 65 small applications in
-[`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/corpus). Each one uses
+[`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus). Each one uses
 real libraries the way real code does. The corpus test builds each app, runs its commands both
 in a virtual environment and as the built executable, and requires the same exit code, output
 and errors. This page shows how to sign an app and check it, how to check and update fsbpyr itself
@@ -9,15 +9,14 @@ and how to try a corpus app yourself, walks through six of them, maps every app 
 stands for, and lists the examples of scripts, several commands and other locks that the other
 pages take from fsbpyr's test fixtures and end-to-end tests.
 
-All outputs on this page and the other User Guide pages come from fsbpyr 0.28.0 (the released
+All outputs on this page and the other User Guide pages come from fsbpyr 0.30.0 (the released
 `fsbpyr-3.14-x86_64-linux-gnu`) with uv 0.13.6, the uv the release was built with, on x86-64
-Linux, on 2026-10-27, unless they say otherwise. Paths are shortened to `...`, and `...` alone
+Linux, on 2026-11-03. Paths are shortened to `...`, and `...` alone
 stands for lines left out.
 
 ## Signing an app and checking it
 
-All of this takes fsbpyr and nothing else. The outputs come from the code after 0.29.0, on
-2026-11-02. [`tests/fixtures/projects/hello`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/fixtures/projects/hello) is a small app; copy
+All of this takes fsbpyr and nothing else. [`tests/fixtures/projects/hello`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/fixtures/projects/hello) is a small app; copy
 it out of a checkout:
 
 ```sh
@@ -32,7 +31,7 @@ $ fsbpyr key new hello
 Passphrase:
 Passphrase again:
 wrote hello.key (keep it secret) and hello.pub
-fingerprint SHA256:9d78f931bb685cbcdbf114803272eb638daa3770b8d8f9cd0a3198b27f882b3c
+fingerprint SHA256:e80b9f1d26da99f857fc9f3014a2b2c4870e04eef757cd00ffc5f045804aba0b
 ```
 
 Then build with the key. The build asks for the passphrase after its smoke test:
@@ -43,7 +42,7 @@ $ fsbpyr build --python 3.14 --signing-key hello.key
 fsbpyr: built .../hello/dist/hello (27.9 MB, entry hello.cli:main, glibc >= 2.34)
 fsbpyr: target needs: glibc >= 2.34
 Passphrase:
-fsbpyr: signed .../hello/dist/hello with key SHA256:9d78f931bb685cbcdbf114803272eb638daa3770b8d8f9cd0a3198b27f882b3c: .../hello/dist/hello.sig
+fsbpyr: signed .../hello/dist/hello with key SHA256:e80b9f1d26da99f857fc9f3014a2b2c4870e04eef757cd00ffc5f045804aba0b: .../hello/dist/hello.sig
 ```
 
 Publish `dist/hello` and `dist/hello.sig`. Hand out `hello.pub` and the fingerprint by a way your
@@ -52,10 +51,10 @@ users trust.
 **As a user**, save the key once, with the whole fingerprint, and check each download:
 
 ```console
-$ fsbpyr key trust hello hello.pub SHA256:9d78f931bb685cbcdbf114803272eb638daa3770b8d8f9cd0a3198b27f882b3c
-trusted the key of hello: SHA256:9d78f931bb685cbcdbf114803272eb638daa3770b8d8f9cd0a3198b27f882b3c
+$ fsbpyr key trust hello hello.pub SHA256:e80b9f1d26da99f857fc9f3014a2b2c4870e04eef757cd00ffc5f045804aba0b
+trusted the key of hello: SHA256:e80b9f1d26da99f857fc9f3014a2b2c4870e04eef757cd00ffc5f045804aba0b
 $ fsbpyr verify --project hello dist/hello
-VERIFIED  dist/hello  (project hello, Ed25519 + ML-DSA-65, key SHA256:9d78f931bb685cbcdbf114803272eb638daa3770b8d8f9cd0a3198b27f882b3c)
+VERIFIED  dist/hello  (project hello, Ed25519 + ML-DSA-65, key SHA256:e80b9f1d26da99f857fc9f3014a2b2c4870e04eef757cd00ffc5f045804aba0b)
 ```
 
 **When a check fails**, the exit code is 1. Here one byte of the app is changed, and then the
@@ -80,8 +79,8 @@ the result is worth:
 
 ```console
 $ fsbpyr verify ~/.local/bin/fsbpyr
-fsbpyr: downloading SHA256SUMS and SHA256SUMS.sig of v0.29.0
-VERIFIED  .../.local/bin/fsbpyr  (project fsbpyr, listed as fsbpyr-3.14-x86_64-linux-gnu in SHA256SUMS of v0.29.0, Ed25519 + ML-DSA-65, key SHA256:ffb630c522fdb1d0681f2e5027f6822d5c65b11e86539a83783382028a4efe27)
+fsbpyr: downloading SHA256SUMS and SHA256SUMS.sig of v0.30.0
+VERIFIED  .../.local/bin/fsbpyr  (project fsbpyr, listed as fsbpyr-3.14-x86_64-linux-gnu in SHA256SUMS of v0.30.0, Ed25519 + ML-DSA-65, key SHA256:ffb630c522fdb1d0681f2e5027f6822d5c65b11e86539a83783382028a4efe27)
 fsbpyr: WARNING ****************************************************************
 fsbpyr: WARNING  This check ran inside this fsbpyr, with the keys built into
 ...
@@ -125,7 +124,7 @@ dist/corpus-pandas-csv work/sales.csv
 
 ## 1. A data tool with no settings: `pandas-csv`
 
-[`tests/corpus/pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/corpus/pandas-csv)
+[`tests/corpus/pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/pandas-csv)
 reads a CSV file and sums it by group:
 
 ```python
@@ -138,12 +137,13 @@ def main() -> None:
 
 It needs no `[tool.fsbpyr]` table. The build and its output are on
 [Building an app](User-Building#a-first-build), and its `inspect` output on
-[Inspecting](User-Inspecting#the-summary). It is also the example for the `--strict`,
-`--no-source` (65.1 MB → 59.3 MB) and `--smoke-args` options, and for `FSBPYR_TRACE`.
+[Inspecting](User-Inspecting#the-summary). It is also the example for the
+`--no-source` (65.1 MB → 59.3 MB) and `--smoke-args` options, the glibc check of `--strict`, and
+`FSBPYR_TRACE`.
 
 ## 2. A web app with templates: `flask-jinja`
 
-[`tests/corpus/flask-jinja`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/corpus/flask-jinja)
+[`tests/corpus/flask-jinja`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/flask-jinja)
 renders a Jinja template and serves a static file, both kept next to its package. Without
 `fs-packages = ["corpus_flask"]` the build succeeds but the app answers 500 with
 `TemplateNotFound`; with it, it answers `<p>Hello Ada!</p>`. The full before and after is on
@@ -151,7 +151,7 @@ renders a Jinja template and serves a static file, both kept next to its package
 
 ## 3. Machine learning with worker processes: `sklearn`
 
-[`tests/corpus/sklearn`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/corpus/sklearn)
+[`tests/corpus/sklearn`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/sklearn)
 loads scikit-learn's bundled datasets and runs cross-validation and a random forest with
 `n_jobs=2`. It needs two settings, and its `pyproject.toml` says why:
 
@@ -171,7 +171,7 @@ What happens without `interpreter-reexec` is on
 
 ## 4. A library the target must provide: `boosting`
 
-[`tests/corpus/boosting`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/corpus/boosting)
+[`tests/corpus/boosting`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/boosting)
 trains xgboost and lightgbm models. lightgbm's library needs GNU OpenMP (`libgomp.so.1`), which
 its wheel does not bundle, so the build stops until the project allows it, and both packages
 load their libraries with ctypes from paths built from `__file__`:
@@ -201,7 +201,7 @@ names a library that no extension module loads.
 
 ## 5. A web service with no settings: `fastapi`
 
-[`tests/corpus/fastapi`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/corpus/fastapi)
+[`tests/corpus/fastapi`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/fastapi)
 runs FastAPI with pydantic through its test client, then serves it with uvicorn (uvloop,
 httptools, websockets) on 127.0.0.1 and talks to it over TCP. No settings:
 
@@ -229,7 +229,7 @@ uvicorn stopped True
 
 ## 6. A developer tool compiled with mypyc: `black`
 
-[`tests/corpus/black`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/corpus/black)
+[`tests/corpus/black`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/black)
 runs black itself. black ships modules compiled with mypyc, which are native extensions, and its
 `blib2to3` reads `Grammar.txt` next to its `__file__`. Without a setting the build's smoke test
 fails:
@@ -285,11 +285,11 @@ fsbpyr's test fixtures, or the case of one of its end-to-end tests:
 
 | Example | Source in the repository | Shown on |
 |---|---|---|
-| Two console scripts, one executable with a link per command | [`tests/fixtures/projects/multi`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/fixtures/projects/multi) | [Building](User-Building#several-commands-in-one-executable) |
-| A Poetry 2 project with `package-mode = false` and its `poetry.lock` | [`tests/fixtures/projects/foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/fixtures/projects/foreign/poetry2) | [Building](User-Building#locks-from-poetry-pdm-and-pipenv) |
-| A script with a `Pipfile` and `Pipfile.lock` | [`tests/fixtures/projects/foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/fixtures/projects/foreign/pipenv) | [Building](User-Building#locks-from-poetry-pdm-and-pipenv) |
-| A `uv init --no-package` project: `main.py`, `utils.py`, `helpers/` | [`tests/fixtures/projects/scripts`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/fixtures/projects/scripts) | [Scripts and tools](User-Scripts#projects-without-a-build-system) |
-| A directory of four scripts, a local library, `FSBPYR_INSTALL_LINKS` | [`tests/e2e/test_loose_directory.py`](https://github.com/devitops-com/fsbpyr/blob/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/e2e/test_loose_directory.py) | [Scripts and tools](User-Scripts#a-directory-of-scripts) |
-| One script with a PEP 723 block and a sibling module | [`tests/e2e/test_single_script.py`](https://github.com/devitops-com/fsbpyr/blob/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/e2e/test_single_script.py) | [Scripts and tools](User-Scripts#a-single-script) |
-| pandas-csv and `hello` built for EL8 (glibc 2.28), run in `rockylinux:8` and `almalinux:8` | [`tests/corpus/pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/corpus/pandas-csv) | [Building for EL8](User-Building#building-for-el8-glibc-228) |
-| flake8 built from a `pip freeze` | [`tests/e2e/test_tool_binary.py`](https://github.com/devitops-com/fsbpyr/blob/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/e2e/test_tool_binary.py) | [Scripts and tools](User-Scripts#a-tool-from-its-requirements-file) |
+| Two console scripts, one executable with a link per command | [`tests/fixtures/projects/multi`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/fixtures/projects/multi) | [Building](User-Building#several-commands-in-one-executable) |
+| A Poetry 2 project with `package-mode = false` and its `poetry.lock` | [`tests/fixtures/projects/foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/fixtures/projects/foreign/poetry2) | [Building](User-Building#locks-from-poetry-pdm-and-pipenv) |
+| A script with a `Pipfile` and `Pipfile.lock` | [`tests/fixtures/projects/foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/fixtures/projects/foreign/pipenv) | [Building](User-Building#locks-from-poetry-pdm-and-pipenv) |
+| A `uv init --no-package` project: `main.py`, `utils.py`, `helpers/` | [`tests/fixtures/projects/scripts`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/fixtures/projects/scripts) | [Scripts and tools](User-Scripts#projects-without-a-build-system) |
+| A directory of four scripts, a local library, `FSBPYR_INSTALL_LINKS` | [`tests/e2e/test_loose_directory.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/e2e/test_loose_directory.py) | [Scripts and tools](User-Scripts#a-directory-of-scripts) |
+| One script with a PEP 723 block and a sibling module | [`tests/e2e/test_single_script.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/e2e/test_single_script.py) | [Scripts and tools](User-Scripts#a-single-script) |
+| pandas-csv and `hello` built for EL8 (glibc 2.28), run in `rockylinux:8` and `almalinux:8` | [`tests/corpus/pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/pandas-csv) | [Building for EL8](User-Building#building-for-el8-glibc-228) |
+| flake8 built from a `pip freeze` | [`tests/e2e/test_tool_binary.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/e2e/test_tool_binary.py) | [Scripts and tools](User-Scripts#a-tool-from-its-requirements-file) |

@@ -45,8 +45,8 @@ strict = true                      # as --strict
 An unknown key stops the build and names the supported keys; a value of the wrong type stops it
 and names the key and the value. `fast-compression` and `best-compression` exclude each other,
 and a compression flag on the command line replaces the other one set in the table. `--offline`,
-`--hints`, `--smoke`, `--signing-key` and `--verbose` exist on the command line only: a key's path
-belongs to the machine that builds. What each setting does is on
+`--hints`, `--smoke`, `--signing-key` and `--verbose` exist on the command line only (a signing
+key's path belongs to the machine that builds). What each setting does is on
 [Building an app](User-Building#options).
 
 ## Settings without a project
@@ -116,7 +116,7 @@ Six packages are known to need it and are always on the list: babel, botocore, c
 litellm, matplotlib and torch (`fsbpyr inspect` shows them under `fs pkgs`).
 
 **Example: Flask templates.** The corpus app
-[`flask-jinja`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/corpus/flask-jinja)
+[`flask-jinja`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/flask-jinja)
 serves a Jinja template and a static file from its own package `corpus_flask`:
 
 ```
@@ -131,7 +131,7 @@ cannot find the template and answers 500:
 
 ```console
 $ dist/no-setting
-[2026-10-27 22:02:29,175] ERROR in app: Exception on /Ada [GET]
+[2026-11-03 20:27:40,813] ERROR in app: Exception on /Ada [GET]
 Traceback (most recent call last):
   ...
 jinja2.exceptions.TemplateNotFound: hello.html
@@ -172,7 +172,7 @@ libraries. `allow-system-libs` names the libraries the target machine is expecte
 They appear in what the build prints as `target needs:` and in `fsbpyr inspect` as `needs`.
 
 **Example: LightGBM and OpenMP.** The corpus app
-[`boosting`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/corpus/boosting)
+[`boosting`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/boosting)
 uses xgboost and lightgbm. Built without the setting:
 
 ```console
@@ -222,7 +222,7 @@ the name of one of the app's commands (its link) runs that command; it is no hel
 interpreter.
 
 **Example: scikit-learn with joblib.** The corpus app
-[`sklearn`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/corpus/sklearn) runs
+[`sklearn`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/corpus/sklearn) runs
 `cross_val_score(..., n_jobs=2)`. Built with only `fs-packages = ["sklearn"]`, the build already
 warns:
 

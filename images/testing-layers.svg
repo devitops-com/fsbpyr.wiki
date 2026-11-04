@@ -63,7 +63,7 @@
 <title>test_ci&#45;&gt;e2e</title>
 <path fill="none" stroke="#555555" d="M123.75,-529.98C163.03,-522.68 225.55,-511.05 274.85,-501.88"/>
 <polygon fill="#555555" stroke="#555555" points="275.65,-505.29 284.84,-500.02 274.37,-498.41 275.65,-505.29"/>
-<text text-anchor="middle" x="212" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">13 files,</text>
+<text text-anchor="middle" x="212" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">15 files,</text>
 <text text-anchor="middle" x="212" y="-521.8" font-family="Helvetica,sans-Serif" font-size="9.00">release launcher</text>
 </g>
 <!-- test -->

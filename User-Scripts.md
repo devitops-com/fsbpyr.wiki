@@ -3,7 +3,7 @@
 Not every Python program is a packaged project. fsbpyr also builds a project without a build
 system, a directory of loose scripts, a single script, and the tools a requirements file names.
 The result is the same kind of executable as for a project, with a command per script and a
-link per command. This page shows each case with a real run of fsbpyr 0.28.0, then how to
+link per command. This page shows each case with a real run of fsbpyr 0.30.0, then how to
 deploy the result, and what scripts find next to the executable. What is common to every build
 (options, locks, the Python version) is on [Building an app](User-Building).
 
@@ -54,7 +54,7 @@ is the project's command, several make an executable with a command per file (`m
 `__main__.py` named after the project). Test files (`test_*.py`, `*_test.py`, `conftest.py`, and
 files below a `test/` or `tests/` directory) are never commands.
 
-The test fixture [`scripts`](https://github.com/devitops-com/fsbpyr/tree/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/fixtures/projects/scripts)
+The test fixture [`scripts`](https://github.com/devitops-com/fsbpyr/tree/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/fixtures/projects/scripts)
 has a `pyproject.toml` with only a `[project]` table, a `uv.lock`, and:
 
 ```python
@@ -135,7 +135,7 @@ normalised as a project name is: a directory `My_Tools/` gives `dist/my-tools`.
   file.
 
 The directory below is the one fsbpyr's own end-to-end test
-[`test_loose_directory.py`](https://github.com/devitops-com/fsbpyr/blob/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/e2e/test_loose_directory.py)
+[`test_loose_directory.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/e2e/test_loose_directory.py)
 builds: four commands (one extensionless, one whose name starts with a digit), two helper
 modules, one of them named like the standard library's `calendar`, and a requirements file that
 names a local library `greet`:
@@ -230,8 +230,8 @@ fsbpyr: error: --strict: the build has 2 warnings; nothing was written:
 
 When the build finds a venv the scripts run in (`.venv`, `venv` or `env` in the directory, with a
 `pyvenv.cfg`, else `$VIRTUAL_ENV`), the warning's last hint is about it instead: a venv supplies
-pins only when nothing declares a dependency and it holds a distribution that provides the
-import, and `uv pip freeze --python .venv/bin/python > requirements.txt` writes what the venv
+pins only to a directory or a script that declares no dependency, when it holds a distribution
+that provides the import, and `uv pip freeze --python .venv/bin/python > requirements.txt` writes what the venv
 holds for the build to read. The hint names the venv the build found, relative to the directory
 when it is inside it; for a single script it has no `> requirements.txt`, and lists what to put
 in the block. Python 2 is not bundled: an extensionless file with a `python2` shebang is no
@@ -241,8 +241,9 @@ warning.
 
 ### Dependencies from the venv the scripts run in
 
-When nothing declares a dependency (no requirements file, `pylock.toml`, lock or PEP 723
-`dependencies`) and a command's import is unresolved, the build reads the venv the scripts run
+When a directory of scripts or a single script declares no dependency (no requirements file,
+`pylock.toml`, lock or PEP 723 `dependencies`) and a command's import is unresolved, the build
+reads the venv the scripts run
 in: `.venv`, `venv` or `env` in the directory (one with a `pyvenv.cfg`), else `$VIRTUAL_ENV`. It
 reads files only and never starts the venv's Python: each installed distribution's `METADATA`,
 `top_level.txt` and `RECORD` say which one provides the import (a package name is never guessed
@@ -291,7 +292,7 @@ kept, and written to `dist/<name>` in the script's directory, or to `-o`.
   fsbpyr writes nothing beside the script: no lock, environment or cache.
 
 The case of the end-to-end test
-[`test_single_script.py`](https://github.com/devitops-com/fsbpyr/blob/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/e2e/test_single_script.py):
+[`test_single_script.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/e2e/test_single_script.py):
 `report.py` with a block and a sibling `helpers.py`, and an unrelated `other.py` beside them:
 
 ```python
@@ -352,7 +353,7 @@ scripts instead, whatever its requirements say.
 - **Build:** the lock is installed as for any pip project; nothing of the directory is packaged.
 
 The case of the end-to-end test
-[`test_tool_binary.py`](https://github.com/devitops-com/fsbpyr/blob/8d35b93cd3f5c31dc67b3c1fc77d3b68b4d7b250/tests/e2e/test_tool_binary.py),
+[`test_tool_binary.py`](https://github.com/devitops-com/fsbpyr/blob/1e5d2da01773bdea2bb448cd2ed0163a5f1d674c/tests/e2e/test_tool_binary.py),
 a `linters/requirements.txt` written by `pip freeze` of an environment with flake8:
 
 ```

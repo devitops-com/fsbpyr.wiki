@@ -151,7 +151,7 @@
 <polyline fill="none" stroke="#3d8b3d" points="663,-420.5 979,-420.5 "/>
 <text text-anchor="middle" x="821" y="-408.5" font-family="Helvetica,sans-Serif" font-size="10.00">index: modules, files, distributions</text>
 <polyline fill="none" stroke="#3d8b3d" points="663,-401.5 979,-401.5 "/>
-<text text-anchor="middle" x="821" y="-389.5" font-family="Helvetica,sans-Serif" font-size="10.00">stdlib + boot modules (bytecode)</text>
+<text text-anchor="middle" x="821" y="-389.5" font-family="Helvetica,sans-Serif" font-size="10.00">stdlib + boot modules: bytecode, sources, resources</text>
 <polyline fill="none" stroke="#3d8b3d" points="663,-382.5 979,-382.5 "/>
 <text text-anchor="middle" x="821" y="-370.5" font-family="Helvetica,sans-Serif" font-size="10.00">app and dependencies: bytecode, sources, resources, natives</text>
 <polyline fill="none" stroke="#3d8b3d" points="663,-363.5 979,-363.5 "/>
