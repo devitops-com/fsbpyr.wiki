@@ -66,7 +66,9 @@ a download is checked before it is used. It:
 - when that directory is not on `PATH`, writes `env` and `env.fish` scripts next to the
   executable and sources them from `~/.profile`, from `~/.bashrc` and `~/.zshrc` when they
   exist, and from fish's `conf.d` when fish is installed or configured (in GitHub Actions it adds
-  the directory to `$GITHUB_PATH` instead).
+  the directory to `$GITHUB_PATH` instead). Scripts there already that put the directory on
+  `PATH`, as uv's do, are used as they are; any other file named `env` or `env.fish` there is
+  left alone and not sourced, and the installer says the directory is not on your `PATH`.
 
 | Option or variable | Effect |
 |---|---|
@@ -86,11 +88,33 @@ curl -LsSf "$url" | FSBPYR_VERIFY=1 sh                      # also check the att
 curl -LsSf "$url" | FSBPYR_INSTALL_DIR=/opt/fsbpyr/bin sh   # into this directory
 ```
 
-A tag's own copy installs that version: `https://github.com/devitops-com/fsbpyr/releases/download/v0.31.0/install.sh`.
+A tag's own copy installs that version: `https://github.com/devitops-com/fsbpyr/releases/download/v0.32.0/install.sh`.
 
 The shell the installer ran from does not see the change: the installer prints the `source`
 line that puts the directory on its `PATH` (`source $HOME/.local/bin/env`). Until you run it or
 start a new shell, call fsbpyr by its path (`~/.local/bin/fsbpyr`).
+
+### Checking the installer before it runs
+
+`curl … | sh` runs the script as GitHub serves it: the script checks every download, but
+nothing checks the script. The release's signed `SHA256SUMS` lists `install.sh`, so it can be
+checked first. In an empty directory:
+
+```sh
+base=https://github.com/devitops-com/fsbpyr/releases/download/v0.32.0
+for file in install.sh SHA256SUMS SHA256SUMS.sig; do curl -fLO "$base/$file"; done
+```
+
+With a fsbpyr you already checked, on this machine or another:
+
+```sh
+fsbpyr verify --project fsbpyr install.sh
+```
+
+Without one, follow [With system tools](User-Security#with-system-tools) in the same
+directory, with `tag=v0.32.0 asset=install.sh exe=install.sh`: no fsbpyr takes part. Run
+`sh install.sh` (options after it, variables before `sh`) only when the check passes: `VERIFIED`,
+naming `install.sh`.
 
 ## Manually
 
@@ -160,7 +184,7 @@ $ fsbpyr --version
 ```
 
 A build from an untagged commit prints `untagged-<commit>`. What changed in each release is in
-the [changelog](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/CHANGELOG.md).
+the [changelog](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/CHANGELOG.md).
 
 ## Building fsbpyr from source
 
@@ -187,4 +211,4 @@ runtime of the fsbpyr that runs it, so only fsbpyr's Python code comes from your
 
 To trust no fsbpyr at all, `make bootstrap` takes a checkout to an installed fsbpyr. It needs `make`,
 uv, and on Debian trixie the pinned Python, `curl` and `zstd`; elsewhere podman. The steps are
-described at the top of [`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tools/bootstrap.sh).
+described at the top of [`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tools/bootstrap.sh).

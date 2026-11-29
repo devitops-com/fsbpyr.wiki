@@ -6,8 +6,8 @@ backports.zstd) from its `uv.lock`. As in GCC's bootstrap, which builds the comp
 and compares the last two builds ([Building GCC](https://gcc.gnu.org/install/build.html)), fsbpyr
 must reproduce itself: stage 1 is built by fsbpyr run from source or by a released fsbpyr, stage
 2 by stage 1 and stage 3 by stage 2, and stages 2 and 3 must be the same bytes. This is R2, R3
-and D15 of the implementation plan ([§0](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/IMPLEMENTATION_PLAN.md#0-requirements),
-[§2](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/IMPLEMENTATION_PLAN.md#2-key-decisions)).
+and D15 of the implementation plan ([§0](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/IMPLEMENTATION_PLAN.md#0-requirements),
+[§2](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/IMPLEMENTATION_PLAN.md#2-key-decisions)).
 
 The two ways in differ in what builds stage 1, and so in the runtime every stage carries:
 
@@ -32,28 +32,28 @@ work on it:
 
 | From | What | Code |
 |---|---|---|
-| **the checkout**, the project being built | fsbpyr's code and dependencies as `uv.lock` pins them, built and installed by uv into a temporary site; HEAD's commit and tag, recorded as `git`, giving the `--version` (`X.Y.Z-<commit>` on a tag `vX.Y.Z`, else `untagged-<commit>`) | [`staging.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/staging.py), [`vcs.version_string`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/vcs.py#L101-L107) |
-| **the runtime the builder uses** | the stub (the launcher, CPython linked in) with its zero padding; the standard library with its startup modules; the runtime id, `stub_sha256` and component versions in the build information | [`registry.select_runtime`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/registry.py#L312-L332) |
-| **the builder's own code** | the boot packages `_fsbpyr_boot` and `_fsbpyr_rt`, from the running fsbpyr's `fsbpyr.boot`, not the project's; how the build stages, analyses, compiles and writes; its version, recorded as `fsbpyr_version` (`built with` in `inspect`) | [`assemble.boot_modules`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/assemble.py#L38-L54), [`vcs.own_version`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/vcs.py#L110-L118) |
-| **the build host's tools** | uv, which builds fsbpyr's wheel (stamping its version in) and installs every distribution, recorded as `uv`; the builder's CPython, which compiles the bytecode, and its zstd library, which compresses, recorded as `zstd`: the runtime's in an executable, the venv's from source | [`compat.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/compat.py), [`compiler.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/compiler.py) |
+| **the checkout**, the project being built | fsbpyr's code and dependencies as `uv.lock` pins them, built and installed by uv into a temporary site; HEAD's commit and tag, recorded as `git`, giving the `--version` (`X.Y.Z-<commit>` on a tag `vX.Y.Z`, else `untagged-<commit>`) | [`staging.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/staging.py), [`vcs.version_string`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/vcs.py#L101-L107) |
+| **the runtime the builder uses** | the stub (the launcher, CPython linked in) with its zero padding; the standard library with its startup modules; the runtime id, `stub_sha256` and component versions in the build information | [`registry.select_runtime`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/registry.py#L312-L332) |
+| **the builder's own code** | the boot packages `_fsbpyr_boot` and `_fsbpyr_rt`, from the running fsbpyr's `fsbpyr.boot`, not the project's; how the build stages, analyses, compiles and writes; its version, recorded as `fsbpyr_version` (`built with` in `inspect`) | [`assemble.boot_modules`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/assemble.py#L38-L54), [`vcs.own_version`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/vcs.py#L110-L118) |
+| **the build host's tools** | uv, which builds fsbpyr's wheel (stamping its version in) and installs every distribution, recorded as `uv`; the builder's CPython, which compiles the bytecode, and its zstd library, which compresses, recorded as `zstd`: the runtime's in an executable, the venv's from source | [`compat.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/compat.py), [`compiler.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/compiler.py) |
 
 An fsbpyr executable builds with its embedded runtime when its Python and glibc baseline are the
-build's ([`Runtime.from_executable`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/registry.py#L257-L294)): it verifies
+build's ([`Runtime.from_executable`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/registry.py#L257-L294)): it verifies
 its whole-file digest, then hands on its stub prefix byte for byte and its standard library,
 leaving out the boot packages, which every build makes anew. From source, fsbpyr takes it from
 the cache (`find_runtime`), which never builds one. Nothing compares the embedded runtime's id
 with the one the checkout's launcher sources and pins would give
-([`runtime_id`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/registry.py#L127-L139)), so a runtime passes unchanged from
+([`runtime_id`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/registry.py#L127-L139)), so a runtime passes unchanged from
 stage to stage ([below](#what-the-release-path-checks)). Both kinds of runtime:
 [Runtime modules](Dev-Runtime-Modules#embedded-and-cached-runtimes).
 
 ## From C and Python sources: make bootstrap
 
 `make bootstrap`, which CI and the release build run too
-([Verifying a release](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/CONTRIBUTING.md#verifying-a-release)), runs the four steps of
-[`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tools/bootstrap.sh), numbered in its header and
-[CONTRIBUTING.md](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/CONTRIBUTING.md#building-from-source); `from_source`
-([lines 165 to 198](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tools/bootstrap.sh#L165-L198)) is steps 1 to 3, which
+([Verifying a release](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/CONTRIBUTING.md#verifying-a-release)), runs the four steps of
+[`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tools/bootstrap.sh), numbered in its header and
+[CONTRIBUTING.md](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/CONTRIBUTING.md#building-from-source); `from_source`
+([lines 165 to 198](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tools/bootstrap.sh#L165-L198)) is steps 1 to 3, which
 `bash tools/bootstrap.sh --from-source` runs alone. On Debian trixie it runs on the host unless
 `FSBPYR_BOOTSTRAP=podman`; elsewhere steps 1 to 3 run in the `Containerfile`'s `build` stage, a
 Debian trixie podman container that installs the pinned Python at start, with the venv in
@@ -61,15 +61,15 @@ Debian trixie podman container that installs the pinned Python at start, with th
 
 1. **Prerequisites.** uv on `PATH`; the Python `.python-version` pins (3.14.10), which uv finds
    and, on the host, never downloads; curl, zstd, tar and sha256sum to fetch LLVM's clang and lld
-   23, pinned by SHA-256 in [`tools/release/llvm23`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tools/release/llvm23), once into
+   23, pinned by SHA-256 in [`tools/release/llvm23`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tools/release/llvm23), once into
    `${XDG_CACHE_HOME:-~/.cache}/fsbpyr/toolchains` (`FSBPYR_LLVM23=0`: a clang and lld 23 or
    newer on `PATH` instead). A missing tool stops the bootstrap with its name; nothing is
    installed on the host.
 2. **The locked environment and the runtime.** `uv sync --locked` makes `.venv`;
    `uv run --locked fsbpyr runtime build --clang <clang 23>` fetches the python-build-standalone
    archive and the Debian 12 sysroot packages pinned by SHA-256 in
-   [`pins.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/pins.py), links the launcher's C sources
-   ([`src/fsbpyr/launcher`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher)) with CPython's prebuilt static libraries by
+   [`pins.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/pins.py), links the launcher's C sources
+   ([`src/fsbpyr/launcher`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/launcher)) with CPython's prebuilt static libraries by
    full LTO into the stub, compiles the standard library with the archive's CPython, and saves it
    all as `runtimes/<id>/` in fsbpyr's cache
    ([Architecture: Building a runtime](Dev-Architecture#building-a-runtime)). The id digests
@@ -86,6 +86,16 @@ Debian trixie podman container that installs the pinned Python at start, with th
 `make bootstrap PYTHON=3.12` runs steps 1 to 3 for that Python's variant, in `.venv-3.12` and
 into `dist/stage1-3.12` to `dist/stage3-3.12` and `dist/fsbpyr-3.12`, and installs nothing.
 
+No earlier fsbpyr is needed, because fsbpyr is written in Python: stage 1 is built by fsbpyr's
+own source, run by a Python interpreter (`uv run --locked fsbpyr build`). A compiler written in
+the language it compiles, a C compiler in C or rustc in Rust, cannot start from its source
+alone: an earlier build of itself, or another compiler, has to build its first stage (GCC's
+first stage is built by the compiler already on the host). What fsbpyr takes ready-made instead
+is what steps 1 and 2 name: a Python interpreter and uv to run the source, with the dependencies
+`uv.lock` pins; clang and lld 23 for the launcher's C code; the python-build-standalone archive,
+whose prebuilt static libraries are linked into the stub and whose CPython compiles the standard
+library; and the Debian 12 packages of the glibc sysroot.
+
 Measured: from an empty fsbpyr cache (clang and lld 23 already fetched, uv's cache warm), steps 1
 to 3 took 98 seconds: fetching the archive and the sysroot, linking the launcher,
 compiling the standard library and the three stages. The runtime was
@@ -100,24 +110,25 @@ Stage 1 equals stages 2 and 3 here, though built on the venv's CPython with a ca
 editable) as an executable from its record; the boot packages are the checkout's throughout; the
 venv's CPython is the pinned 3.14.10, like the runtime's, and both zstd libraries were 1.5.7 (on
 3.12 and 3.13 every stage uses `backports.zstd` from `uv.lock`); and the writer keys block
-members by content ([`_Blobs.key`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/payload/writer.py#L227-L238)), so they pack the
+members by content ([`_Blobs.key`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/payload/writer.py#L227-L238)), so they pack the
 same from the cache's zstd frames or an executable's raw content, and larger blobs are the same
 frames, carried verbatim. That holds only while the venv's CPython and zstd match the runtime's.
 `bootstrap.sh` requires only stages 2 and 3 to be equal
-([§5](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/IMPLEMENTATION_PLAN.md#5-bootstrap-and-self-hosting-procedure));
-`test_self_hosting_reaches_a_fixed_point` requires all three
-([Testing](Dev-Testing#determinism-checks)).
+([§5](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/IMPLEMENTATION_PLAN.md#5-bootstrap-and-self-hosting-procedure)), and that is all
+the project requires; `test_self_hosting_reaches_a_fixed_point` also checks that stage 1 equals
+them, which holds today but is not required ([Testing](Dev-Testing#determinism-checks),
+[below](#why-stages-2-and-3-must-be-the-same-bytes)).
 
 ## From a released fsbpyr
 
 A released executable carries its runtime, so it can start the three stages without a
 compiler. There is no make target for this; these are the commands, with the attestation check
-of [Verifying a release](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/CONTRIBUTING.md#verifying-a-release) first:
+of [Verifying a release](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/CONTRIBUTING.md#verifying-a-release) first:
 
 ```sh
 asset=fsbpyr-3.14-x86_64-linux-gnu                   # this machine's target, any Python
 python="${asset#fsbpyr-}"; python="${python%%-*}"    # the asset's Python: 3.14, 3.12, ...
-tag=v0.31.0
+tag=v0.32.0
 curl -fLo "$asset" "https://github.com/devitops-com/fsbpyr/releases/download/$tag/$asset"
 gh attestation verify "$asset" --repo devitops-com/fsbpyr \
   --signer-workflow devitops-com/fsbpyr/.github/workflows/release.yml --source-ref "refs/tags/$tag"
@@ -171,12 +182,12 @@ and pins are v0.30.0's, so the runtime `make bootstrap` linked has the release's
 23, the release's bytes: the stub and the standard library are the same part for part. Run in the
 checkout of the release's own tag, with the uv that the release records, the first build gives
 the release asset itself, byte for byte (checked for 0.30.0): that is check (a) of
-[Verifying a release](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/CONTRIBUTING.md#verifying-a-release).
+[Verifying a release](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/CONTRIBUTING.md#verifying-a-release).
 
-The release and the checkout must share the payload format (version 7 at 0.31.0): stage 1,
+The release and the checkout must share the payload format (version 7 at 0.32.0): stage 1,
 written by the release, runs the checkout's code, which takes its runtime only from the
 checkout's format (`spec_from_payload` in
-[`payload/convert.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/payload/convert.py#L24-L28)), and the checkout's boot code
+[`payload/convert.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/payload/convert.py#L24-L28)), and the checkout's boot code
 must run on the release's launcher, which stages 2 and 3 carry. After a format change, or a boot
 code change that needs a newer launcher, use `make bootstrap`.
 
@@ -193,7 +204,7 @@ The diagram gives, for each part of the [layout](Dev-Executable-Format#layout) a
 of both ways in, where its bytes come from. The checkout differed from the release by a scratch
 commit on top of 976dd4f that changed one boot module's docstring (`_fsbpyr_rt/gc.py`) and added
 a comment line to `launcher/main.c`; fsbpyr's payload reader
-([`payload/reader.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/payload/reader.py)) compared each pair of stages field by
+([`payload/reader.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/payload/reader.py)) compared each pair of stages field by
 field, record by record and blob by blob.
 
 ![Each part of the layout in stages 1, 2 and 3, from source and from a released fsbpyr: green the checkout's, purple the release's or what differs because of it, yellow the same content at other string offsets, white the same in the stages it spans](images/self-hosting-layout.svg)
@@ -267,14 +278,24 @@ The comparison cannot see:
   launcher twice and compares, `tests/integration/test_bytecode_determinism.py` checks the
   standard library's canonical bytecode ([Testing](Dev-Testing#determinism-checks)), and an
   independent rebuild from source, check (b) of
-  [Verifying a release](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/CONTRIBUTING.md#verifying-a-release), compares the whole file.
-- **The place**: one run, host, checkout path, caches, user, umask and CPUs.
-  `test_builds_do_not_depend_on_the_build_environment` builds again from another checkout path
-  with other caches, umask 077 and one CPU core; the independent rebuild runs on another host as
-  another user too.
+  [Verifying a release](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/CONTRIBUTING.md#verifying-a-release), compares the whole file.
+- **The place**: one run, host, checkout path, caches, user, umask and CPUs. The independent
+  rebuild runs on another host as another user.
 - **A shared defect**, which passes on unchanged. The smoke test of every build, `inspect
   --verify` of every stage and the test suite check what an executable does.
 
 Stage 1 is not built by an fsbpyr executable of the checkout (a release adds its own version and
 boot code; from source, the venv's CPython and zstd build it), so stage 2 is the first that
 counts.
+
+Of the three levels below, the project requires only the first, which is what a compiler's
+bootstrap delivers (owner, 2026-11-29; [D15](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/IMPLEMENTATION_PLAN.md#2-key-decisions)):
+
+| | What |
+|---|---|
+| **Required** | On each machine, stages 2 and 3 are the same bytes, whatever fsbpyr and uv the build started from. Two machines that start from 0.30.0 with uv 0.13.2 and from 0.31.0 with uv 0.13.10 get different binaries (each records the uv that ran its build), but on each, stage 2 must equal stage 3 |
+| **Expected, not required** | The same fsbpyr and uv, building the same sources on two machines, give the same binary |
+| **Holds today, not required** | Stage 1 from source equals stages 2 and 3 ([above](#from-c-and-python-sources-make-bootstrap)), which `test_self_hosting_reaches_a_fixed_point` asserts; the full suite's `reproduce` job rebuilds from source on another runner, as another user, and its `compare` job finds the build's bytes ([`build.yml`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/.github/workflows/build.yml)); [`release-sign.sh`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tools/release/release-sign.sh) signs nothing of a release whose default Python's executables or EL8 stubs are not the bytes the full suite built from the same commit, and burns the version; the User Guide promises the same bytes from the same sources, fsbpyr and uv ([Overview](User-Overview), [Installing](User-Installing#with-a-released-fsbpyr)) |
+
+The checks and promises of the last row stay while they hold. If one stops holding, that check
+or sentence is what changes: as long as the first row holds, fsbpyr is not at fault.

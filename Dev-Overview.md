@@ -27,8 +27,8 @@ dependencies, and a trailer with the whole-file digest.
 
 ## Goals
 
-How 0.31.0 meets the implementation plan's
-[§0 Requirements](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/IMPLEMENTATION_PLAN.md#0-requirements):
+How 0.32.0 meets the implementation plan's
+[§0 Requirements](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/IMPLEMENTATION_PLAN.md#0-requirements):
 
 | Goal | How it is met | Where |
 |---|---|---|
@@ -47,27 +47,27 @@ How 0.31.0 meets the implementation plan's
 The test suite also keeps builds **reproducible** and every corpus app's commands behaving **as
 in a venv**.
 
-## Scope and limits (0.31.0)
+## Scope and limits (0.32.0)
 
 - **Targets:** Linux x86-64 and aarch64 with glibc 2.34 or newer, or glibc 2.28 (EL8) for an
   app built with `--glibc 2.28`. Each fsbpyr builds for its own platform; no cross builds.
   musl, macOS and aarch64 kernels with 16K pages are not supported.
-- **Python:** CPython 3.12.16, 3.13.18, 3.14.10 and 3.15.2 (python-build-standalone 20261026),
+- **Python:** CPython 3.12.16, 3.13.18, 3.14.10 and 3.15.2 (python-build-standalone 20261124),
   one fsbpyr executable per version; 3.14 is the default. Free-threaded CPython is refused.
 - **Apps:** anything uv can install that has an entry point, and the inputs
   [below](#by-how-the-code-is-kept). Some packages need [settings](User-Settings). A file
   whose shebang names `python2` is no script (`_SHEBANG_PROGRAM` in
-  [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/loose.py)).
+  [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/loose.py)).
 
 ## Use cases
 
-Tests establish every use case below: the corpus ([`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/corpus)) is 65
+Tests establish every use case below: the corpus ([`tests/corpus`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tests/corpus)) is 66
 projects, one console script each, whose commands give the same exit code, stdout and stderr as
 in a venv on every Python and target where their packages have wheels;
 [Compatibility](Dev-Compatibility#tested-on-real-applications) lists each app's risk and
 settings. End-to-end tests cover the other ways code is kept, most comparing the executable's
 output with what `python3 script.py` or uv prints
-([research](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/use-case-research.md)).
+([research](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/use-case-research.md)).
 
 ### By field
 
@@ -77,8 +77,8 @@ output with what `python3 script.py` or uv prints
 | Applied mathematics and data | 14 | 7 |
 | Physics and chemistry | 9 | 3 |
 | Services | 17 | 12 |
-| Developer tools | 6 | 5 |
-| **Total** | **65** | **35** |
+| Developer tools | 7 | 6 |
+| **Total** | **66** | **36** |
 
 ### By behaviour
 
@@ -88,6 +88,7 @@ Rows that name no setting need none.
 |---|---|---|
 | imports pure-Python packages and compiled extensions | all; `pandas-csv`, `scipy`, `fitting`, `qutip` nothing else | modules from memory, extensions from the cache |
 | loads extensions with bundled shared libraries | `psycopg`, `messaging`, `lxml`, `pillow`, `faiss`, `dataframes` | extracts them with the extension that needs them |
+| has an extension compiled on the build machine | `regex` (a dependency compiled from its sdist, run against its own tests); `cext` in the fixtures (the project's own) | packs it as compiled, a dependency recorded as `built-from-sdist`; warns when it needs a newer glibc than the app is built for, and the app then needs that glibc |
 | uses an extension built with mypyc | `black`; `charset_normalizer` in the `compat` fixture | a mypyc package's `__path__` is its cache directory; data files next to it need `fs-packages` (`black`) |
 | reads data files next to its `__file__` | `flask-jinja`, `django`, `sklearn`, `astropy`, `pint`, `statsmodels`, `optuna`, `materials`, `pyscf`, `geo`, `nlp`, `vision`, `transformers`, `lightning` | `fs-packages` |
 | reads its data through `importlib.resources` | `validation` | served from the payload |
@@ -141,5 +142,5 @@ Rows that name no setting need none.
 | **command table** | the entrypoint of an executable of several commands: `name=target` lines |
 | **scripts root** | `_fsbpyr_scripts`, the reserved package for the files of a project without a build system, a directory of scripts or a single script |
 | **tool binary** | an executable built from a directory holding only a requirements file |
-| **corpus** | the 65 applications in `tests/corpus` |
-| **D1, D2, ...** | design decisions of the implementation plan's [§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/IMPLEMENTATION_PLAN.md#2-key-decisions) |
+| **corpus** | the 66 applications in `tests/corpus` |
+| **D1, D2, ...** | design decisions of the implementation plan's [§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/IMPLEMENTATION_PLAN.md#2-key-decisions) |

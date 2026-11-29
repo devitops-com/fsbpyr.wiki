@@ -18,7 +18,7 @@ fsbpyr build report.py  # one script: writes dist/report
 ## Supported Linux distributions
 
 The launcher at the start of every executable is linked against one of two sysroots, and
-that decides where the app runs. fsbpyr 0.31.0 is tested on the distributions of the first
+that decides where the app runs. fsbpyr 0.32.0 is tested on the distributions of the first
 table for every Python (3.12 to 3.15), and `--glibc 2.28` builds on those of the second for
 the default Python, 3.14. Other distributions on x86-64 or aarch64 with glibc 2.34 or newer
 (2.28 or newer for a `--glibc 2.28` build) are supported but not tested.
@@ -63,9 +63,9 @@ aarch64 kernels with 16K pages), is in [What the target needs](User-Running#what
   and resources the app asks for as file paths are extracted, once, into a cache. Apart from
   the integrity check, which reads the whole file, the work a start does grows with what the
   app imports, not with the size of its dependencies.
-- **Real packages work.** fsbpyr is tested on 65 small applications that use real libraries,
+- **Real packages work.** fsbpyr is tested on 66 small applications that use real libraries,
   from PyTorch and scikit-learn to Django and FastAPI: each one's commands must give the same
-  exit code, output and errors as in a virtual environment. 35 of them need no settings at all.
+  exit code, output and errors as in a virtual environment. 36 of them need no settings at all.
 - **Integrity and reproducibility.** Every executable checks its whole file before it runs. The
   same sources and lock, built by the same fsbpyr and uv versions, give the same bytes, and
   fsbpyr's own releases rebuild themselves byte for byte.

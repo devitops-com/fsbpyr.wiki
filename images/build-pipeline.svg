@@ -28,129 +28,125 @@
 <!-- checks -->
 <g id="node2" class="node">
 <title>checks</title>
-<path fill="#eef3fb" stroke="transparent" d="M244,-286C244,-286 394,-286 394,-286 400,-286 406,-292 406,-298 406,-298 406,-433 406,-433 406,-439 400,-445 394,-445 394,-445 244,-445 244,-445 238,-445 232,-439 232,-433 232,-433 232,-298 232,-298 232,-292 238,-286 244,-286"/>
-<text text-anchor="start" x="299.5" y="-434.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00">checks</text>
-<text text-anchor="start" x="235" y="-418.5" font-family="Helvetica,sans-Serif" font-size="10.00">4</text>
-<text text-anchor="start" x="246" y="-418.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.check_before_staging</text>
-<text text-anchor="start" x="235" y="-403.5" font-family="Helvetica,sans-Serif" font-size="10.00">5</text>
-<text text-anchor="start" x="246" y="-403.5" font-family="Helvetica,sans-Serif" font-size="10.00">B, C, D: loose.Package.load;</text>
-<text text-anchor="start" x="246" y="-392.5" font-family="Helvetica,sans-Serif" font-size="10.00">E: Package.tool_binary</text>
-<text text-anchor="start" x="235" y="-377.5" font-family="Helvetica,sans-Serif" font-size="10.00">6</text>
-<text text-anchor="start" x="246" y="-377.5" font-family="Helvetica,sans-Serif" font-size="10.00">staging.find_uv, uv_version</text>
-<text text-anchor="start" x="235" y="-362.5" font-family="Helvetica,sans-Serif" font-size="10.00">7</text>
-<text text-anchor="start" x="246" y="-362.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.python_warnings</text>
-<text text-anchor="start" x="235" y="-347.5" font-family="Helvetica,sans-Serif" font-size="10.00">8</text>
-<text text-anchor="start" x="246" y="-348.5" font-family="Helvetica,sans-Serif" font-size="10.00">runtime.registry.select_runtime,</text>
-<text text-anchor="start" x="246" y="-338.5" font-family="Helvetica,sans-Serif" font-size="10.00">Project.check_python;</text>
-<text text-anchor="start" x="246" y="-328.5" font-family="Helvetica,sans-Serif" font-style="italic" font-size="10.00">2.28: runtime.stubs.paired</text>
-<text text-anchor="start" x="235" y="-313.5" font-family="Helvetica,sans-Serif" font-size="10.00">9</text>
-<text text-anchor="start" x="246" y="-313.5" font-family="Helvetica,sans-Serif" font-size="10.00">Project.lock_source; C, D:</text>
-<text text-anchor="start" x="246" y="-302.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.infer_dependencies;</text>
-<text text-anchor="start" x="246" y="-291.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.lock_warnings</text>
-<path fill="none" stroke="#4a6fa5" d="M244,-286C244,-286 394,-286 394,-286 400,-286 406,-292 406,-298 406,-298 406,-433 406,-433 406,-439 400,-445 394,-445 394,-445 244,-445 244,-445 238,-445 232,-439 232,-433 232,-433 232,-298 232,-298 232,-292 238,-286 244,-286"/>
+<path fill="#eef3fb" stroke="transparent" d="M244,-283C244,-283 394,-283 394,-283 400,-283 406,-289 406,-295 406,-295 406,-430 406,-430 406,-436 400,-442 394,-442 394,-442 244,-442 244,-442 238,-442 232,-436 232,-430 232,-430 232,-295 232,-295 232,-289 238,-283 244,-283"/>
+<text text-anchor="start" x="299.5" y="-431.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00">checks</text>
+<text text-anchor="start" x="235" y="-415.5" font-family="Helvetica,sans-Serif" font-size="10.00">4</text>
+<text text-anchor="start" x="246" y="-415.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.check_before_staging</text>
+<text text-anchor="start" x="235" y="-400.5" font-family="Helvetica,sans-Serif" font-size="10.00">5</text>
+<text text-anchor="start" x="246" y="-400.5" font-family="Helvetica,sans-Serif" font-size="10.00">B, C, D: loose.Package.load;</text>
+<text text-anchor="start" x="246" y="-389.5" font-family="Helvetica,sans-Serif" font-size="10.00">E: Package.tool_binary</text>
+<text text-anchor="start" x="235" y="-374.5" font-family="Helvetica,sans-Serif" font-size="10.00">6</text>
+<text text-anchor="start" x="246" y="-374.5" font-family="Helvetica,sans-Serif" font-size="10.00">staging.find_uv, uv_version</text>
+<text text-anchor="start" x="235" y="-359.5" font-family="Helvetica,sans-Serif" font-size="10.00">7</text>
+<text text-anchor="start" x="246" y="-359.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.python_warnings</text>
+<text text-anchor="start" x="235" y="-344.5" font-family="Helvetica,sans-Serif" font-size="10.00">8</text>
+<text text-anchor="start" x="246" y="-345.5" font-family="Helvetica,sans-Serif" font-size="10.00">runtime.registry.select_runtime,</text>
+<text text-anchor="start" x="246" y="-335.5" font-family="Helvetica,sans-Serif" font-size="10.00">Project.check_python;</text>
+<text text-anchor="start" x="246" y="-325.5" font-family="Helvetica,sans-Serif" font-style="italic" font-size="10.00">2.28: runtime.stubs.paired</text>
+<text text-anchor="start" x="235" y="-310.5" font-family="Helvetica,sans-Serif" font-size="10.00">9</text>
+<text text-anchor="start" x="246" y="-310.5" font-family="Helvetica,sans-Serif" font-size="10.00">Project.lock_source; C, D:</text>
+<text text-anchor="start" x="246" y="-299.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.infer_dependencies;</text>
+<text text-anchor="start" x="246" y="-288.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.lock_warnings</text>
+<path fill="none" stroke="#4a6fa5" d="M244,-283C244,-283 394,-283 394,-283 400,-283 406,-289 406,-295 406,-295 406,-430 406,-430 406,-436 400,-442 394,-442 394,-442 244,-442 244,-442 238,-442 232,-436 232,-430 232,-430 232,-295 232,-295 232,-289 238,-283 244,-283"/>
 </g>
 <!-- cli&#45;&gt;checks -->
 <g id="edge1" class="edge">
 <title>cli&#45;&gt;checks</title>
-<path fill="none" stroke="#555555" d="M176.45,-87.86C183.7,-93.76 190.41,-100.3 196,-107.5 228.84,-149.81 210.04,-173.65 232,-222.5 240.09,-240.5 249.97,-259.05 260.1,-276.58"/>
-<polygon fill="#555555" stroke="#555555" points="257.34,-278.79 265.42,-285.64 263.38,-275.24 257.34,-278.79"/>
+<path fill="none" stroke="#555555" d="M176.41,-89.45C183.49,-94.99 190.18,-101.02 196,-107.5 238.82,-155.2 269.71,-220.61 289.69,-273.24"/>
+<polygon fill="#555555" stroke="#555555" points="286.52,-274.76 293.29,-282.91 293.08,-272.32 286.52,-274.76"/>
 </g>
 <!-- staging -->
 <g id="node3" class="node">
 <title>staging</title>
-<path fill="#eef3fb" stroke="transparent" d="M454,-104.5C454,-104.5 606,-104.5 606,-104.5 612,-104.5 618,-110.5 618,-116.5 618,-116.5 618,-286.5 618,-286.5 618,-292.5 612,-298.5 606,-298.5 606,-298.5 454,-298.5 454,-298.5 448,-298.5 442,-292.5 442,-286.5 442,-286.5 442,-116.5 442,-116.5 442,-110.5 448,-104.5 454,-104.5"/>
-<text text-anchor="start" x="508.5" y="-288.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00">staging</text>
-<text text-anchor="start" x="445" y="-272.5" font-family="Helvetica,sans-Serif" font-size="10.00">10</text>
-<text text-anchor="start" x="462" y="-273.5" font-family="Helvetica,sans-Serif" font-size="10.00">staging.staging_plan, run_plan:</text>
-<text text-anchor="start" x="462" y="-263.5" font-family="Helvetica,sans-Serif" font-size="10.00">A: uv build; B to E:</text>
-<text text-anchor="start" x="462" y="-253.5" font-family="Helvetica,sans-Serif" font-size="10.00">Package.write_wheel;</text>
-<text text-anchor="start" x="462" y="-243.5" font-family="Helvetica,sans-Serif" font-size="10.00">manylinux_2_34 wheels,</text>
-<text text-anchor="start" x="462" y="-233.5" font-family="Helvetica,sans-Serif" font-style="italic" font-size="10.00">2.28: manylinux_2_28</text>
-<text text-anchor="start" x="445" y="-218.5" font-family="Helvetica,sans-Serif" font-size="10.00">11</text>
-<text text-anchor="start" x="462" y="-218.5" font-family="Helvetica,sans-Serif" font-size="10.00">closure.SiteIndex.scan,</text>
-<text text-anchor="start" x="462" y="-207.5" font-family="Helvetica,sans-Serif" font-size="10.00">check_no_editable</text>
-<text text-anchor="start" x="445" y="-192.5" font-family="Helvetica,sans-Serif" font-size="10.00">12</text>
-<text text-anchor="start" x="462" y="-193.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.rebuild_on_baseline</text>
-<text text-anchor="start" x="462" y="-183.5" font-family="Helvetica,sans-Serif" font-size="10.00">(only when needed),</text>
-<text text-anchor="start" x="462" y="-173.5" font-family="Helvetica,sans-Serif" font-style="italic" font-size="10.00">2.28: the EL8 sysroot</text>
-<text text-anchor="start" x="445" y="-158.5" font-family="Helvetica,sans-Serif" font-size="10.00">13</text>
-<text text-anchor="start" x="462" y="-158.5" font-family="Helvetica,sans-Serif" font-size="10.00">A: legacy.attach;</text>
-<text text-anchor="start" x="462" y="-147.5" font-family="Helvetica,sans-Serif" font-size="10.00">E: tools.tool_scripts</text>
-<text text-anchor="start" x="445" y="-132.5" font-family="Helvetica,sans-Serif" font-size="10.00">14</text>
-<text text-anchor="start" x="462" y="-132.5" font-family="Helvetica,sans-Serif" font-size="10.00">SiteIndex.walk; B, C, D:</text>
-<text text-anchor="start" x="462" y="-121.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.check_script_imports;</text>
-<text text-anchor="start" x="462" y="-110.5" font-family="Helvetica,sans-Serif" font-size="10.00">closure.resolve_entry</text>
-<path fill="none" stroke="#4a6fa5" d="M454,-104.5C454,-104.5 606,-104.5 606,-104.5 612,-104.5 618,-110.5 618,-116.5 618,-116.5 618,-286.5 618,-286.5 618,-292.5 612,-298.5 606,-298.5 606,-298.5 454,-298.5 454,-298.5 448,-298.5 442,-292.5 442,-286.5 442,-286.5 442,-116.5 442,-116.5 442,-110.5 448,-104.5 454,-104.5"/>
+<path fill="#eef3fb" stroke="transparent" d="M454,-322.5C454,-322.5 606,-322.5 606,-322.5 612,-322.5 618,-328.5 618,-334.5 618,-334.5 618,-470.5 618,-470.5 618,-476.5 612,-482.5 606,-482.5 606,-482.5 454,-482.5 454,-482.5 448,-482.5 442,-476.5 442,-470.5 442,-470.5 442,-334.5 442,-334.5 442,-328.5 448,-322.5 454,-322.5"/>
+<text text-anchor="start" x="508.5" y="-472.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00">staging</text>
+<text text-anchor="start" x="445" y="-456.5" font-family="Helvetica,sans-Serif" font-size="10.00">10</text>
+<text text-anchor="start" x="462" y="-457.5" font-family="Helvetica,sans-Serif" font-size="10.00">staging.staging_plan, run_plan:</text>
+<text text-anchor="start" x="462" y="-447.5" font-family="Helvetica,sans-Serif" font-size="10.00">A: uv build; B to E:</text>
+<text text-anchor="start" x="462" y="-437.5" font-family="Helvetica,sans-Serif" font-size="10.00">Package.write_wheel;</text>
+<text text-anchor="start" x="462" y="-427.5" font-family="Helvetica,sans-Serif" font-size="10.00">manylinux_2_34 wheels,</text>
+<text text-anchor="start" x="462" y="-417.5" font-family="Helvetica,sans-Serif" font-style="italic" font-size="10.00">2.28: manylinux_2_28</text>
+<text text-anchor="start" x="445" y="-402.5" font-family="Helvetica,sans-Serif" font-size="10.00">11</text>
+<text text-anchor="start" x="462" y="-402.5" font-family="Helvetica,sans-Serif" font-size="10.00">closure.SiteIndex.scan,</text>
+<text text-anchor="start" x="462" y="-391.5" font-family="Helvetica,sans-Serif" font-size="10.00">check_no_editable</text>
+<text text-anchor="start" x="445" y="-376.5" font-family="Helvetica,sans-Serif" font-size="10.00">12</text>
+<text text-anchor="start" x="462" y="-376.5" font-family="Helvetica,sans-Serif" font-size="10.00">A: legacy.attach;</text>
+<text text-anchor="start" x="462" y="-365.5" font-family="Helvetica,sans-Serif" font-size="10.00">E: tools.tool_scripts</text>
+<text text-anchor="start" x="445" y="-350.5" font-family="Helvetica,sans-Serif" font-size="10.00">13</text>
+<text text-anchor="start" x="462" y="-350.5" font-family="Helvetica,sans-Serif" font-size="10.00">SiteIndex.walk; B, C, D:</text>
+<text text-anchor="start" x="462" y="-339.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.check_script_imports;</text>
+<text text-anchor="start" x="462" y="-328.5" font-family="Helvetica,sans-Serif" font-size="10.00">closure.resolve_entry</text>
+<path fill="none" stroke="#4a6fa5" d="M454,-322.5C454,-322.5 606,-322.5 606,-322.5 612,-322.5 618,-328.5 618,-334.5 618,-334.5 618,-470.5 618,-470.5 618,-476.5 612,-482.5 606,-482.5 606,-482.5 454,-482.5 454,-482.5 448,-482.5 442,-476.5 442,-470.5 442,-470.5 442,-334.5 442,-334.5 442,-328.5 448,-322.5 454,-322.5"/>
 </g>
 <!-- checks&#45;&gt;staging -->
 <g id="edge2" class="edge">
 <title>checks&#45;&gt;staging</title>
-<path fill="none" stroke="#555555" d="M406.21,-297.85C415.35,-290.68 424.67,-283.37 433.9,-276.13"/>
-<polygon fill="#555555" stroke="#555555" points="436.26,-278.72 441.97,-269.79 431.94,-273.21 436.26,-278.72"/>
+<path fill="none" stroke="#555555" d="M406.21,-379C414.7,-380.62 423.35,-382.28 431.94,-383.92"/>
+<polygon fill="#555555" stroke="#555555" points="431.49,-387.4 441.97,-385.84 432.81,-380.53 431.49,-387.4"/>
 </g>
 <!-- content -->
 <g id="node4" class="node">
 <title>content</title>
-<path fill="#eef3fb" stroke="transparent" d="M666,-133.5C666,-133.5 802,-133.5 802,-133.5 808,-133.5 814,-139.5 814,-145.5 814,-145.5 814,-257.5 814,-257.5 814,-263.5 808,-269.5 802,-269.5 802,-269.5 666,-269.5 666,-269.5 660,-269.5 654,-263.5 654,-257.5 654,-257.5 654,-145.5 654,-145.5 654,-139.5 660,-133.5 666,-133.5"/>
-<text text-anchor="start" x="712.5" y="-259.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00">content</text>
-<text text-anchor="start" x="657" y="-243.5" font-family="Helvetica,sans-Serif" font-size="10.00">15</text>
-<text text-anchor="start" x="674" y="-243.5" font-family="Helvetica,sans-Serif" font-size="10.00">classify.classify</text>
-<text text-anchor="start" x="657" y="-228.5" font-family="Helvetica,sans-Serif" font-size="10.00">16</text>
-<text text-anchor="start" x="674" y="-229.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.glibc_report,</text>
-<text text-anchor="start" x="674" y="-219.5" font-family="Helvetica,sans-Serif" font-size="10.00">system.system_report;</text>
-<text text-anchor="start" x="674" y="-209.5" font-family="Helvetica,sans-Serif" font-style="italic" font-size="10.00">2.28: glibc 2.28 and the</text>
-<text text-anchor="start" x="674" y="-199.5" font-family="Helvetica,sans-Serif" font-style="italic" font-size="10.00">manylinux_2_28 limits</text>
-<text text-anchor="start" x="657" y="-184.5" font-family="Helvetica,sans-Serif" font-size="10.00">17</text>
-<text text-anchor="start" x="674" y="-185.5" font-family="Helvetica,sans-Serif" font-size="10.00">build_info (manifest, vcs),</text>
-<text text-anchor="start" x="674" y="-175.5" font-family="Helvetica,sans-Serif" font-size="10.00">assemble.App;</text>
-<text text-anchor="start" x="674" y="-165.5" font-family="Helvetica,sans-Serif" font-style="italic" font-size="10.00">2.28: glibc_baseline</text>
-<text text-anchor="start" x="657" y="-150.5" font-family="Helvetica,sans-Serif" font-size="10.00">18</text>
-<text text-anchor="start" x="674" y="-150.5" font-family="Helvetica,sans-Serif" font-size="10.00">build._check_entry_module,</text>
-<text text-anchor="start" x="674" y="-139.5" font-family="Helvetica,sans-Serif" font-size="10.00">check_strict</text>
-<path fill="none" stroke="#4a6fa5" d="M666,-133.5C666,-133.5 802,-133.5 802,-133.5 808,-133.5 814,-139.5 814,-145.5 814,-145.5 814,-257.5 814,-257.5 814,-263.5 808,-269.5 802,-269.5 802,-269.5 666,-269.5 666,-269.5 660,-269.5 654,-263.5 654,-257.5 654,-257.5 654,-145.5 654,-145.5 654,-139.5 660,-133.5 666,-133.5"/>
+<path fill="#eef3fb" stroke="transparent" d="M666,-334.5C666,-334.5 802,-334.5 802,-334.5 808,-334.5 814,-340.5 814,-346.5 814,-346.5 814,-458.5 814,-458.5 814,-464.5 808,-470.5 802,-470.5 802,-470.5 666,-470.5 666,-470.5 660,-470.5 654,-464.5 654,-458.5 654,-458.5 654,-346.5 654,-346.5 654,-340.5 660,-334.5 666,-334.5"/>
+<text text-anchor="start" x="712.5" y="-460.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00">content</text>
+<text text-anchor="start" x="657" y="-444.5" font-family="Helvetica,sans-Serif" font-size="10.00">14</text>
+<text text-anchor="start" x="674" y="-444.5" font-family="Helvetica,sans-Serif" font-size="10.00">classify.classify</text>
+<text text-anchor="start" x="657" y="-429.5" font-family="Helvetica,sans-Serif" font-size="10.00">15</text>
+<text text-anchor="start" x="674" y="-430.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.glibc_report,</text>
+<text text-anchor="start" x="674" y="-420.5" font-family="Helvetica,sans-Serif" font-size="10.00">system.system_report;</text>
+<text text-anchor="start" x="674" y="-410.5" font-family="Helvetica,sans-Serif" font-style="italic" font-size="10.00">2.28: glibc 2.28 and the</text>
+<text text-anchor="start" x="674" y="-400.5" font-family="Helvetica,sans-Serif" font-style="italic" font-size="10.00">manylinux_2_28 limits</text>
+<text text-anchor="start" x="657" y="-385.5" font-family="Helvetica,sans-Serif" font-size="10.00">16</text>
+<text text-anchor="start" x="674" y="-386.5" font-family="Helvetica,sans-Serif" font-size="10.00">build_info (manifest, vcs),</text>
+<text text-anchor="start" x="674" y="-376.5" font-family="Helvetica,sans-Serif" font-size="10.00">assemble.App;</text>
+<text text-anchor="start" x="674" y="-366.5" font-family="Helvetica,sans-Serif" font-style="italic" font-size="10.00">2.28: glibc_baseline</text>
+<text text-anchor="start" x="657" y="-351.5" font-family="Helvetica,sans-Serif" font-size="10.00">17</text>
+<text text-anchor="start" x="674" y="-351.5" font-family="Helvetica,sans-Serif" font-size="10.00">build._check_entry_module,</text>
+<text text-anchor="start" x="674" y="-340.5" font-family="Helvetica,sans-Serif" font-size="10.00">check_strict</text>
+<path fill="none" stroke="#4a6fa5" d="M666,-334.5C666,-334.5 802,-334.5 802,-334.5 808,-334.5 814,-340.5 814,-346.5 814,-346.5 814,-458.5 814,-458.5 814,-464.5 808,-470.5 802,-470.5 802,-470.5 666,-470.5 666,-470.5 660,-470.5 654,-464.5 654,-458.5 654,-458.5 654,-346.5 654,-346.5 654,-340.5 660,-334.5 666,-334.5"/>
 </g>
 <!-- staging&#45;&gt;content -->
 <g id="edge3" class="edge">
 <title>staging&#45;&gt;content</title>
-<path fill="none" stroke="#555555" d="M618.13,-201.5C626.56,-201.5 635.12,-201.5 643.56,-201.5"/>
-<polygon fill="#555555" stroke="#555555" points="643.8,-205 653.8,-201.5 643.8,-198 643.8,-205"/>
+<path fill="none" stroke="#555555" d="M618.13,-402.5C626.56,-402.5 635.12,-402.5 643.56,-402.5"/>
+<polygon fill="#555555" stroke="#555555" points="643.8,-406 653.8,-402.5 643.8,-399 643.8,-406"/>
 </g>
 <!-- writing -->
 <g id="node5" class="node">
 <title>writing</title>
-<path fill="#eef3fb" stroke="transparent" d="M862,-108C862,-108 1004,-108 1004,-108 1010,-108 1016,-114 1016,-120 1016,-120 1016,-191 1016,-191 1016,-197 1010,-203 1004,-203 1004,-203 862,-203 862,-203 856,-203 850,-197 850,-191 850,-191 850,-120 850,-120 850,-114 856,-108 862,-108"/>
-<text text-anchor="start" x="912.5" y="-192.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00">writing</text>
-<text text-anchor="start" x="853" y="-176.5" font-family="Helvetica,sans-Serif" font-size="10.00">19</text>
-<text text-anchor="start" x="870" y="-176.5" font-family="Helvetica,sans-Serif" font-size="10.00">assemble.build_temporary</text>
-<text text-anchor="start" x="853" y="-161.5" font-family="Helvetica,sans-Serif" font-size="10.00">20</text>
-<text text-anchor="start" x="870" y="-161.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.smoke_test, smoke_run</text>
-<text text-anchor="start" x="853" y="-146.5" font-family="Helvetica,sans-Serif" font-size="10.00">21</text>
-<text text-anchor="start" x="870" y="-146.5" font-family="Helvetica,sans-Serif" font-size="10.00">payload.writer.commit;</text>
-<text text-anchor="start" x="870" y="-135.5" font-family="Helvetica,sans-Serif" font-size="10.00">several commands:</text>
-<text text-anchor="start" x="870" y="-124.5" font-family="Helvetica,sans-Serif" font-size="10.00">links.make_links; with a key:</text>
-<text text-anchor="start" x="870" y="-113.5" font-family="Helvetica,sans-Serif" font-size="10.00">signing.sign_output</text>
-<path fill="none" stroke="#4a6fa5" d="M862,-108C862,-108 1004,-108 1004,-108 1010,-108 1016,-114 1016,-120 1016,-120 1016,-191 1016,-191 1016,-197 1010,-203 1004,-203 1004,-203 862,-203 862,-203 856,-203 850,-197 850,-191 850,-191 850,-120 850,-120 850,-114 856,-108 862,-108"/>
+<path fill="#eef3fb" stroke="transparent" d="M862,-309C862,-309 1004,-309 1004,-309 1010,-309 1016,-315 1016,-321 1016,-321 1016,-392 1016,-392 1016,-398 1010,-404 1004,-404 1004,-404 862,-404 862,-404 856,-404 850,-398 850,-392 850,-392 850,-321 850,-321 850,-315 856,-309 862,-309"/>
+<text text-anchor="start" x="912.5" y="-393.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00">writing</text>
+<text text-anchor="start" x="853" y="-377.5" font-family="Helvetica,sans-Serif" font-size="10.00">18</text>
+<text text-anchor="start" x="870" y="-377.5" font-family="Helvetica,sans-Serif" font-size="10.00">assemble.build_temporary</text>
+<text text-anchor="start" x="853" y="-362.5" font-family="Helvetica,sans-Serif" font-size="10.00">19</text>
+<text text-anchor="start" x="870" y="-362.5" font-family="Helvetica,sans-Serif" font-size="10.00">build.smoke_test, smoke_run</text>
+<text text-anchor="start" x="853" y="-347.5" font-family="Helvetica,sans-Serif" font-size="10.00">20</text>
+<text text-anchor="start" x="870" y="-347.5" font-family="Helvetica,sans-Serif" font-size="10.00">payload.writer.commit;</text>
+<text text-anchor="start" x="870" y="-336.5" font-family="Helvetica,sans-Serif" font-size="10.00">several commands:</text>
+<text text-anchor="start" x="870" y="-325.5" font-family="Helvetica,sans-Serif" font-size="10.00">links.make_links; with a key:</text>
+<text text-anchor="start" x="870" y="-314.5" font-family="Helvetica,sans-Serif" font-size="10.00">signing.sign_output</text>
+<path fill="none" stroke="#4a6fa5" d="M862,-309C862,-309 1004,-309 1004,-309 1010,-309 1016,-315 1016,-321 1016,-321 1016,-392 1016,-392 1016,-398 1010,-404 1004,-404 1004,-404 862,-404 862,-404 856,-404 850,-398 850,-392 850,-392 850,-321 850,-321 850,-315 856,-309 862,-309"/>
 </g>
 <!-- content&#45;&gt;writing -->
 <g id="edge4" class="edge">
 <title>content&#45;&gt;writing</title>
-<path fill="none" stroke="#555555" d="M814.28,-182.99C822.82,-180.99 831.57,-178.95 840.24,-176.93"/>
-<polygon fill="#555555" stroke="#555555" points="841.05,-180.33 849.99,-174.65 839.46,-173.51 841.05,-180.33"/>
+<path fill="none" stroke="#555555" d="M814.28,-383.99C822.82,-381.99 831.57,-379.95 840.24,-377.93"/>
+<polygon fill="#555555" stroke="#555555" points="841.05,-381.33 849.99,-375.65 839.46,-374.51 841.05,-381.33"/>
 </g>
 <!-- out -->
-<g id="node16" class="node">
+<g id="node15" class="node">
 <title>out</title>
-<path fill="#eaf5ea" stroke="#3d8b3d" d="M983.5,-82.5C983.5,-82.5 882.5,-82.5 882.5,-82.5 876.5,-82.5 870.5,-76.5 870.5,-70.5 870.5,-70.5 870.5,-42.5 870.5,-42.5 870.5,-36.5 876.5,-30.5 882.5,-30.5 882.5,-30.5 983.5,-30.5 983.5,-30.5 989.5,-30.5 995.5,-36.5 995.5,-42.5 995.5,-42.5 995.5,-70.5 995.5,-70.5 995.5,-76.5 989.5,-82.5 983.5,-82.5"/>
-<text text-anchor="middle" x="933" y="-70.5" font-family="Helvetica,sans-Serif" font-size="10.00">executable (&#45;o, or</text>
-<text text-anchor="middle" x="933" y="-59.5" font-family="Helvetica,sans-Serif" font-size="10.00">dist/NAME), a link per</text>
-<text text-anchor="middle" x="933" y="-48.5" font-family="Helvetica,sans-Serif" font-size="10.00">command, and its .sig</text>
-<text text-anchor="middle" x="933" y="-37.5" font-family="Helvetica,sans-Serif" font-size="10.00">when signed</text>
+<path fill="#eaf5ea" stroke="#3d8b3d" d="M983.5,-283.5C983.5,-283.5 882.5,-283.5 882.5,-283.5 876.5,-283.5 870.5,-277.5 870.5,-271.5 870.5,-271.5 870.5,-243.5 870.5,-243.5 870.5,-237.5 876.5,-231.5 882.5,-231.5 882.5,-231.5 983.5,-231.5 983.5,-231.5 989.5,-231.5 995.5,-237.5 995.5,-243.5 995.5,-243.5 995.5,-271.5 995.5,-271.5 995.5,-277.5 989.5,-283.5 983.5,-283.5"/>
+<text text-anchor="middle" x="933" y="-271.5" font-family="Helvetica,sans-Serif" font-size="10.00">executable (&#45;o, or</text>
+<text text-anchor="middle" x="933" y="-260.5" font-family="Helvetica,sans-Serif" font-size="10.00">dist/NAME), a link per</text>
+<text text-anchor="middle" x="933" y="-249.5" font-family="Helvetica,sans-Serif" font-size="10.00">command, and its .sig</text>
+<text text-anchor="middle" x="933" y="-238.5" font-family="Helvetica,sans-Serif" font-size="10.00">when signed</text>
 </g>
 <!-- writing&#45;&gt;out -->
-<g id="edge18" class="edge">
+<g id="edge16" class="edge">
 <title>writing&#45;&gt;out</title>
-<path fill="none" stroke="#555555" d="M933,-107.79C933,-102.84 933,-97.9 933,-92.95"/>
-<polygon fill="#555555" stroke="#555555" points="936.5,-92.8 933,-82.8 929.5,-92.8 936.5,-92.8"/>
+<path fill="none" stroke="#555555" d="M933,-308.79C933,-303.84 933,-298.9 933,-293.95"/>
+<polygon fill="#555555" stroke="#555555" points="936.5,-293.8 933,-283.8 929.5,-293.8 936.5,-293.8"/>
 </g>
 <!-- uv -->
 <g id="node6" class="node">
@@ -161,65 +157,45 @@
 <!-- uv&#45;&gt;checks -->
 <g id="edge6" class="edge">
 <title>uv&#45;&gt;checks:w</title>
-<path fill="none" stroke="#555555" d="M125.23,-541.16C147.08,-538.63 177.5,-531.64 196,-512.5 235.63,-471.52 179.15,-391.36 222.04,-381.5"/>
-<polygon fill="#555555" stroke="#555555" points="222.4,-384.98 232,-380.5 221.7,-378.02 222.4,-384.98"/>
+<path fill="none" stroke="#555555" d="M125.27,-540.88C147.13,-538.13 177.57,-530.81 196,-511.5 235.91,-469.67 178.43,-388.5 221.9,-378.51"/>
+<polygon fill="#555555" stroke="#555555" points="222.4,-381.98 232,-377.5 221.7,-375.02 222.4,-381.98"/>
 </g>
 <!-- uv&#45;&gt;staging -->
 <g id="edge12" class="edge">
 <title>uv&#45;&gt;staging:w</title>
-<path fill="none" stroke="#555555" d="M125.06,-543.8C184.59,-545.22 331.17,-539.7 406,-457.5 434.18,-426.55 402.54,-282.2 432.43,-258.73"/>
-<polygon fill="#555555" stroke="#555555" points="433.64,-262.01 442,-255.5 431.41,-255.38 433.64,-262.01"/>
+<path fill="none" stroke="#555555" d="M125.21,-535.18C194.47,-515.79 378.89,-464 406,-454.5 418.52,-450.11 422.81,-443.65 431.91,-440.86"/>
+<polygon fill="#555555" stroke="#555555" points="432.56,-444.31 442,-439.5 431.62,-437.37 432.56,-444.31"/>
 </g>
 <!-- index -->
 <g id="node7" class="node">
 <title>index</title>
-<path fill="#f3eefb" stroke="#7a5aa5" d="M350.5,-210.5C350.5,-210.5 287.5,-210.5 287.5,-210.5 281.5,-210.5 275.5,-204.5 275.5,-198.5 275.5,-198.5 275.5,-186.5 275.5,-186.5 275.5,-180.5 281.5,-174.5 287.5,-174.5 287.5,-174.5 350.5,-174.5 350.5,-174.5 356.5,-174.5 362.5,-180.5 362.5,-186.5 362.5,-186.5 362.5,-198.5 362.5,-198.5 362.5,-204.5 356.5,-210.5 350.5,-210.5"/>
-<text text-anchor="middle" x="319" y="-195.5" font-family="Helvetica,sans-Serif" font-size="10.00">package index</text>
-<text text-anchor="middle" x="319" y="-184.5" font-family="Helvetica,sans-Serif" font-size="10.00">wheels, sdists</text>
+<path fill="#f3eefb" stroke="#7a5aa5" d="M350.5,-553.5C350.5,-553.5 287.5,-553.5 287.5,-553.5 281.5,-553.5 275.5,-547.5 275.5,-541.5 275.5,-541.5 275.5,-529.5 275.5,-529.5 275.5,-523.5 281.5,-517.5 287.5,-517.5 287.5,-517.5 350.5,-517.5 350.5,-517.5 356.5,-517.5 362.5,-523.5 362.5,-529.5 362.5,-529.5 362.5,-541.5 362.5,-541.5 362.5,-547.5 356.5,-553.5 350.5,-553.5"/>
+<text text-anchor="middle" x="319" y="-538.5" font-family="Helvetica,sans-Serif" font-size="10.00">package index</text>
+<text text-anchor="middle" x="319" y="-527.5" font-family="Helvetica,sans-Serif" font-size="10.00">wheels, sdists</text>
 </g>
 <!-- index&#45;&gt;staging -->
 <g id="edge14" class="edge">
 <title>index&#45;&gt;staging:w</title>
-<path fill="none" stroke="#555555" d="M362.88,-208.77C376.94,-214.68 392.43,-221.8 406,-229.5 419.55,-237.18 421.84,-248.93 431.9,-253.54"/>
-<polygon fill="#555555" stroke="#555555" points="431.52,-257.03 442,-255.5 432.85,-250.16 431.52,-257.03"/>
-</g>
-<!-- index&#45;&gt;staging -->
-<g id="edge15" class="edge">
-<title>index&#45;&gt;staging:w</title>
-<path fill="none" stroke="#555555" d="M362.59,-188.86C383.08,-187.37 408.29,-185.91 431.96,-185.57"/>
-<polygon fill="#555555" stroke="#555555" points="432.03,-189.07 442,-185.5 431.97,-182.07 432.03,-189.07"/>
-</g>
-<!-- sysroot -->
-<g id="node8" class="node">
-<title>sysroot</title>
-<path fill="#f3eefb" stroke="#7a5aa5" d="M382,-149C382,-149 256,-149 256,-149 250,-149 244,-143 244,-137 244,-137 244,-120 244,-120 244,-114 250,-108 256,-108 256,-108 382,-108 382,-108 388,-108 394,-114 394,-120 394,-120 394,-137 394,-137 394,-143 388,-149 382,-149"/>
-<text text-anchor="middle" x="319" y="-137" font-family="Helvetica,sans-Serif" font-size="10.00">glibc sysroot: Debian 12&#39;s</text>
-<text text-anchor="middle" x="319" y="-126" font-family="Helvetica,sans-Serif" font-size="10.00">packages (2.36), or for 2.28</text>
-<text text-anchor="middle" x="319" y="-115" font-family="Helvetica,sans-Serif" font-size="10.00">Rocky Linux 8.10&#39;s RPMs</text>
-</g>
-<!-- sysroot&#45;&gt;staging -->
-<g id="edge16" class="edge">
-<title>sysroot&#45;&gt;staging:w</title>
-<path fill="none" stroke="#555555" d="M379.05,-149.16C388.22,-152.94 397.48,-157.09 406,-161.5 419.48,-168.47 422.13,-179.38 432.09,-183.68"/>
-<polygon fill="#555555" stroke="#555555" points="431.53,-187.13 442,-185.5 432.8,-180.25 431.53,-187.13"/>
+<path fill="none" stroke="#555555" d="M362.77,-523.06C377.6,-517.29 393.6,-509.26 406,-498.5 426.12,-481.04 415.32,-449.49 432.12,-441.42"/>
+<polygon fill="#555555" stroke="#555555" points="432.85,-444.85 442,-439.5 431.52,-437.97 432.85,-444.85"/>
 </g>
 <!-- el8 -->
-<g id="node9" class="node">
+<g id="node8" class="node">
 <title>el8</title>
-<path fill="#f3eefb" stroke="#7a5aa5" d="M184,-499.5C184,-499.5 12,-499.5 12,-499.5 6,-499.5 0,-493.5 0,-487.5 0,-487.5 0,-459.5 0,-459.5 0,-453.5 6,-447.5 12,-447.5 12,-447.5 184,-447.5 184,-447.5 190,-447.5 196,-453.5 196,-459.5 196,-459.5 196,-487.5 196,-487.5 196,-493.5 190,-499.5 184,-499.5"/>
-<text text-anchor="middle" x="98" y="-487.5" font-family="Helvetica,sans-Serif" font-size="10.00">release el8&#45;vA.B.C:</text>
-<text text-anchor="middle" x="98" y="-476.5" font-family="Helvetica,sans-Serif" font-size="10.00">fsbpyr&#45;stub&#45;X.Y&#45;TARGET&#45;</text>
-<text text-anchor="middle" x="98" y="-465.5" font-family="Helvetica,sans-Serif" font-size="10.00">glibc2.28.xz, SHA256SUMS&#45;glibc2.28</text>
-<text text-anchor="middle" x="98" y="-454.5" font-family="Helvetica,sans-Serif" font-size="10.00">and its .sig</text>
+<path fill="#f3eefb" stroke="#7a5aa5" d="M184,-432.5C184,-432.5 12,-432.5 12,-432.5 6,-432.5 0,-426.5 0,-420.5 0,-420.5 0,-392.5 0,-392.5 0,-386.5 6,-380.5 12,-380.5 12,-380.5 184,-380.5 184,-380.5 190,-380.5 196,-386.5 196,-392.5 196,-392.5 196,-420.5 196,-420.5 196,-426.5 190,-432.5 184,-432.5"/>
+<text text-anchor="middle" x="98" y="-420.5" font-family="Helvetica,sans-Serif" font-size="10.00">release el8&#45;vA.B.C:</text>
+<text text-anchor="middle" x="98" y="-409.5" font-family="Helvetica,sans-Serif" font-size="10.00">fsbpyr&#45;stub&#45;X.Y&#45;TARGET&#45;</text>
+<text text-anchor="middle" x="98" y="-398.5" font-family="Helvetica,sans-Serif" font-size="10.00">glibc2.28.xz, SHA256SUMS&#45;glibc2.28</text>
+<text text-anchor="middle" x="98" y="-387.5" font-family="Helvetica,sans-Serif" font-size="10.00">and its .sig</text>
 </g>
 <!-- el8&#45;&gt;checks -->
 <g id="edge9" class="edge">
 <title>el8&#45;&gt;checks:w</title>
-<path fill="none" stroke="#555555" d="M181.1,-447.5C186.5,-443.98 191.55,-440 196,-435.5 224.9,-406.28 193.61,-351.55 221.8,-341.96"/>
-<polygon fill="#555555" stroke="#555555" points="222.59,-345.38 232,-340.5 221.61,-338.45 222.59,-345.38"/>
+<path fill="none" stroke="#555555" d="M173.34,-380.41C181.18,-376.77 188.87,-372.79 196,-368.5 210.55,-359.73 211.32,-345 222.07,-339.58"/>
+<polygon fill="#555555" stroke="#555555" points="222.93,-342.98 232,-337.5 221.49,-336.13 222.93,-342.98"/>
 </g>
 <!-- projdir -->
-<g id="node10" class="node">
+<g id="node9" class="node">
 <title>projdir</title>
 <path fill="#eaf5ea" stroke="#3d8b3d" d="M134.5,-156.5C134.5,-156.5 61.5,-156.5 61.5,-156.5 55.5,-156.5 49.5,-150.5 49.5,-144.5 49.5,-144.5 49.5,-132.5 49.5,-132.5 49.5,-126.5 55.5,-120.5 61.5,-120.5 61.5,-120.5 134.5,-120.5 134.5,-120.5 140.5,-120.5 146.5,-126.5 146.5,-132.5 146.5,-132.5 146.5,-144.5 146.5,-144.5 146.5,-150.5 140.5,-156.5 134.5,-156.5"/>
 <text text-anchor="middle" x="98" y="-141.5" font-family="Helvetica,sans-Serif" font-size="10.00">project directory</text>
@@ -232,7 +208,7 @@
 <polygon fill="#555555" stroke="#555555" points="11.48,-45.8 20,-39.5 9.41,-39.11 11.48,-45.8"/>
 </g>
 <!-- lock -->
-<g id="node11" class="node">
+<g id="node10" class="node">
 <title>lock</title>
 <path fill="#eaf5ea" stroke="#3d8b3d" d="M156.5,-233.5C156.5,-233.5 39.5,-233.5 39.5,-233.5 33.5,-233.5 27.5,-227.5 27.5,-221.5 27.5,-221.5 27.5,-193.5 27.5,-193.5 27.5,-187.5 33.5,-181.5 39.5,-181.5 39.5,-181.5 156.5,-181.5 156.5,-181.5 162.5,-181.5 168.5,-187.5 168.5,-193.5 168.5,-193.5 168.5,-221.5 168.5,-221.5 168.5,-227.5 162.5,-233.5 156.5,-233.5"/>
 <text text-anchor="middle" x="98" y="-221.5" font-family="Helvetica,sans-Serif" font-size="10.00">uv.lock, pylock.toml,</text>
@@ -243,17 +219,17 @@
 <!-- lock&#45;&gt;checks -->
 <g id="edge11" class="edge">
 <title>lock&#45;&gt;checks:w</title>
-<path fill="none" stroke="#555555" d="M168.65,-228.31C178.43,-233.02 187.89,-238.7 196,-245.5 216.41,-262.62 205.39,-294.42 222.14,-302.56"/>
-<polygon fill="#555555" stroke="#555555" points="221.51,-306 232,-304.5 222.86,-299.14 221.51,-306"/>
+<path fill="none" stroke="#555555" d="M168.51,-228.48C178.31,-233.17 187.82,-238.79 196,-245.5 215.67,-261.62 206.27,-291.39 222.01,-299.45"/>
+<polygon fill="#555555" stroke="#555555" points="221.5,-302.91 232,-301.5 222.91,-296.06 221.5,-302.91"/>
 </g>
 <!-- lock&#45;&gt;staging -->
 <g id="edge13" class="edge">
 <title>lock&#45;&gt;staging:w</title>
-<path fill="none" stroke="#555555" d="M168.56,-223.02C235.15,-236.55 338.93,-254.21 431.88,-255.43"/>
-<polygon fill="#555555" stroke="#555555" points="431.98,-258.93 442,-255.5 432.02,-251.93 431.98,-258.93"/>
+<path fill="none" stroke="#555555" d="M168.77,-201.59C238.43,-199.78 343.83,-208.79 406,-270.5 457.84,-321.96 374.15,-428.42 431.94,-438.7"/>
+<polygon fill="#555555" stroke="#555555" points="431.75,-442.19 442,-439.5 432.31,-435.22 431.75,-442.19"/>
 </g>
 <!-- venv -->
-<g id="node12" class="node">
+<g id="node11" class="node">
 <title>venv</title>
 <path fill="#eaf5ea" stroke="#3d8b3d" d="M141,-294.5C141,-294.5 55,-294.5 55,-294.5 49,-294.5 43,-288.5 43,-282.5 43,-282.5 43,-270.5 43,-270.5 43,-264.5 49,-258.5 55,-258.5 55,-258.5 141,-258.5 141,-258.5 147,-258.5 153,-264.5 153,-270.5 153,-270.5 153,-282.5 153,-282.5 153,-288.5 147,-294.5 141,-294.5"/>
 <text text-anchor="middle" x="98" y="-279.5" font-family="Helvetica,sans-Serif" font-size="10.00">the scripts&#39; venv</text>
@@ -262,49 +238,49 @@
 <!-- venv&#45;&gt;checks -->
 <g id="edge10" class="edge">
 <title>venv&#45;&gt;checks:w</title>
-<path fill="none" stroke="#555555" d="M153.14,-293.19C173.98,-298.42 198.39,-303.12 221.73,-304.25"/>
-<polygon fill="#555555" stroke="#555555" points="221.92,-307.75 232,-304.5 222.09,-300.75 221.92,-307.75"/>
+<path fill="none" stroke="#555555" d="M153.25,-291.4C174.11,-296.07 198.51,-300.27 221.76,-301.27"/>
+<polygon fill="#555555" stroke="#555555" points="221.92,-304.78 232,-301.5 222.08,-297.78 221.92,-304.78"/>
 </g>
 <!-- runtime -->
-<g id="node13" class="node">
+<g id="node12" class="node">
 <title>runtime</title>
-<path fill="#eaf5ea" stroke="#3d8b3d" d="M146.5,-422.5C146.5,-422.5 49.5,-422.5 49.5,-422.5 43.5,-422.5 37.5,-416.5 37.5,-410.5 37.5,-410.5 37.5,-398.5 37.5,-398.5 37.5,-392.5 43.5,-386.5 49.5,-386.5 49.5,-386.5 146.5,-386.5 146.5,-386.5 152.5,-386.5 158.5,-392.5 158.5,-398.5 158.5,-398.5 158.5,-410.5 158.5,-410.5 158.5,-416.5 152.5,-422.5 146.5,-422.5"/>
-<text text-anchor="middle" x="98" y="-407.5" font-family="Helvetica,sans-Serif" font-size="10.00">runtime: this fsbpyr&#39;s</text>
-<text text-anchor="middle" x="98" y="-396.5" font-family="Helvetica,sans-Serif" font-size="10.00">own, or the cache</text>
+<path fill="#eaf5ea" stroke="#3d8b3d" d="M146.5,-355.5C146.5,-355.5 49.5,-355.5 49.5,-355.5 43.5,-355.5 37.5,-349.5 37.5,-343.5 37.5,-343.5 37.5,-331.5 37.5,-331.5 37.5,-325.5 43.5,-319.5 49.5,-319.5 49.5,-319.5 146.5,-319.5 146.5,-319.5 152.5,-319.5 158.5,-325.5 158.5,-331.5 158.5,-331.5 158.5,-343.5 158.5,-343.5 158.5,-349.5 152.5,-355.5 146.5,-355.5"/>
+<text text-anchor="middle" x="98" y="-340.5" font-family="Helvetica,sans-Serif" font-size="10.00">runtime: this fsbpyr&#39;s</text>
+<text text-anchor="middle" x="98" y="-329.5" font-family="Helvetica,sans-Serif" font-size="10.00">own, or the cache</text>
 </g>
 <!-- runtime&#45;&gt;checks -->
 <g id="edge7" class="edge">
 <title>runtime&#45;&gt;checks:w</title>
-<path fill="none" stroke="#555555" d="M158.7,-389.9C171.46,-385.57 184.53,-380.15 196,-373.5 211.11,-364.74 211.16,-348.71 221.91,-342.78"/>
-<polygon fill="#555555" stroke="#555555" points="223.02,-346.12 232,-340.5 221.47,-339.29 223.02,-346.12"/>
+<path fill="none" stroke="#555555" d="M158.59,-337.5C178.31,-337.5 200.62,-337.5 221.74,-337.5"/>
+<polygon fill="#555555" stroke="#555555" points="222,-341 232,-337.5 222,-334 222,-341"/>
 </g>
 <!-- stub -->
-<g id="node14" class="node">
+<g id="node13" class="node">
 <title>stub</title>
-<path fill="#eaf5ea" stroke="#3d8b3d" d="M145.5,-361C145.5,-361 50.5,-361 50.5,-361 44.5,-361 38.5,-355 38.5,-349 38.5,-349 38.5,-332 38.5,-332 38.5,-326 44.5,-320 50.5,-320 50.5,-320 145.5,-320 145.5,-320 151.5,-320 157.5,-326 157.5,-332 157.5,-332 157.5,-349 157.5,-349 157.5,-355 151.5,-361 145.5,-361"/>
-<text text-anchor="middle" x="98" y="-349" font-family="Helvetica,sans-Serif" font-size="10.00">2.28 stub: beside the</text>
-<text text-anchor="middle" x="98" y="-338" font-family="Helvetica,sans-Serif" font-size="10.00">fsbpyr executable,</text>
-<text text-anchor="middle" x="98" y="-327" font-family="Helvetica,sans-Serif" font-size="10.00">or cached</text>
+<path fill="#eaf5ea" stroke="#3d8b3d" d="M145.5,-499C145.5,-499 50.5,-499 50.5,-499 44.5,-499 38.5,-493 38.5,-487 38.5,-487 38.5,-470 38.5,-470 38.5,-464 44.5,-458 50.5,-458 50.5,-458 145.5,-458 145.5,-458 151.5,-458 157.5,-464 157.5,-470 157.5,-470 157.5,-487 157.5,-487 157.5,-493 151.5,-499 145.5,-499"/>
+<text text-anchor="middle" x="98" y="-487" font-family="Helvetica,sans-Serif" font-size="10.00">2.28 stub: beside the</text>
+<text text-anchor="middle" x="98" y="-476" font-family="Helvetica,sans-Serif" font-size="10.00">fsbpyr executable,</text>
+<text text-anchor="middle" x="98" y="-465" font-family="Helvetica,sans-Serif" font-size="10.00">or cached</text>
 </g>
 <!-- stub&#45;&gt;checks -->
 <g id="edge8" class="edge">
 <title>stub&#45;&gt;checks:w</title>
-<path fill="none" stroke="#555555" d="M157.6,-340.5C177.6,-340.5 200.36,-340.5 221.88,-340.5"/>
-<polygon fill="#555555" stroke="#555555" points="222,-344 232,-340.5 222,-337 222,-344"/>
+<path fill="none" stroke="#555555" d="M157.51,-468.09C171.57,-463.21 185.53,-456.04 196,-445.5 228.88,-412.42 188.73,-348.55 221.9,-338.77"/>
+<polygon fill="#555555" stroke="#555555" points="222.51,-342.22 232,-337.5 221.64,-335.27 222.51,-342.22"/>
 </g>
 <!-- key -->
-<g id="node15" class="node">
+<g id="node14" class="node">
 <title>key</title>
-<path fill="#eaf5ea" stroke="#3d8b3d" d="M784.5,-108C784.5,-108 683.5,-108 683.5,-108 677.5,-108 671.5,-102 671.5,-96 671.5,-96 671.5,-79 671.5,-79 671.5,-73 677.5,-67 683.5,-67 683.5,-67 784.5,-67 784.5,-67 790.5,-67 796.5,-73 796.5,-79 796.5,-79 796.5,-96 796.5,-96 796.5,-102 790.5,-108 784.5,-108"/>
-<text text-anchor="middle" x="734" y="-96" font-family="Helvetica,sans-Serif" font-size="10.00">signing key (.key):</text>
-<text text-anchor="middle" x="734" y="-85" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;&#45;signing&#45;key or</text>
-<text text-anchor="middle" x="734" y="-74" font-family="Helvetica,sans-Serif" font-size="10.00">FSBPYR_SIGNING_KEY</text>
+<path fill="#eaf5ea" stroke="#3d8b3d" d="M784.5,-309C784.5,-309 683.5,-309 683.5,-309 677.5,-309 671.5,-303 671.5,-297 671.5,-297 671.5,-280 671.5,-280 671.5,-274 677.5,-268 683.5,-268 683.5,-268 784.5,-268 784.5,-268 790.5,-268 796.5,-274 796.5,-280 796.5,-280 796.5,-297 796.5,-297 796.5,-303 790.5,-309 784.5,-309"/>
+<text text-anchor="middle" x="734" y="-297" font-family="Helvetica,sans-Serif" font-size="10.00">signing key (.key):</text>
+<text text-anchor="middle" x="734" y="-286" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;&#45;signing&#45;key or</text>
+<text text-anchor="middle" x="734" y="-275" font-family="Helvetica,sans-Serif" font-size="10.00">FSBPYR_SIGNING_KEY</text>
 </g>
 <!-- key&#45;&gt;writing -->
-<g id="edge17" class="edge">
+<g id="edge15" class="edge">
 <title>key&#45;&gt;writing:w</title>
-<path fill="none" stroke="#555555" d="M785.04,-108.02C805.66,-116.37 827.6,-125.08 840.08,-129.52"/>
-<polygon fill="#555555" stroke="#555555" points="839.42,-132.97 850,-132.5 841.43,-126.27 839.42,-132.97"/>
+<path fill="none" stroke="#555555" d="M785.04,-309.02C805.66,-317.37 827.6,-326.08 840.08,-330.52"/>
+<polygon fill="#555555" stroke="#555555" points="839.42,-333.97 850,-333.5 841.43,-327.27 839.42,-333.97"/>
 </g>
 </g>
 </svg>

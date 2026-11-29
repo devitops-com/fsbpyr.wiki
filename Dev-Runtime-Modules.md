@@ -1,6 +1,6 @@
 # Runtime modules
 
-The package [`src/fsbpyr/runtime/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime) obtains runtimes at build time,
+The package [`src/fsbpyr/runtime/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime) obtains runtimes at build time,
 caches them and cleans the cache. A runtime is what every executable for one Python version,
 target and glibc baseline has in common: the native stub (the [launcher](Dev-Launcher)
 statically linked with CPython from python-build-standalone, PBS) and the compiled standard
@@ -47,7 +47,7 @@ instead); `pbs.fetch` gets the PBS archive; `toolchain.find_toolchain` finds cla
 compiled in; `stdlib.fragment` compiles the standard library with PBS's interpreter and
 `notices.files` adds the licence notices; `Runtime.save` writes `stub`, `stdlib.fsbp` and
 `runtime.json` into a staging directory beside the target, renames it into place and holds it.
-[docs/performance.md, Building a runtime](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/performance.md#building-a-runtime) gives the
+[docs/performance.md, Building a runtime](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/performance.md#building-a-runtime) gives the
 link's cost. Only the tests build the sanitized variant (`sanitize=True`: AddressSanitizer and
 UndefinedBehaviorSanitizer).
 
@@ -97,9 +97,10 @@ The tool's cache follows the rules of the app caches' collector,
   pin's runtime ids for each baseline, sanitized ones included, the PBS names, both baselines'
   sysroot identities and their downloads). Any other item with a name fsbpyr gives is trashed,
   under an exclusive lock, when nobody holds it and it was unused for 7 days or the file system
-  has less than 10% free; another download is deleted by the same rule, and staging directories
-  and partial downloads go once a day old. The downloaded glibc 2.28 stubs and fetched variants
-  have names `collect.NAMES` does not list, so they stay (a test checks this for the stubs).
+  has less than 10% free; another download is deleted by the same rule, and staging directories,
+  partial downloads and the temporaries a stub or variant is unpacked into (`collect.UNPACKING`)
+  go once a day old. The downloaded glibc 2.28 stubs and fetched variants have names
+  `collect.NAMES` does not list, so they stay (tests check this).
 - **When.** `fsbpyr build`, `fsbpyr inspect`, `fsbpyr runtime build` and `fsbpyr runtime list` call
   `collect.collect_when_due` at their start: a day after the last run (an hour with less than 10%
   free, at once when the last stamp is in the future), never with `FSBPYR_GC` set. Its failure never
@@ -183,8 +184,8 @@ handed it the build.
 `fsbpyr self update` names the placed stubs the new release's `--glibc` would refuse
 (`stubs.refused_after_update`): those whose SHA-256 the new release's `SHA256SUMS-glibc2.28` does
 not list, or all of them when it cannot read that file. The stubs are built from a cached 2.28
-runtime by [`.github/workflows/el8.yml`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/.github/workflows/el8.yml) with
-[`tools/release/el8-stub.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tools/release/el8-stub.py) into a draft of the companion
+runtime by [`.github/workflows/el8.yml`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/.github/workflows/el8.yml) with
+[`tools/release/el8-stub.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tools/release/el8-stub.py) into a draft of the companion
 release, which `make release-sign` signs and publishes. The rest of a 2.28 build is on
 [Build modules](Dev-Build-Modules#building-for-glibc-228).
 
@@ -192,11 +193,11 @@ release, which `make release-sign` signs and publishes. The rest of a 2.28 build
 
 ### `pins`
 
-[`src/fsbpyr/runtime/pins.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/pins.py)
+[`src/fsbpyr/runtime/pins.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/pins.py)
 
 The pinned inputs of every runtime. `PINS` lists one PBS archive per Python version and target:
 CPython 3.12.16, 3.13.18, 3.14.10 and 3.15.2 for `x86_64-unknown-linux-gnu` and
-`aarch64-unknown-linux-gnu`, release 20261026, flavour `pgo+lto-full`, each with its SHA-256 (a
+`aarch64-unknown-linux-gnu`, release 20261124, flavour `pgo+lto-full`, each with its SHA-256 (a
 test compares triples and flavours with `targets.py`). Two tables name the sysroot packages per
 target, each with its SHA-256; `BASELINES` lists their baselines, newest first,
 `DEFAULT_BASELINE` (`"2.34"`) and `"2.28"`:
@@ -239,7 +240,7 @@ Imported by: `fsbpyr.build`, `fsbpyr.config`, `fsbpyr.inspection`, `fsbpyr.nativ
 
 ### `pbs`
 
-[`src/fsbpyr/runtime/pbs.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/pbs.py)
+[`src/fsbpyr/runtime/pbs.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/pbs.py)
 
 PBS distributions: verified download, safe extraction, and what the link needs. An interpreter
 that exits with an error gives a `PbsError` quoting the last 500 characters of its stderr
@@ -270,9 +271,10 @@ Public functions:
 - `extension_suffixes(interpreter)`: the interpreter's `importlib.machinery.EXTENSION_SUFFIXES`,
   in order; the docstring says why not `PYTHON.json`'s list.
 - `sha256_of(path)`: a file's SHA-256, read 1 MiB at a time.
-- `download(url, sha256, target)`: retries after a network failure (four attempts, pausing 2, 5
-  and 10 seconds), never after an HTTP error; writes a `.part` file and renames it only once its
-  SHA-256 matches. `sysroot` downloads with it too.
+- `download(url, sha256, target)`: retries after a network failure or a busy server's answer
+  (429, 500, 502, 503 or 504; four attempts, pausing 2, 5 and 10 seconds), never after another
+  HTTP error (a 404 stays a 404); writes a `.part` file and renames it only once its SHA-256
+  matches. `sysroot` downloads with it too, and so does `tools/vm-smoke.py`.
 - `fetch(pin, cache)`: download the archive once into `downloads/` (a cached one is checked
   against its pin again), extract it (zstd-compressed tar, through `fsbpyr.compat`) into a staging
   directory renamed to `pbs/<name>`, require `python/PYTHON.json`, and hold it.
@@ -282,12 +284,12 @@ pinned SHA-256 is refused; extraction applies `tarfile`'s `data` filter.
 
 Imports: `fsbpyr.elf`, `fsbpyr.compat`, `fsbpyr.text`, `fsbpyr.runtime.ar`,
 `fsbpyr.runtime.hold`, `fsbpyr.runtime.pins` (all top).
-Imported by: `fsbpyr.build`, `fsbpyr.cli`, `fsbpyr.runtime.notices`, `fsbpyr.runtime.registry`,
+Imported by: `fsbpyr.cli`, `fsbpyr.runtime.notices`, `fsbpyr.runtime.registry`,
 `fsbpyr.runtime.stdlib`, `fsbpyr.runtime.stub`, `fsbpyr.runtime.sysroot`.
 
 ### `toolchain`
 
-[`src/fsbpyr/runtime/toolchain.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/toolchain.py)
+[`src/fsbpyr/runtime/toolchain.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/toolchain.py)
 
 Finds a clang and lld able to link PBS's static libpython, whose objects are LLVM bitcode of
 major N: `clang-N` to `clang-(N+9)`, then `clang`, on `PATH`, the first whose `--version` reports
@@ -312,7 +314,7 @@ Imported by: `fsbpyr.cli`, `fsbpyr.runtime.registry`, `fsbpyr.runtime.stub`.
 
 ### `sysroot`
 
-[`src/fsbpyr/runtime/sysroot.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/sysroot.py)
+[`src/fsbpyr/runtime/sysroot.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/sysroot.py)
 
 The glibc sysroot the stub links against, so that it depends on the pinned glibc, not on the build
 host's (the module docstring), extracted without a container: the same pins give the same tree. Each
@@ -322,9 +324,7 @@ absolute symlinks are made relative before the `data` filter is applied. An RPM'
 `usr/bin/`, `usr/sbin/`, `usr/libexec/`, `usr/share/`, `usr/lib/.build-id/` and the converters in
 `usr/lib64/gconv/`; gcc's compiler proper alone is 70 MB). For the `redhat` layout the links `lib ->
 usr/lib` and `lib64 -> usr/lib64` of EL8's `filesystem` package are added, since the linker scripts
-name `/lib64/libc.so.6` and, on aarch64, a loader below `/lib`. App builds use the same sysroots to
-rebuild dependencies built from sdists that need a newer glibc than the baseline
-(`build.rebuild_on_baseline`).
+name `/lib64/libc.so.6` and, on aarch64, a loader below `/lib`.
 
 Classes:
 
@@ -338,26 +338,18 @@ Public functions:
 - `fetch_sysroot(pin, cache)`: download (once), verify, extract each package with the extractor
   of `pin.packaging` into a staging directory, add the `redhat` links, write `.fsbpyr-sysroot`
   last, rename into `sysroots/<identity>`, and hold.
-- `build_flags(root, env, layout="multiarch")`: `CFLAGS` and `LDFLAGS` that point gcc or clang at
-  the sysroot, before the environment's own. For `multiarch`: `--sysroot`, `-isystem` for
-  `usr/include/<multiarch>`, `-B` for `usr/lib/<multiarch>` and the gcc directory
-  `usr/lib/gcc/<multiarch>/<version>` (the last in sorted order), and `-L` for
-  `usr/lib/<multiarch>` and `lib/<multiarch>` (a host without a multiarch name is a
-  `SysrootError`). For `redhat`: `--sysroot`, `-B` for `usr/lib64` and the gcc directory
-  `usr/lib/gcc/<triple>/<version>` (the last in sorted order), and `-L` for `usr/lib64`. Not `CC`
-  (build probes run it as a bare command) and not C++ (the sysroot has no libstdc++).
 
 Rules it enforces: every package matches its pinned SHA-256; a Debian package without a data
 archive, or an RPM that `rpm` refuses, is an error; symlinks cannot point outside the sysroot; a
 sysroot without `.fsbpyr-sysroot` is incomplete.
 
-Imports: `fsbpyr.targets`, `fsbpyr.runtime.ar`, `fsbpyr.runtime.rpm`, `fsbpyr.runtime.hold`,
-`fsbpyr.runtime.pbs`, `fsbpyr.runtime.pins` (all top).
-Imported by: `fsbpyr.build`, `fsbpyr.cli`, `fsbpyr.runtime.registry`.
+Imports: `fsbpyr.runtime.ar`, `fsbpyr.runtime.rpm`, `fsbpyr.runtime.hold`, `fsbpyr.runtime.pbs`,
+`fsbpyr.runtime.pins` (all top).
+Imported by: `fsbpyr.cli`, `fsbpyr.runtime.registry`.
 
 ### `ar`
 
-[`src/fsbpyr/runtime/ar.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/ar.py)
+[`src/fsbpyr/runtime/ar.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/ar.py)
 
 A reader of Unix `ar` archives in the GNU long-name variant that llvm-ar writes, for the members
 of PBS's `libpython.a` (`stub`), a `.deb`'s `data.tar` (`sysroot`) and `zstd_common.o` of
@@ -382,7 +374,7 @@ Imported by: `fsbpyr.runtime.pbs`, `fsbpyr.runtime.stub`, `fsbpyr.runtime.sysroo
 
 ### `rpm`
 
-[`src/fsbpyr/runtime/rpm.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/rpm.py)
+[`src/fsbpyr/runtime/rpm.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/rpm.py)
 
 Reads the payload of an RPM package, standard library only, for the EL8 sysroot: a 96-byte lead,
 the signature header (padded to 8 bytes), the main header and an xz- or lzma-compressed cpio
@@ -413,7 +405,7 @@ Imported by: `fsbpyr.runtime.sysroot`.
 
 ### `stub`
 
-[`src/fsbpyr/runtime/stub.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/stub.py)
+[`src/fsbpyr/runtime/stub.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/stub.py)
 
 Compiles the launcher and links it statically against a PBS distribution. The launcher's files
 (`LAUNCHER_FILES`: the eleven C sources of `LAUNCHER_SOURCES`, their headers and the vendored zstd
@@ -440,7 +432,10 @@ Public functions:
 - `compile_flags(sanitize=False)` and `link_flags(triple, sanitize=False)`: the fixed flags, with
   `AARCH64_LINK_FLAGS` for an `aarch64-` triple; the sanitized variant drops `-O2`, LTO,
   `_FORTIFY_SOURCE` and stripping, and adds `-O1`, ASan, UBSan (every undefined behaviour fatal),
-  frame pointers and `-g`.
+  frame pointers and `-g`, and with `FSBPYR_LLVM_COV_DIR` set (the full suite's launcher
+  coverage) `coverage_flags()`: llvm-cov's instrumentation, the profiles going where
+  `LLVM_PROFILE_FILE` says at build time and the sources named by the package's launcher
+  directory, as the probes' are. The release build never has them.
 - `outlined_atomics(toolchain, triple)`: the compiler-rt builtins library on aarch64 (a
   `StubBuildError` naming `libclang-rt-<N>-dev` when clang has none), `None` on x86-64.
 - `launcher_digest(triple, sanitize=False)`: SHA-256 over every launcher file and the flags for
@@ -463,7 +458,7 @@ Imported by: `fsbpyr.cli`, `fsbpyr.runtime.registry`, `fsbpyr.runtime.stubs`.
 
 ### `stdlib`
 
-[`src/fsbpyr/runtime/stdlib.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/stdlib.py)
+[`src/fsbpyr/runtime/stdlib.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/stdlib.py)
 
 Everything under PBS's stdlib directory is taken except `config-*` and the directories in
 `EXCLUDED_DIRS` (`test`, `idlelib`, `tkinter`, `turtledemo`, `ensurepip`, `__pycache__`,
@@ -504,8 +499,8 @@ Imported by: `fsbpyr.cli`, `fsbpyr.runtime.registry`.
 
 ### `notices` and `licenses/`
 
-[`src/fsbpyr/runtime/notices.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/notices.py),
-[`src/fsbpyr/runtime/licenses/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/licenses)
+[`src/fsbpyr/runtime/notices.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/notices.py),
+[`src/fsbpyr/runtime/licenses/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/licenses)
 
 The third-party licence notices of what a runtime links: from PBS's `licenses/` directory, the
 distribution's own licence and the `license_paths` of every built-in module's libraries in
@@ -536,7 +531,7 @@ Imported by: `fsbpyr.licensing`, `fsbpyr.runtime.registry`.
 
 ### `registry`
 
-[`src/fsbpyr/runtime/registry.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/registry.py)
+[`src/fsbpyr/runtime/registry.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/registry.py)
 
 The runtime cache, as described above. `BOOT_PACKAGES` (`_fsbpyr_boot`, `_fsbpyr_rt`) names the
 boot code that every build regenerates and that is never runtime content.
@@ -585,7 +580,7 @@ Imported by: `fsbpyr.assemble`, `fsbpyr.build`, `fsbpyr.cli`, `fsbpyr.dispatch`,
 
 ### `stubs`
 
-[`src/fsbpyr/runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/stubs.py)
+[`src/fsbpyr/runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/stubs.py)
 
 [Runtimes for glibc 2.28 (EL8)](#runtimes-for-glibc-228-el8). The names come from `fsbpyr.vcs`:
 `release_stub_asset(python, target, glibc)` the asset, `release_stub_sums(glibc)` the sums file
@@ -624,7 +619,7 @@ Imported by: `fsbpyr.dispatch` (lazy, in `run`), `fsbpyr.runtime.registry` (lazy
 
 ### `hold`
 
-[`src/fsbpyr/runtime/hold.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/hold.py)
+[`src/fsbpyr/runtime/hold.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/hold.py)
 
 [Held and collected](#held-and-collected). The locks stay in a module-level table until the
 process ends; a second `hold` of the same item returns at once.
@@ -642,12 +637,17 @@ Imported by: `fsbpyr.runtime.pbs`, `fsbpyr.runtime.registry`, `fsbpyr.runtime.sy
 
 ### `collect`
 
-[`src/fsbpyr/runtime/collect.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/runtime/collect.py)
+[`src/fsbpyr/runtime/collect.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/runtime/collect.py)
 
 [Held and collected](#held-and-collected). `NAMES` holds, per subtree, a pattern of the names
 fsbpyr gives (runtime ids, PBS names, sysroot identities, and in `downloads/` the PBS archives,
-`.deb` and `.rpm` packages and partial downloads); nothing else is ever removed, since a directory
-of the user's that holds only names like fsbpyr's may be marked.
+`.deb` and `.rpm` packages and partial downloads), and `STAGING` and `UNPACKING` those of what a
+killed process leaves (staging directories; the `mkstemp` temporaries `stubs.py` and `dispatch.py`
+unpack a download into); nothing else is ever removed, since a directory of the user's that holds
+only names like fsbpyr's may be marked. `VARIANT` and `STUB` name the fsbpyr variants and glibc
+2.28 stubs kept in `downloads/`, of which only the last two releases' stay, whatever their age
+(owner, 2026-11-08): the variants of the two newest releases there and of the running fsbpyr
+(`own_release`), and per stub the running fsbpyr's (its runtime id) and the newest other one.
 
 Public functions:
 
@@ -669,10 +669,10 @@ Imported by: `fsbpyr.cli`.
 
 ## Tests
 
-The package's tests are in [`tests/unit/runtime/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/unit/runtime), among them
+The package's tests are in [`tests/unit/runtime/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tests/unit/runtime), among them
 `test_rpm.py`, `test_sysroot.py` and `test_stubs.py` (a release's stub against a fake release
 server, also for a variant and with `--offline`).
-[`tests/e2e/test_el8.py`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/e2e/test_el8.py) builds with real glibc 2.28 runtimes and with
+[`tests/e2e/test_el8.py`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tests/e2e/test_el8.py) builds with real glibc 2.28 runtimes and with
 a release fsbpyr pairing its standard library with the EL8 stub; the EL8 test mode
 (`FSBPYR_TEST_GLIBC=2.28`, `make test-el8`) runs the stub's tests with the glibc 2.28 one.
 [Testing](Dev-Testing) describes the suite.

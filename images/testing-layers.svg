@@ -189,7 +189,7 @@
 <g id="node12" class="node">
 <title>el8_files</title>
 <path fill="#ffffff" stroke="#888888" d="M419,-261.5C419,-261.5 282,-261.5 282,-261.5 276,-261.5 270,-255.5 270,-249.5 270,-249.5 270,-232.5 270,-232.5 270,-226.5 276,-220.5 282,-220.5 282,-220.5 419,-220.5 419,-220.5 425,-220.5 431,-226.5 431,-232.5 431,-232.5 431,-249.5 431,-249.5 431,-255.5 425,-261.5 419,-261.5"/>
-<text text-anchor="middle" x="350.5" y="-249.5" font-family="Helvetica,sans-Serif" font-size="10.00">tests/e2e: 16 files that</text>
+<text text-anchor="middle" x="350.5" y="-249.5" font-family="Helvetica,sans-Serif" font-size="10.00">tests/e2e: 20 files that</text>
 <text text-anchor="middle" x="350.5" y="-238.5" font-family="Helvetica,sans-Serif" font-size="10.00">run the stub, and</text>
 <text text-anchor="middle" x="350.5" y="-227.5" font-family="Helvetica,sans-Serif" font-size="10.00">tests/unit/test_test_modes.py</text>
 </g>

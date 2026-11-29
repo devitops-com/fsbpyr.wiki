@@ -1,7 +1,7 @@
 # The repository
 
 Plans, decisions, CI and the release process live in the repository. Links go to the commit the
-wiki was published from (the code of v0.31.0); `main` has the current state.
+wiki was published from (the code of v0.32.0); `main` has the current state.
 
 Repository: <https://github.com/devitops-com/fsbpyr>
 
@@ -9,58 +9,58 @@ Repository: <https://github.com/devitops-com/fsbpyr>
 
 | Path | Contents |
 |---|---|
-| [`src/fsbpyr/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr) | the Python package: build side ([Build modules](Dev-Build-Modules)), [`payload/`](Dev-Payload-Modules), [`runtime/`](Dev-Runtime-Modules), [`boot/`](Dev-Boot-Modules) |
-| [`src/fsbpyr/launcher/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/launcher) | the C launcher ([Launcher](Dev-Launcher)) |
-| [`stubs/_fsbpyr.pyi`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/stubs/_fsbpyr.pyi) | the type stub of `_fsbpyr`, the boot code's built-in module (`launcher/module.c`) |
-| [`tests/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests) | unit, integration and end-to-end tests, C probes, the fuzzer, fixtures, the corpus, support code ([Testing](Dev-Testing)) |
-| [`docs/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs) | design documents, below |
-| [`tools/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tools) | `bootstrap.sh`, `check-c.py`, `test-setup.sh`, `portability-apps.sh`, `runner-disk.sh`, `vm-smoke.py` and its pins `vm-pins.toml`, and watchers for upstream and toolchain releases |
-| [`tools/release/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tools/release) | release scripts, pinned uv (`uv.version`) and LLVM (`llvm23`), the installer template `install.sh.in`, the SBOM generator, and `el8-stub.py`, which takes a `--glibc 2.28` runtime's stub out and checks it |
-| [`wiki/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/wiki) | this wiki's pages and diagram sources, changed with the code ([CONTRIBUTING.md](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/CONTRIBUTING.md#the-wiki)) |
-| [`tools/wiki/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tools/wiki) | the wiki's build: link check (`make wiki-lint`), pages, diagrams, PDFs, and publishing to the GitHub and GitLab wikis (`make wiki-build`, `make wiki-publish`) |
-| [`spikes/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/spikes) | experiments of Phases 0 and 9, kept for reference |
-| [`Makefile`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/Makefile) | every developer task (`make help`) |
-| [`Containerfile`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/Containerfile) | the Debian trixie image for bootstrap and tests on other hosts |
-| [`.github/workflows/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/.github/workflows) | CI: the full suite, release build and reproduction, release, upstream watch, an attestation example for apps, and `el8.yml`, which links a release's glibc 2.28 (EL8) stubs and leaves them in a draft of the companion release `el8-vX.Y.Z` |
+| [`src/fsbpyr/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr) | the Python package: build side ([Build modules](Dev-Build-Modules)), [`payload/`](Dev-Payload-Modules), [`runtime/`](Dev-Runtime-Modules), [`boot/`](Dev-Boot-Modules) |
+| [`src/fsbpyr/launcher/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/launcher) | the C launcher ([Launcher](Dev-Launcher)) |
+| [`stubs/_fsbpyr.pyi`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/stubs/_fsbpyr.pyi) | the type stub of `_fsbpyr`, the boot code's built-in module (`launcher/module.c`) |
+| [`tests/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tests) | unit, integration and end-to-end tests, C probes, the fuzzer, fixtures, the corpus, support code ([Testing](Dev-Testing)) |
+| [`docs/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs) | design documents, below |
+| [`tools/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tools) | `bootstrap.sh`, `check-c.py`, `test-setup.sh`, `test-fetch.sh`, `test-session.sh`, `portability-apps.sh`, `runner-disk.sh`, `vm-smoke.py` and its pins `vm-pins.toml`, and watchers for upstream and toolchain releases |
+| [`tools/release/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tools/release) | release scripts, pinned uv (`uv.version`) and LLVM (`llvm23`), the installer template `install.sh.in`, the SBOM generator, and `el8-stub.py`, which takes a `--glibc 2.28` runtime's stub out and checks it |
+| [`wiki/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/wiki) | this wiki's pages and diagram sources, changed with the code ([CONTRIBUTING.md](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/CONTRIBUTING.md#the-wiki)) |
+| [`tools/wiki/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tools/wiki) | the wiki's build: link check (`make wiki-lint`), pages, diagrams, PDFs, and publishing to the GitHub and GitLab wikis (`make wiki-build`, `make wiki-publish`) |
+| [`spikes/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/spikes) | experiments of Phases 0 and 9, kept for reference |
+| [`Makefile`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/Makefile) | every developer task (`make help`) |
+| [`Containerfile`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/Containerfile) | the Debian trixie image for bootstrap and tests on other hosts |
+| [`.github/workflows/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/.github/workflows) | CI: the full suite, release build and reproduction, release, upstream watch, an attestation example for apps, and `el8.yml`, which links a release's glibc 2.28 (EL8) stubs and leaves them in a draft of the companion release `el8-vX.Y.Z` |
 
 ## Documents in `docs/`
 
 | Document | What it is | In the wiki |
 |---|---|---|
-| [`IMPLEMENTATION_PLAN.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/IMPLEMENTATION_PLAN.md) | requirements, design decisions (D1, D2, ...) that code comments cite, planned architecture, phases | referenced only |
-| [`improvement-plan.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/improvement-plan.md) | a project review against 0.20.0, with proposed improvements | referenced only |
-| [`format.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/format.md) | the executable format | [Executable format](Dev-Executable-Format) |
-| [`executable-parts.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/executable-parts.md) | which parts of executables apps share | [Executable format](Dev-Executable-Format) |
-| [`compatibility.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/compatibility.md) | differences from a venv, target requirements, tested distributions and apps | [Compatibility](Dev-Compatibility) |
-| [`performance.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/performance.md) | measurements per release | [Performance](Dev-Performance) |
-| [`security.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/security.md) | the threat model | [Security](Dev-Security) |
-| [`signing.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/signing.md) | signed releases and apps: formats, commands, keys, the release pipeline | [Security](Dev-Security), [User security](User-Security) |
-| [`eval.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/eval.md) | fsbpyr compared with similar projects, for 0.25.0 | referenced only |
-| [`spikes.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/spikes.md) | Phase 0 findings | referenced only |
-| [`use-case-research.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/use-case-research.md) | use cases that need no questions, against 0.25.0 | referenced only; [Overview](Dev-Overview#by-how-the-code-is-kept) has those implemented |
+| [`IMPLEMENTATION_PLAN.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/IMPLEMENTATION_PLAN.md) | requirements, design decisions (D1, D2, ...) that code comments cite, planned architecture, phases | referenced only |
+| [`improvement-plan.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/improvement-plan.md) | a project review against 0.20.0, with proposed improvements | referenced only |
+| [`format.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/format.md) | the executable format | [Executable format](Dev-Executable-Format) |
+| [`executable-parts.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/executable-parts.md) | which parts of executables apps share | [Executable format](Dev-Executable-Format) |
+| [`compatibility.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/compatibility.md) | differences from a venv, target requirements, tested distributions and apps | [Compatibility](Dev-Compatibility) |
+| [`performance.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/performance.md) | measurements per release | [Performance](Dev-Performance) |
+| [`security.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/security.md) | the threat model | [Security](Dev-Security) |
+| [`signing.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/signing.md) | signed releases and apps: formats, commands, keys, the release pipeline | [Security](Dev-Security), [User security](User-Security) |
+| [`eval.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/eval.md) | fsbpyr compared with similar projects, for 0.25.0 | referenced only |
+| [`spikes.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/spikes.md) | Phase 0 findings | referenced only |
+| [`use-case-research.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/use-case-research.md) | use cases that need no questions, against 0.25.0 | referenced only; [Overview](Dev-Overview#by-how-the-code-is-kept) has those implemented |
 | `python_cli_runtime_manifest.pdf` | the original kick-off document, superseded | not used |
 
 ## Other files
 
 | File | Contents |
 |---|---|
-| [`README.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/README.md) | the front page for users, with a quickstart that `tests/e2e/test_build.py` runs ([Testing](Dev-Testing#the-readmes-quickstart-as-a-test)) |
-| [`CHANGELOG.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/CHANGELOG.md) | changes per release, with **Breaking:** marks |
-| [`CONTRIBUTING.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/CONTRIBUTING.md) | building from source, contributing, the tests and what they need, CI, releases, verifying a release |
-| [`SECURITY.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/SECURITY.md) | how to report a vulnerability ([Security](Dev-Security)) |
-| [`LICENSE`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/LICENSE) | MIT, with a runtime exception for the launcher and boot modules |
+| [`README.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/README.md) | the front page for users, with a quickstart that `tests/e2e/test_build.py` runs ([Testing](Dev-Testing#the-readmes-quickstart-as-a-test)) |
+| [`CHANGELOG.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/CHANGELOG.md) | changes per release, with **Breaking:** marks |
+| [`CONTRIBUTING.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/CONTRIBUTING.md) | building from source, contributing, the tests and what they need, CI, releases, verifying a release |
+| [`SECURITY.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/SECURITY.md) | how to report a vulnerability ([Security](Dev-Security)) |
+| [`LICENSE`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/LICENSE) | MIT, with a runtime exception for the launcher and boot modules |
 
 ## Continuous integration and releases
 
-[`CONTRIBUTING.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/CONTRIBUTING.md) describes them. CI builds, attests and stops at a draft:
-[`release.yml`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/.github/workflows/release.yml) and [`el8.yml`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/.github/workflows/el8.yml)
+[`CONTRIBUTING.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/CONTRIBUTING.md) describes them. CI builds, attests and stops at a draft:
+[`release.yml`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/.github/workflows/release.yml) and [`el8.yml`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/.github/workflows/el8.yml)
 hold no key and publish nothing. Users verify a download as
 [Security](User-Security#checking-an-installed-fsbpyr) says.
 
 ## Release keys
 
 The admin signs on their own machine and pushes only the signature
-([Security](Dev-Security#signatures) says why); [`docs/signing.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/signing.md) §5
+([Security](Dev-Security#signatures) says why); [`docs/signing.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/signing.md) §5
 has the whole procedure.
 
 A release is one command, on main, at the release commit, and it asks nothing:
@@ -70,17 +70,32 @@ $ git checkout main && git pull --ff-only hub main    # after looking at what yo
 $ make release
 ```
 
-Two variables, set once:
+Two variables, set once, and a third if you want it:
 
 | Variable | What it names |
 |---|---|
 | `FSBPYR_RELEASE_KEY_FILE` | The release key's file; `KEY=PATH` overrides it. |
 | `FSBPYR_RELEASE_PASSPHRASE_FILE` | The absolute path of a file holding its passphrase, or of a program that prints it. |
+| `FSBPYR_RELEASE_INSPECTOR` | An fsbpyr that runs here, which reads the draft's executables when `make release-sign` makes `install.sh` again; by default your checkout's, through `uv run`. |
 
-An executable file is run with nothing on its standard input; any other is read. The passphrase
-is one line. The file must be yours or root's, writable by nobody else, mode 600 or tighter if it
-holds the passphrase, and, like the key, outside the checkout. Beside the key, it does not stop
-someone with your account.
+A program, an executable file that starts with `#!` or is an ELF file, or one you may run but
+not read, is run with nothing on its standard input, and what it writes on its standard error is
+dropped, since the report keeps what each step prints. Any other file is read, x bits or not: on
+exFAT or NTFS, or a vfat mounted by hand, every file has them. The passphrase is one line. The
+file must be yours or root's, and neither your group nor others may write it, nor read it if it
+holds the passphrase; like the key, it stays outside the checkout. Beside the key, it does not
+stop someone with your account.
+
+The file is opened once, and the checks and its use are of that open file, so a file put in its
+place afterwards, through a directory on the way that someone else may write, is never run or
+read. A program you may run but not read cannot be opened, so it runs by its name: then every
+directory on its way must be yours or root's, and writable by nobody else (a group of yours alone
+counts as yours) unless it is sticky, as `/tmp` is.
+
+The full suite runs only when it is asked for (owner, 2026-11-13): a merge into main starts
+nothing. Once the release commit (`make release-prep`) is merged, start it on main with `gh
+workflow run full-suite.yml --ref main`. `make release` follows a run still in progress, and
+refuses a commit that no run on main passed.
 
 `make release` checks that the key opens with the passphrase and is pinned by this tree, runs the
 audit, tags and pushes, waits for both workflows, signs and publishes both releases (neither
@@ -107,22 +122,27 @@ $ jq -r '.steps[] | select(.result != "success") | .title, .output[]' latest.jso
 `make release-sign` refuses unless your HEAD, GitHub's main and tag and the sums file's
 attestation name one commit, every job of the attested run ran on GitHub's machines, the tree is
 clean, the key is outside the checkout and the audit passes; the attested sums then vouch for
-the draft's files. It checks the signature against the pins of this tag and the previous
-release and rereads the draft and the `.sig` before publishing
-([§5.3](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/signing.md#53-release-pipeline)). What you tag, K signs.
+the draft's files. Those must then be the bytes your commit makes: each `.xz` unpacks to its
+listed file, `install.sh` is what `make-install.sh` makes of them here (your checkout's fsbpyr
+reads the executables, or `FSBPYR_RELEASE_INSPECTOR`), and the default Python's executables and
+the EL8 stubs are the full suite's builds of the same commit. A file that is not burns the
+version: it is recorded in `burned` under `FSBPYR_RELEASE_STATE` and never signed, and the fix
+goes out as the next patch version. It checks the signature against the pins of this tag and the
+previous release and rereads the draft and the `.sig` before publishing
+([§5.3](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/signing.md#53-release-pipeline)). What you tag, K signs.
 
 - **K**, the release key, is an encrypted file on a medium plugged in to sign; **R**, the recovery
   key, stays offline, apart from it; neither reaches GitHub.
   `bash tools/release/release-signing.sh new-key NAME` makes each; fsbpyr stores no private key.
-- **The pins** are the `.pub` files in [`src/fsbpyr/release-keys/`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/src/fsbpyr/release-keys); a signature
+- **The pins** are the `.pub` files in [`src/fsbpyr/release-keys/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/release-keys); a signature
   by any of them passes. `make release` refuses a tree without any, which would burn the version.
   The suite compares them with [Security](User-Security#release-keys)'s "Release keys".
-- **One-time setup** ([§5.2](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/signing.md#52-one-time-setup)): make and pin K and R, with
+- **One-time setup** ([§5.2](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/signing.md#52-one-time-setup)): make and pin K and R, with
   the first signed version in
-  [`tools/release/first-signed-release`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tools/release/first-signed-release); remove the
+  [`tools/release/first-signed-release`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tools/release/first-signed-release); remove the
   organization's GitHub App's access or trust it as yourself; start the audit's record with
   `bash tools/release/audit.sh --accept`.
-- **Key changes** ([§5.4](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/signing.md#54-changing-keys)): a planned change of K takes two
+- **Key changes** ([§5.4](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/signing.md#54-changing-keys)): a planned change of K takes two
   releases; the first pins old K, new K and R and is signed by the old K, the second by the new.
   After K is lost or stolen, R signs the release that pins a new K and R
   (`make release-sign KEY=~/release-r.key`); after R is lost, the next release pins a new one;
@@ -158,11 +178,13 @@ account.
 | `make build` | build `dist/fsbpyr` with the installed fsbpyr (`PYTHON=3.X`: a variant from source) |
 | `make install`, `make uninstall` | install or remove `dist/fsbpyr`, its man page and completions |
 | `make check` | ruff and mypy |
-| `make check-c` | clang's static analyser over the launcher (informational) |
+| `make check-c` | clang's static analyser over the launcher; a finding fails the full suite's run |
 | `make test-ci`, `make test`, `make test-corpus`, `make test-container`, `make test-portability` | the test tiers ([Testing](Dev-Testing#make-targets)) |
 | `make test-prereqs` | [what the full suite needs](Dev-Testing#when-the-machine-lacks-something) that this machine lacks |
 | `make test-vm` | [aarch64 apps in a QEMU VM](Dev-Testing#the-page-size-smoke-test) with EL8's 64K-page kernel |
+| `make mutate FILE=x.c TESTS=...` | [mutation testing](Dev-Testing#make-targets) of a launcher source against the tests whose probes compile it |
+| `make perf OLD=PATH` | start, build and inspect against the previous release's fsbpyr, a table for [`docs/performance.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/performance.md) (every release, before `make release-prep`) |
 | `make test-el8`, `make test-el8-stub`, `make test-el8-portability` | [the EL8 test mode](Dev-Testing#the-el8-test-mode) |
-| `make release-prep`, `make release` | end a branch with the release commit; then [everything else](#release-keys) |
+| `make release-prep`, `make release` | end a branch with the release commit (after `make perf`); then [everything else](#release-keys) |
 | `make release-assets`, `make release-sign`, `make release-check`, `make release-audit` | the parts of `make release` |
 | `make clean` | remove `dist/` |

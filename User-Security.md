@@ -244,7 +244,7 @@ The most work, and you trust nothing but the sources you read.
 
 The two digests must be the same; for v0.30.0 they were. A build with a released fsbpyr checks
 fsbpyr's Python code only, and a `make bootstrap` build trusts no fsbpyr at all.
-[Verifying a release](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/CONTRIBUTING.md#verifying-a-release) has the full comparison.
+[Verifying a release](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/CONTRIBUTING.md#verifying-a-release) has the full comparison.
 
 ### If a check fails
 
@@ -538,7 +538,7 @@ So that you know what you are trusting:
 Someone who steals the GitHub account can build what they like, and it stays an unsigned draft.
 Published by hand, it is refused. This was played against a real repository, with real builds.
 [The repository](Dev-Repository#release-keys) has the procedure, and
-[`docs/signing.md`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/docs/signing.md) every decision and what it rests on.
+[`docs/signing.md`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/signing.md) every decision and what it rests on.
 
 ## What this does not protect against
 
@@ -567,7 +567,7 @@ install from the release page: never run anything else an alert links to.
 
 **To report a vulnerability,** open a private
 [GitHub security advisory](https://github.com/devitops-com/fsbpyr/security/advisories/new), not a
-public issue. Reports are acknowledged within 7 days, and [SECURITY.md](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/SECURITY.md) has the
+public issue. Reports are acknowledged within 7 days, and [SECURITY.md](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/SECURITY.md) has the
 policy.
 
 **Fixes.** Only the latest release is supported. When python-build-standalone fixes a security

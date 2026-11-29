@@ -34,7 +34,9 @@ of a project without a build system, of a directory and a single script are read
 script runs as `__main__`, and the smoke test only checks that it is there. (A
 `module:function` command that a project without a build system declares in
 `[project.scripts]` is imported like any console script.) Dependencies built from source
-distributions run their own build code in every case.
+distributions run their own build code in every case. That code runs with your rights, so build
+only projects you trust, or build an unknown one in an isolated, unprivileged environment such as
+a container or a throwaway account ([the project on the build host](Dev-Security#the-project-on-the-build-host)).
 
 ## What a project needs
 
@@ -84,7 +86,7 @@ path, and the build refuses `hello.cli:main`.
 
 ## A first build
 
-The corpus app [`pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/corpus/pandas-csv)
+The corpus app [`pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tests/corpus/pandas-csv)
 sums a CSV file with pandas. Its `pyproject.toml` has `requires-python = ">=3.12"`, a console
 script `corpus-pandas-csv` and a `uv.lock`. Built with fsbpyr 0.30.0 for Python 3.14:
 
@@ -122,12 +124,10 @@ What happened:
    system libraries the native code links that no wheel bundles. Here those are libstdc++,
    libgcc_s and zlib, which nearly every Linux system has.
 
-The uv on this build machine is the one that built the fsbpyr release (0.13.6 for 0.30.0). With
-another uv the build also warns, for example `fsbpyr: warning: uv 0.13.7 is not uv 0.13.6,
-which built this fsbpyr: the executable can differ from one built with uv 0.13.6, even from
-identical sources`: uv builds the project's wheel and installs every distribution, so another
-uv can give other bytes from the same sources. The warning does not stop the build, and
-`--strict` does not count it.
+The executable records the uv that ran its build (`uv` in `fsbpyr inspect`): uv builds the
+project's wheel and installs every distribution, so another uv can give other bytes from the
+same sources. Which uv built fsbpyr itself does not matter: it never reaches an app, and two
+fsbpyr that differ only in it build the same bytes.
 
 ## Which Python
 
@@ -166,7 +166,9 @@ fsbpyr: built .../pandas-csv/dist/corpus-pandas-csv (64.3 MB, entry corpus_panda
 
 The variant is checked as `fsbpyr self update` checks a download before anything runs it, and
 kept under `${XDG_CACHE_HOME:-~/.cache}/fsbpyr/downloads/` (`$FSBPYR_CACHE_DIR/downloads/`
-when that is set), so a later build uses it without a download, offline too. With `--offline`, a build that needs a
+when that is set), so a later build uses it without a download, offline too. The cache keeps the
+variants and stubs of the last two releases (and of the fsbpyr that runs); older ones are removed
+when the cache is next collected. With `--offline`, a build that needs a
 variant not yet in the cache stops instead of fetching it: `this project builds with Python
 3.12, which needs fsbpyr-3.12-x86_64-linux-gnu of release v0.30.0; it is not in the cache and
 --offline fetches nothing: run the build once without --offline`. `fsbpyr cache gc` leaves the
@@ -177,7 +179,7 @@ variant: it says how to build one from a checkout.
 to use for now: some widely used packages publish no 3.15 wheel yet, or none for the glibc 2.34
 baseline. The release's tests do not run what needs one of them on 3.15: onnxruntime, PyYAML,
 orjson, gnureadline, h5py and spaCy among others
-([`tests/support/no-wheels.txt`](https://github.com/devitops-com/fsbpyr/blob/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/support/no-wheels.txt)
+([`tests/support/no-wheels.txt`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tests/support/no-wheels.txt)
 keeps the list). The build prints `built on this host from sdists, not reproducible elsewhere:`
 and the names of every distribution it had to build from source.
 
@@ -190,14 +192,20 @@ requirements file for uv (nothing is written into the project), and installs:
 - from `poetry.lock`, the main group; from `pdm.lock`, the default group; from `Pipfile.lock`,
   the `default` section, never `develop`;
 - with markers evaluated for the app's Python and platform, every hash the lock lists for a
-  package, and `--require-hashes` when every package has one;
+  package (a file or URL entry with the hash the lock gives it), and `--require-hashes` when
+  every line has one: a directory or VCS entry, or an entry without a hash, leaves it off, and
+  `fsbpyr inspect --json` then shows the lock's `hashed` as false;
 - `--extra NAME` adds a Poetry `[extras]` entry or a PDM group of that name (an extra the lock
-  lacks is an error); a `Pipfile.lock` is complete, so `--extra` adds nothing to it.
+  lacks is an error); a `Pipfile.lock` is complete, so `--extra` adds nothing to it. From a
+  `poetry.lock`, the extra's packages are those Poetry marks with it (`extra == "NAME"`), with
+  each marker evaluated for the target and the extras asked for.
 
-A path dependency installs as a regular package, a VCS entry keeps its commit and a URL entry its
-hash. The build refuses, naming the entry: a package from another package index in a Poetry
-lock (its credentials are not in the lock: pass a requirements file with `--requirements`), a
-VCS entry without a commit, a missing path, and a package locked at two versions that both apply.
+A path dependency installs as a regular package, a VCS entry keeps its commit, and a file or
+URL entry its hash. The build refuses, naming the entry: a package from another package index in
+a Poetry lock (its credentials are not in the lock: pass a requirements file with
+`--requirements`), a VCS entry without a commit, a missing path, a package locked at two versions
+that both apply, and a `Pipfile.lock` `file` entry with two different hashes (uv takes one for a
+file).
 A `Pipfile.lock` entry from another index installs from the indexes uv is configured with, the
 lock's hashes deciding whether uv found the same files; the build says so. A lock that is out of
 date, whose hash (Poetry's `content-hash`, PDM's `content_hash`, Pipenv's `_meta.hash`) does not
@@ -206,7 +214,7 @@ record no groups: fsbpyr starts from the project's dependencies and follows the 
 so dev-only packages stay out. A PDM lock needs a group per package (the `inherit_metadata`
 strategy) or only the default group.
 
-The project fixture [`foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/fixtures/projects/foreign/poetry2)
+The project fixture [`foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tests/fixtures/projects/foreign/poetry2)
 (Poetry 2, `package-mode = false`, a `main.py` that prints which distributions are installed)
 built from its `poetry.lock`:
 
@@ -235,14 +243,14 @@ iniconfig absent
 colorama is locked for Windows only, packaging only in the extra `fancy`, and iniconfig only in
 the dev group, so none of them is installed. `fsbpyr inspect` shows the lock as
 `poetry.lock sha256:...`, `pdm.lock sha256:...` or `Pipfile.lock sha256:...`. The
-[`foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/fixtures/projects/foreign/pipenv)
+[`foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tests/fixtures/projects/foreign/pipenv)
 fixture, the same program with a `Pipfile` and `Pipfile.lock` and no `pyproject.toml`, builds
 with Python 3.12 because its lock says `"python_version": "3.12"`.
 
 ## Several commands in one executable
 
 A project with several console scripts and no `--entry` builds **one** executable that holds all
-of them. The test fixture [`multi`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/fixtures/projects/multi)
+of them. The test fixture [`multi`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tests/fixtures/projects/multi)
 declares two:
 
 ```toml
@@ -294,6 +302,9 @@ $ echo $?
   script's old file name works.
 - Only the exact name counts as the first argument: `multi /path/to/multi-beta` is not a
   command.
+- A command named like the executable (a project whose main script has its name) gets no link:
+  the executable is that command, whatever its first argument, and the build says to start the
+  others through their links (`start multi as multi, the others through their links`).
 - A link replaces a symlink, and the executable an earlier build of the same project wrote there
   for that one command (an fsbpyr executable of that name whose build information names the
   project), so a project that goes from one command to several replaces its own earlier output.
@@ -404,9 +415,8 @@ by a commit (`name @ git+URL@<40 hex>`) or a `#sha256=` URL counts as pinned for
 a commit is no hash: `--strict`, or a requirements file that has `--hash=` lines, refuses such a
 VCS line before uv runs, naming the file and the line.
 
-Eight kinds of warning do not count. Three describe the build machine: a uv version different
-from the one that built fsbpyr, git errors, and a `Pipfile.lock` package that uv installs from
-its own configured indexes. Four are guesses about the app: that a dependency may start helper
+Seven kinds of warning do not count. Two describe the build machine: git errors, and a
+`Pipfile.lock` package that uv installs from its own configured indexes. Four are guesses about the app: that a dependency may start helper
 interpreters, that a package may read files next to its `__file__` (the `--hints` list), that a
 package's Python code names a library no extension module loads, and that a package ships an
 executable file. One is advice: a project with `requirements/*.txt` and no `requirements.txt` is
@@ -465,11 +475,26 @@ stay silent. `--strict` counts it. The bytecode is the same either way.
 ## Native code and glibc
 
 uv picks wheels for glibc 2.34 (`manylinux_2_34`). A dependency without one is built from its
-source distribution with the build machine's C compiler. When that result needs a newer glibc
-than 2.34, fsbpyr builds it again against the Debian 12 sysroot (glibc 2.36) it links the
-launcher with, and warns about what still needs more than 2.34. A C++ extension cannot be
-rebuilt that way (the sysroot has no libstdc++), and neither can anything in an offline build:
-then the build machine's result is packaged and the build warns which glibc it needs.
+source distribution with the build machine's C compiler, and so are the project's own extension
+modules; fsbpyr packs the result as it was compiled. When that needs a newer glibc than 2.34, the
+build warns, naming the file and the glibc it needs, and the app then needs that glibc, as the
+build's summary and `fsbpyr inspect` say. A project whose extension calls glibc's `strtol`, built
+on Debian 13 (glibc 2.41):
+
+```console
+$ fsbpyr build --python 3.14
+...
+fsbpyr: warning: cext/_native.cpython-314-x86_64-linux-gnu.so needs glibc 2.38, more than the 2.34 baseline; on older systems it fails when imported
+fsbpyr: built .../cext/dist/cext (27.9 MB, entry cext.cli:main, glibc >= 2.38)
+fsbpyr: target needs: glibc >= 2.38
+```
+
+Code compiled on the build machine, your own C extension included, is yours to make portable.
+fsbpyr makes sure the app runs on the machine it was built on; whether it also runs on a system
+with an older glibc is not something fsbpyr takes care of. If it has to, use a wheel of that code
+made for the baseline (for example with cibuildwheel) instead of compiling it on the build
+machine, or take care of its compatibility yourself, for instance by compiling it on a system
+whose glibc is not newer than the baseline.
 
 A build also warns when a native file needs a `GLIBCXX`, `CXXABI`, `GCC` or `ZLIB` version newer
 than `manylinux_2_34` systems provide, since it would fail to import on RHEL 9 or Ubuntu 22.04.
@@ -492,9 +517,8 @@ block). For 2.28 the build differs in four places:
   and kernel 4.18 headers instead of Debian 12's sysroot. The standard library and the boot code
   are the same bytes as in a default build.
 - **The wheels.** uv picks wheels for `manylinux_2_28`. A dependency without one is built from
-  its source distribution, and native code that then needs more than glibc 2.28 is built again
-  against the EL8 sysroot, with the limits [above](#native-code-and-glibc): no C++ extension,
-  nothing in an offline build.
+  its source distribution, and native code that then needs more than glibc 2.28 is packed as it
+  was compiled, with a warning, as [above](#native-code-and-glibc): the app then needs that glibc.
 - **The checks.** The warnings about `GLIBCXX`, `CXXABI`, `GCC` and `ZLIB` versions use the limits
   of `manylinux_2_28` (libstdc++ 8), and name RHEL 8.
 - **The record.** The build information records `glibc_baseline = "2.28"`, and `fsbpyr inspect`

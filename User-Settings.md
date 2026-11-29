@@ -80,7 +80,7 @@ Scripts have no `pyproject.toml` of a project to hold the table:
 
 ## Does my app need settings?
 
-Many apps need none: of the 65 apps in the corpus, 35 build and run with no `[tool.fsbpyr]`
+Many apps need none: of the 66 apps in the corpus, 36 build and run with no `[tool.fsbpyr]`
 table at all. Most of the others name one or two packages in `fs-packages`. To find out for your
 app:
 
@@ -116,7 +116,7 @@ Six packages are known to need it and are always on the list: babel, botocore, c
 litellm, matplotlib and torch (`fsbpyr inspect` shows them under `fs pkgs`).
 
 **Example: Flask templates.** The corpus app
-[`flask-jinja`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/corpus/flask-jinja)
+[`flask-jinja`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tests/corpus/flask-jinja)
 serves a Jinja template and a static file from its own package `corpus_flask`:
 
 ```
@@ -172,7 +172,7 @@ libraries. `allow-system-libs` names the libraries the target machine is expecte
 They appear in what the build prints as `target needs:` and in `fsbpyr inspect` as `needs`.
 
 **Example: LightGBM and OpenMP.** The corpus app
-[`boosting`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/corpus/boosting)
+[`boosting`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tests/corpus/boosting)
 uses xgboost and lightgbm. Built without the setting:
 
 ```console
@@ -222,7 +222,7 @@ the name of one of the app's commands (its link) runs that command; it is no hel
 interpreter.
 
 **Example: scikit-learn with joblib.** The corpus app
-[`sklearn`](https://github.com/devitops-com/fsbpyr/tree/b9a1e28af878f9a0606ae522ce15c05e07a73f2d/tests/corpus/sklearn) runs
+[`sklearn`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/tests/corpus/sklearn) runs
 `cross_val_score(..., n_jobs=2)`. Built with only `fs-packages = ["sklearn"]`, the build already
 warns:
 
