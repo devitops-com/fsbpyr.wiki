@@ -78,5 +78,5 @@ means and what to do. The two you are most likely to see:
 
 Open an issue at <https://github.com/devitops-com/fsbpyr/issues> with the build output, the
 output of `fsbpyr inspect BINARY`, and the failing command. A vulnerability goes to a private
-report as [SECURITY.md](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/SECURITY.md)
+report as [SECURITY.md](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/SECURITY.md)
 describes, not to an issue.

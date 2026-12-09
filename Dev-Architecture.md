@@ -8,9 +8,9 @@ How fsbpyr's parts fit together.
 
 | Program | Source | Runs | Details |
 |---|---|---|---|
-| **fsbpyr**, the tool | [`src/fsbpyr/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr) without `boot/` and `launcher/` | on the build machine, from source or as its own executable | [Build modules](Dev-Build-Modules), [Payload modules](Dev-Payload-Modules), [Runtime modules](Dev-Runtime-Modules) |
-| **the launcher** | [`src/fsbpyr/launcher/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/launcher), C, linked statically with CPython | first, in every executable | [Launcher](Dev-Launcher) |
-| **the boot code** | [`src/fsbpyr/boot/`](https://github.com/devitops-com/fsbpyr/tree/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/boot), Python | inside every executable, after the launcher | [Boot modules](Dev-Boot-Modules) |
+| **fsbpyr**, the tool | [`src/fsbpyr/`](https://github.com/devitops-com/fsbpyr/tree/v0.33.0/src/fsbpyr) without `boot/` and `launcher/` | on the build machine, from source or as its own executable | [Build modules](Dev-Build-Modules), [Payload modules](Dev-Payload-Modules), [Runtime modules](Dev-Runtime-Modules) |
+| **the launcher** | [`src/fsbpyr/launcher/`](https://github.com/devitops-com/fsbpyr/tree/v0.33.0/src/fsbpyr/launcher), C, linked statically with CPython | first, in every executable | [Launcher](Dev-Launcher) |
+| **the boot code** | [`src/fsbpyr/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.33.0/src/fsbpyr/boot), Python | inside every executable, after the launcher | [Boot modules](Dev-Boot-Modules) |
 
 They meet at two interfaces:
 
@@ -19,8 +19,8 @@ They meet at two interfaces:
   self-hosting); the launcher reads it in C (`launcher/format.h`, `payload.c`). Tests keep the
   record layouts of `payload/format.py` and `launcher/format.h` equal.
 - **The `_fsbpyr` built-in module** that the launcher gives the boot code
-  ([`launcher/module.c`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/src/fsbpyr/launcher/module.c),
-  typed in [`stubs/_fsbpyr.pyi`](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/stubs/_fsbpyr.pyi)):
+  ([`launcher/module.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/module.c),
+  typed in [`stubs/_fsbpyr.pyi`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/stubs/_fsbpyr.pyi)):
   index lookups, blob reads, directory views, `info()` (with `AT_EXECFN`, the path `execve` was
   given, for `sys.argv[0]`), and `sync`, which writes files into the cache. The boot code never
   parses the payload itself; its unit tests run against a Python stand-in of `_fsbpyr` that a
@@ -170,4 +170,4 @@ users ([Security](Dev-Security)).
   ([Security](Dev-Security)).
 
 Design decisions cited by number (D9, D38, ...) are defined in the implementation plan's
-[§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/f60cbd4c8eeaa234c878bd6563ec03888105cbd4/docs/IMPLEMENTATION_PLAN.md#2-key-decisions).
+[§2 Key decisions](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/docs/IMPLEMENTATION_PLAN.md#2-key-decisions).
