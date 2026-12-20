@@ -88,7 +88,7 @@ curl -LsSf "$url" | FSBPYR_VERIFY=1 sh                      # also check the att
 curl -LsSf "$url" | FSBPYR_INSTALL_DIR=/opt/fsbpyr/bin sh   # into this directory
 ```
 
-A tag's own copy installs that version: `https://github.com/devitops-com/fsbpyr/releases/download/v0.34.0/install.sh`.
+A tag's own copy installs that version: `https://github.com/devitops-com/fsbpyr/releases/download/v0.35.0/install.sh`.
 
 The shell the installer ran from does not see the change: the installer prints the `source`
 line that puts the directory on its `PATH` (`source $HOME/.local/bin/env`). Until you run it or
@@ -101,7 +101,7 @@ nothing checks the script. The release's signed `SHA256SUMS` lists `install.sh`,
 checked first. In an empty directory:
 
 ```sh
-base=https://github.com/devitops-com/fsbpyr/releases/download/v0.34.0
+base=https://github.com/devitops-com/fsbpyr/releases/download/v0.35.0
 for file in install.sh SHA256SUMS SHA256SUMS.sig; do curl -fLO "$base/$file"; done
 ```
 
@@ -112,7 +112,7 @@ fsbpyr verify --project fsbpyr install.sh
 ```
 
 Without one, follow [With system tools](User-Security#with-system-tools) in the same
-directory, with `tag=v0.34.0 asset=install.sh exe=install.sh`: no fsbpyr takes part. Run
+directory, with `tag=v0.35.0 asset=install.sh exe=install.sh`: no fsbpyr takes part. Run
 `sh install.sh` (options after it, variables before `sh`) only when the check passes: `VERIFIED`,
 naming `install.sh`.
 
@@ -184,7 +184,7 @@ $ fsbpyr --version
 ```
 
 A build from an untagged commit prints `untagged-<commit>`. What changed in each release is in
-the [changelog](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/CHANGELOG.md).
+the [changelog](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/CHANGELOG.md).
 
 ## Building fsbpyr from source
 
@@ -211,4 +211,4 @@ runtime of the fsbpyr that runs it, so only fsbpyr's Python code comes from your
 
 To trust no fsbpyr at all, `make bootstrap` takes a checkout to an installed fsbpyr. It needs `make`,
 uv, and on Debian trixie the pinned Python, `curl` and `zstd`; elsewhere podman. The steps are
-described at the top of [`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tools/bootstrap.sh).
+described at the top of [`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/tools/bootstrap.sh).

@@ -1,6 +1,6 @@
 # Payload modules
 
-The package [`src/fsbpyr/payload/`](https://github.com/devitops-com/fsbpyr/tree/v0.34.0/src/fsbpyr/payload) is the Python side of the executable
+The package [`src/fsbpyr/payload/`](https://github.com/devitops-com/fsbpyr/tree/v0.35.0/src/fsbpyr/payload) is the Python side of the executable
 format. The byte layouts are on [Executable format](Dev-Executable-Format); the launcher,
 which reads the same bytes in C, is on [Launcher](Dev-Launcher).
 
@@ -52,10 +52,10 @@ flag marks them.
 
 ### `format`
 
-[`src/fsbpyr/payload/format.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/format.py)
+[`src/fsbpyr/payload/format.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/payload/format.py)
 
 Format version 7 as `struct` layouts, enums and constants, the format's single source of truth
-([docs/format.md](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/docs/format.md); the launcher's `format.h` mirrors it, checked by a test),
+([docs/format.md](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/docs/format.md); the launcher's `format.h` mirrors it, checked by a test),
 with the integrity digest, the shared thread helpers, and the string, path and name checks of
 writer and reader. The constants are in
 [Executable format, Constants](Dev-Executable-Format#constants); `THREADS` is at most 8 and
@@ -109,7 +109,7 @@ Imported by: `fsbpyr.assemble`, `fsbpyr.build`, `fsbpyr.classify`, `fsbpyr.cli`,
 
 ### `spec`
 
-[`src/fsbpyr/payload/spec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/spec.py)
+[`src/fsbpyr/payload/spec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/payload/spec.py)
 
 The writer's input: frozen dataclasses for the header fields, modules, files, distributions and
 blobs. A blob's stored bytes are `bytes` or an `Extent`, a range of a file identified by its
@@ -164,7 +164,7 @@ Imported by: `fsbpyr.assemble`, `fsbpyr.build`, `fsbpyr.classify`, `fsbpyr.compi
 
 ### `spill`
 
-[`src/fsbpyr/payload/spill.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/spill.py)
+[`src/fsbpyr/payload/spill.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/payload/spill.py)
 
 The spill is one temporary file in the output's directory, created with the prefix
 `.fsbpyr-spill-` and unlinked at once. Compressed bytes are appended to it and blobs hold
@@ -200,7 +200,7 @@ Imported by: `fsbpyr.build`, `fsbpyr.classify`.
 
 ### `writer`
 
-[`src/fsbpyr/payload/writer.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/writer.py)
+[`src/fsbpyr/payload/writer.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/payload/writer.py)
 
 The deterministic encoder and executable assembler. `write_payload` validates the spec, sorts
 modules, files and distributions by their key's UTF-8 bytes, and orders, deduplicates and packs
@@ -209,7 +209,7 @@ only when `blocks` is on. Blobs bound for a block are keyed by the SHA-256 of th
 runtime blob that `convert` returns raw packs as the zstd frame it was built as. The blob data is
 streamed out first (blocks compressed ahead on up to `THREADS` threads), then the header and
 tables are written in front of it. Identical specs give identical bytes with the same zstd
-library version ([docs/format.md, Determinism](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/docs/format.md#determinism)).
+library version ([docs/format.md, Determinism](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/docs/format.md#determinism)).
 
 Classes (all private):
 
@@ -256,7 +256,7 @@ Imported by: `fsbpyr.assemble`, `fsbpyr.build`, `fsbpyr.runtime.registry`.
 
 ### `reader`
 
-[`src/fsbpyr/payload/reader.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/reader.py)
+[`src/fsbpyr/payload/reader.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/payload/reader.py)
 
 The validating reader, used by `fsbpyr inspect` (with `sizes` and `licensing`), the runtime
 registry, `links` (whether a file at a command link's path is an earlier build of the project),
@@ -297,7 +297,7 @@ Imported by: `fsbpyr.inspection`, `fsbpyr.licensing`, `fsbpyr.links`, `fsbpyr.pa
 
 ### `convert`
 
-[`src/fsbpyr/payload/convert.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/convert.py)
+[`src/fsbpyr/payload/convert.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/payload/convert.py)
 
 Turns a parsed payload back into a `PayloadSpec`, keeping every stored blob byte for byte: zstd
 frames, xz streams and pieces are copied as stored, while a block member comes back as its raw
@@ -318,7 +318,7 @@ Imported by: `fsbpyr.runtime.registry`.
 
 ## Tests
 
-The package's tests are in [`tests/unit/payload/`](https://github.com/devitops-com/fsbpyr/tree/v0.34.0/tests/unit/payload);
+The package's tests are in [`tests/unit/payload/`](https://github.com/devitops-com/fsbpyr/tree/v0.35.0/tests/unit/payload);
 [Testing](Dev-Testing) describes the suite.
 
 ## See also

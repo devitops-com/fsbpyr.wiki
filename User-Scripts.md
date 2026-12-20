@@ -54,7 +54,7 @@ is the project's command, several make an executable with a command per file (`m
 `__main__.py` named after the project). Test files (`test_*.py`, `*_test.py`, `conftest.py`, and
 files below a `test/` or `tests/` directory) are never commands.
 
-The test fixture [`scripts`](https://github.com/devitops-com/fsbpyr/tree/v0.34.0/tests/fixtures/projects/scripts)
+The test fixture [`scripts`](https://github.com/devitops-com/fsbpyr/tree/v0.35.0/tests/fixtures/projects/scripts)
 has a `pyproject.toml` with only a `[project]` table, a `uv.lock`, and:
 
 ```python
@@ -135,7 +135,7 @@ normalised as a project name is: a directory `My_Tools/` gives `dist/my-tools`.
   file.
 
 The directory below is the one fsbpyr's own end-to-end test
-[`test_loose_directory.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/e2e/test_loose_directory.py)
+[`test_loose_directory.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/tests/e2e/test_loose_directory.py)
 builds: four commands (one extensionless, one whose name starts with a digit), two helper
 modules, one of them named like the standard library's `calendar`, and a requirements file that
 names a local library `greet`:
@@ -292,7 +292,7 @@ kept, and written to `dist/<name>` in the script's directory, or to `-o`.
   fsbpyr writes nothing beside the script: no lock, environment or cache.
 
 The case of the end-to-end test
-[`test_single_script.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/e2e/test_single_script.py):
+[`test_single_script.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/tests/e2e/test_single_script.py):
 `report.py` with a block and a sibling `helpers.py`, and an unrelated `other.py` beside them:
 
 ```python
@@ -353,7 +353,7 @@ scripts instead, whatever its requirements say.
 - **Build:** the lock is installed as for any pip project; nothing of the directory is packaged.
 
 The case of the end-to-end test
-[`test_tool_binary.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/e2e/test_tool_binary.py),
+[`test_tool_binary.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/tests/e2e/test_tool_binary.py),
 a `linters/requirements.txt` written by `pip freeze` of an environment with flake8:
 
 ```
@@ -395,10 +395,16 @@ Tools differ in what they need:
   do so. A tool that runs a file of the host through `sys.executable` gets the executable's
   `unknown command` instead. In that `ansible-core` build, `ansible localhost -m ping -c local`
   fails with `tools: unknown command '.../AnsiballZ_ping.py'` in its module output, and
-  succeeds given a real interpreter: `-e ansible_python_interpreter=/usr/bin/python3`.
+  succeeds given a real interpreter: `-e ansible_python_interpreter=/usr/bin/python3`. Built
+  with `--interpreter-reexec --python-interpreter`
+  ([Settings](User-Settings#python-interpreter)), the executable runs such a file, and a
+  module on a pipe with pipelining, as Python, so the modules on the implicit `localhost` run in
+  the executable itself; that makes it a Python interpreter for whoever may start it.
 - **Interpreter-like commands** (`ipython`, `ansible-console`) are reachable through the
   executable's own name too (`tools ipython`), so a `sudo` rule must name the command's link,
-  not the executable.
+  not the executable. Built with `python-interpreter`, the executable's own name runs Python
+  itself, and a rule for a link keeps to that command only when it fixes the arguments
+  ([Security](User-Security#an-app-built-with-python-interpreter)).
 - **Licences:** you redistribute the tools; `fsbpyr inspect --licenses` lists the notices they
   ship, as for any app.
 

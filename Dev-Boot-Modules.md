@@ -1,6 +1,6 @@
 # Boot modules
 
-The package [`src/fsbpyr/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.34.0/src/fsbpyr/boot) is the Python code that runs inside every
+The package [`src/fsbpyr/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.35.0/src/fsbpyr/boot) is the Python code that runs inside every
 built executable: the boot module `_fsbpyr_boot.py` and the helper package `_fsbpyr_rt`.
 
 ## How the code gets into an executable
@@ -29,7 +29,7 @@ decompresses nothing it does not need; `_fsbpyr_rt` is imported when needed.
 The [launcher](Dev-Launcher#from-execve-to-the-boot-code) configures CPython and runs
 `_fsbpyr_boot.run()` through `Py_RunMain`. Its built-in module `_fsbpyr` is the boot code's
 bounds-checked access to the payload; the functions the boot code uses (documented at the top of
-[`module.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/module.c)):
+[`module.c`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/launcher/module.c)):
 
 | Function | Returns |
 |---|---|
@@ -53,7 +53,7 @@ reference" value.
 
 ## From `run()` to the app
 
-![Boot startup: _fsbpyr_boot.run() installs the import machinery, makes the command links for FSBPYR_INSTALL_LINKS and exits, or sets sys.argv[0], undoes the restart idiom, parses a command table and applies the service policies; then it serves a multiprocessing or helper-interpreter child, FSBPYR_GC or a self-test, or chooses the command and runs the target; a refused cache directory ends the start with exit 70](images/boot-startup.svg)
+![Boot startup: _fsbpyr_boot.run() installs the import machinery, makes the command links for FSBPYR_INSTALL_LINKS and exits, or sets sys.argv[0], undoes the restart idiom, parses a command table and applies the service policies; then it serves a multiprocessing or helper-interpreter child, FSBPYR_GC or a self-test, or chooses the command and runs the target, or, built with python-interpreter, runs a file named with a / or a program on a pipe as Python when no command is named; a refused cache directory ends the start with exit 70](images/boot-startup.svg)
 
 `_fsbpyr_boot.run()`:
 
@@ -82,9 +82,12 @@ reference" value.
     and looks its attribute up without calling it (`_check_entrypoint`; a package run as a module
     needs `<package>.__main__`), but only finds a script below `_fsbpyr_scripts`, whose top-level
     code must not run on the build host; then prints `fsbpyr selftest ok: <app>`, which the
-    build's smoke test (`smoke_test` in [`build.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/build.py)) requires.
+    build's smoke test (`smoke_test` in [`build.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/build.py)) requires.
 13. With a table of commands, chooses the command `argv` names
-    ([Several commands in one executable](#several-commands-in-one-executable)).
+    ([Several commands in one executable](#several-commands-in-one-executable)); in an
+    executable built with `python-interpreter`, a start that names none may run a Python file
+    of the host or a piped program instead (`_command`,
+    [Python files of the host](#python-files-of-the-host)).
 14. For a target below `_fsbpyr_scripts`, puts its module's directory, as `__file__` shows it
     (`<dir of exe>/sub` for `_fsbpyr_scripts.sub.tool`), first on `sys.path`, as
     `python dir/script.py` does.
@@ -120,9 +123,15 @@ A build with several commands ([Build modules](Dev-Build-Modules)) stores the en
   name), else that basename without `.py` (a `name.py` link an old crontab line runs).
 - Else, as `<exe> COMMAND args...`, the command `argv[1]` names exactly, which then sees
   `[COMMAND, *args]`, as through its link. A command name cannot hold a `/`, so
-  `<exe> /path/to/command` is the restart idiom or a file argument.
+  `<exe> /path/to/command` is the restart idiom or a file argument (with `python-interpreter`,
+  a Python file to run).
+- Else, in an executable built with `python-interpreter`, `_command` in the boot module runs
+  the start as Python where it has one of the two forms
+  ([Python files of the host](#python-files-of-the-host)).
 - Else it writes `usage: <name> COMMAND [ARGUMENT...]` and the commands to stderr (after
-  `<name>: unknown command '<argument>'` when an argument was given) and exits 2.
+  `<name>: unknown command '<argument>'` when an argument was given) and exits 2; with
+  `python-interpreter` the usage has a second line,
+  `<name> PATH [ARGUMENT...]  (a Python file, named with a "/"; with no argument, a Python program on a pipe)`.
 
 A start under a command's name that is not the executable's (`commands.is_sibling`: a symlink
 named for the command, since `sys.executable` is the resolved path) is never a helper interpreter:
@@ -286,6 +295,39 @@ Multiprocessing children start from `/proc/self/exe` (the `multiprocessing.spawn
 parent and children never run different versions of the file. Users' view:
 [`interpreter-reexec`](User-Settings#interpreter-reexec).
 
+## Python files of the host
+
+A build with `python-interpreter` (D47) records `"python_interpreter": true` in `build_info`.
+`_command`, which `run()` calls in step 13 instead of `commands.choose`, looks the command up
+with `commands.find`; when there is none and the build information holds the key's name (a
+search of the string, before anything is parsed or imported), it imports
+`_fsbpyr_rt.interpreter`, whose `chosen` parses `build_info` and `program` returns the code
+`argv` asks for:
+
+- `<exe> PATH [ARGUMENT...]`, PATH holding a `/`: the file as `python PATH ARGUMENT...` runs
+  it. `sys.argv` is `argv[1:]`, the directory of the file's real path goes first on `sys.path`,
+  and `__main__` gets `__file__` (PATH made absolute against the working directory, nothing
+  collapsed), a `SourceFileLoader` as `__loader__` and, below 3.15, `__cached__ = None`. A file
+  that cannot be read ends with `<argv[0]>: can't open file '<path>': [Errno N] <text>` and
+  exit 2, as under CPython.
+- `<exe>` alone, descriptor 0 a FIFO or a socket: the program read from standard input to its
+  end, with `sys.argv == ['']`, `''` first on `sys.path` and `__file__` `<stdin>`.
+
+Both drop `_fsbpyr_boot` from `__main__`'s names and compile with `dont_inherit`; a syntax
+error goes to `sys.excepthook` without a frame of the module and ends with exit 1. Anything
+else (a terminal, `/dev/null`, a file or no descriptor 0 as standard input, an option, `-`, a
+word without a `/`) gives `None`, and `choose(..., python=True)` writes the usage with its
+second line and exits 2. `_command` runs the code with `exec` in `__main__`'s namespace and then
+`sys.exit()`: the `exec` is in the boot module, whose frames the excepthook hides, so a
+traceback starts at the program's own frame, as under `python FILE`.
+
+This comes after every child check of step 9, GC and the self-test, so `-m`, `-c` and payload
+scripts stay `reexec`'s; the build requires `interpreter-reexec = true` with the setting, so
+the program's own `-m` and `-c` children run as Python. No caller is checked
+([Security](Dev-Security#python-files-of-the-host)). A start that names a command costs a
+second `find`; one that names none in an executable without the setting, a search of
+`build_info`.
+
 ## Services and containers
 
 - **`PYTHONUNBUFFERED`**, set and not empty, makes the launcher configure stdout and stderr
@@ -310,12 +352,12 @@ pipes), so with it set the boot module first compares stdout's and stderr's devi
 Imports below use the names inside the executable (`_fsbpyr_rt.<name>`); the module graph lists
 them as `fsbpyr.boot._fsbpyr_rt.<name>`. `_fsbpyr_boot`, `native`, `resources`, `metadata`,
 `selftest` and `trace` also import the launcher's built-in `_fsbpyr` at module level, `fixups`
-inside one function; `gc`, `mp`, `reexec`, `commands`, `links`, `restart` and `service` do not
-use it.
+inside one function; `gc`, `mp`, `reexec`, `interpreter`, `commands`, `links`, `restart` and
+`service` do not use it.
 
 ### `_fsbpyr_boot`
 
-[`src/fsbpyr/boot/_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_boot.py)
+[`src/fsbpyr/boot/_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_boot.py)
 
 The bootstrap described above, with the executable's `info()` as `INFO` and its path as `ROOT`.
 `PayloadLoader.exec_module` carries the file name `<frozen importlib._bootstrap_fsbpyr>`, so that
@@ -345,13 +387,14 @@ Public functions:
 Rules it enforces: those above.
 
 Imports: `_fsbpyr_rt.native`, `_fsbpyr_rt.mp`, `_fsbpyr_rt.restart`, `_fsbpyr_rt.reexec`,
+`_fsbpyr_rt.interpreter`,
 `_fsbpyr_rt.resources`, `_fsbpyr_rt.metadata`, `_fsbpyr_rt.commands`, `_fsbpyr_rt.service`,
 `_fsbpyr_rt.links`, `_fsbpyr_rt.trace`, `_fsbpyr_rt.selftest`, `_fsbpyr_rt.fixups` (all lazy).
 Imported by: none in the package graph; the launcher imports it by name.
 
 ### `native`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/native.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/native.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/native.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/native.py)
 
 [Native code and the cache](#native-code-and-the-cache). Each process remembers the payload
 files it has checked (a bit per file) and the resource paths it has extracted; the paths it wrote
@@ -401,7 +444,7 @@ Imported by: `_fsbpyr_boot`, `_fsbpyr_rt.fixups`, `_fsbpyr_rt.resources`,
 
 ### `resources`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/resources.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/resources.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/resources.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/resources.py)
 
 [Resources and metadata](#resources-and-metadata). Its own `as_file` for `PayloadTraversable`
 yields the extracted path instead of a temporary copy.
@@ -427,7 +470,7 @@ Imported by: `_fsbpyr_boot`, `_fsbpyr_rt.metadata`.
 
 ### `metadata`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/metadata.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/metadata.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/metadata.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/metadata.py)
 
 Distributions are found only when the executable is on the request's search path (by default
 `sys.path`).
@@ -447,7 +490,7 @@ Imported by: `_fsbpyr_boot`.
 
 ### `commands`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/commands.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/commands.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/commands.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/commands.py)
 
 [Several commands in one executable](#several-commands-in-one-executable). `EXIT_USAGE` is 2.
 
@@ -460,8 +503,9 @@ Public functions:
   than the executable's own.
 - `find(commands, argv)`: `(target, shift)` for the command `argv` starts, `shift` saying whether
   `argv` loses its first item; `None` if it starts none.
-- `choose(commands, argv)`: the target of the command `argv` starts, shifting `argv` for
-  `<exe> COMMAND`; without a command, the usage on stderr and exit 2.
+- `choose(commands, argv, *, python=False)`: the target of the command `argv` starts, shifting
+  `argv` for `<exe> COMMAND`; without a command, the usage on stderr and exit 2, with
+  `python` its second line for the forms `_fsbpyr_rt.interpreter` runs.
 
 Imports: none.
 Imported by: `_fsbpyr_boot`, `_fsbpyr_rt.links`, `_fsbpyr_rt.mp`; in the tool, `fsbpyr.build`,
@@ -469,7 +513,7 @@ Imported by: `_fsbpyr_boot`, `_fsbpyr_rt.links`, `_fsbpyr_rt.mp`; in the tool, `
 
 ### `links`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/links.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/links.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/links.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/links.py)
 
 `FSBPYR_INSTALL_LINKS=DIR app` makes in `DIR` an absolute symlink to the executable's real path
 per command (the app's name for a single command), and `<name>.py` too for a script target
@@ -492,7 +536,7 @@ Imported by: `_fsbpyr_boot`.
 
 ### `restart`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/restart.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/restart.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/restart.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/restart.py)
 
 [The restart idiom](#sysargv0-and-the-restart-idiom). It imports only the built-in `posix`.
 
@@ -513,7 +557,7 @@ Imported by: `_fsbpyr_boot`, `_fsbpyr_rt.reexec`.
 
 ### `service`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/service.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/service.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/service.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/service.py)
 
 [Services and containers](#services-and-containers). `EXIT_SIGTERM` is 143.
 
@@ -532,7 +576,7 @@ Imported by: `_fsbpyr_boot`.
 
 ### `mp`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/mp.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/mp.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/mp.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/mp.py)
 
 [Multiprocessing children](#children-through-sysexecutable). It knows the forkserver command
 line of 3.12 and of 3.13 and later, and the keywords each version may send (`authkey_r` from
@@ -555,7 +599,7 @@ Imported by: `_fsbpyr_boot`, `_fsbpyr_rt.reexec`.
 
 ### `reexec`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/reexec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/reexec.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/reexec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/reexec.py)
 
 [Helper interpreters](#children-through-sysexecutable). A payload script, named by its path
 inside the executable or, for the scripts root, beside it, runs through `runpy` as the module
@@ -580,9 +624,30 @@ imported, and a script must be a payload module file whose spec has that origin.
 Imports: `_fsbpyr_rt.mp`, `_fsbpyr_rt.restart` (top).
 Imported by: `_fsbpyr_boot`.
 
+### `interpreter`
+
+[`src/fsbpyr/boot/_fsbpyr_rt/interpreter.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/interpreter.py)
+
+[Python files of the host](#python-files-of-the-host), for an executable built with
+`python-interpreter` (D47). `EXIT_USAGE` is 2, CPython's status for a file it cannot open.
+
+Public functions:
+
+- `chosen(build_info)`: whether the build information says `"python_interpreter": true`.
+- `program(argv)`: the compiled code `argv` asks for, a file named with a `/` or a program on a
+  pipe or a socket as standard input, with `sys.argv`, `sys.path` and `__main__` made what
+  `python` makes them; `None` when `argv` names no program.
+
+Rules it enforces: only those two forms; standard input is read only when it is a FIFO or a
+socket; a file that cannot be read and a syntax error end as under CPython (exit 2 and 1).
+
+Imports: none.
+Imported by: `_fsbpyr_boot` (lazy, only for a start that names no command in an executable
+whose build information holds the key).
+
 ### `fixups`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/fixups.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/fixups.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/fixups.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/fixups.py)
 
 Adjustments to particular modules, applied by `PayloadLoader` right after the module's code has
 run:
@@ -606,7 +671,7 @@ Imported by: `_fsbpyr_boot`.
 
 ### `gc`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/gc.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/gc.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/gc.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/gc.py)
 
 The cache collector, standard library only: an app runs it with `FSBPYR_GC`, the tool for
 `fsbpyr cache gc` and for its own cache (`runtime/collect.py`, same rules). Its docstring's rules:
@@ -656,7 +721,7 @@ Imported by: `_fsbpyr_rt.native` (lazy); in the tool, `fsbpyr.cli`, `fsbpyr.runt
 
 ### `selftest`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/selftest.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/selftest.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/selftest.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/selftest.py)
 
 `FSBPYR_SELFTEST=natives`: each native extension and its closure are put into the cache, and
 the executable's own program interpreter (`PT_INTERP`, the build target's) resolves their
@@ -676,7 +741,7 @@ Imported by: `_fsbpyr_boot`.
 
 ### `trace`
 
-[`src/fsbpyr/boot/_fsbpyr_rt/trace.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/trace.py)
+[`src/fsbpyr/boot/_fsbpyr_rt/trace.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/src/fsbpyr/boot/_fsbpyr_rt/trace.py)
 
 `FSBPYR_TRACE`: at exit, one line on stderr, `fsbpyr-trace ` and JSON: the modules loaded from
 the payload by distribution (`""` for none, boot modules left out), the paths extracted into the
@@ -693,10 +758,10 @@ Imported by: `_fsbpyr_boot`.
 
 ## Tests
 
-The tests in [`tests/unit/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.34.0/tests/unit/boot) run the boot module in-process against a
-pure-Python stand-in of `_fsbpyr` ([`tests/support/standin.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/support/standin.py),
+The tests in [`tests/unit/boot/`](https://github.com/devitops-com/fsbpyr/tree/v0.35.0/tests/unit/boot) run the boot module in-process against a
+pure-Python stand-in of `_fsbpyr` ([`tests/support/standin.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/tests/support/standin.py),
 built on the payload reader); the contract battery
-[`tests/support/contract.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/support/contract.py) runs against the stand-in and,
+[`tests/support/contract.py`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/tests/support/contract.py) runs against the stand-in and,
 inside a built executable, against the C module, which must agree.
 [Testing](Dev-Testing) describes the suite.
 

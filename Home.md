@@ -18,8 +18,8 @@ GitHub account cannot ship you an update: `fsbpyr self update` refuses anything 
 sign. Every executable checks its whole file before it runs, and you can sign your own apps with
 one option. [Security](User-Security) covers all of it.
 
-> This wiki describes **fsbpyr 0.34.0**. Links into the repository point at the
-> [commit](https://github.com/devitops-com/fsbpyr/tree/v0.34.0) the wiki was published from, whose code is that of v0.34.0. For a later
+> This wiki describes **fsbpyr 0.35.0**. Links into the repository point at the
+> [commit](https://github.com/devitops-com/fsbpyr/tree/v0.35.0) the wiki was published from, whose code is that of v0.35.0. For a later
 > release, the
 > repository's [changelog](https://github.com/devitops-com/fsbpyr/blob/main/CHANGELOG.md) says
 > what changed.
@@ -38,7 +38,7 @@ The whole guide as one PDF: [fsbpyr-User-Guide.pdf](fsbpyr-User-Guide.pdf)
 4. [Building an app](User-Building): what fsbpyr builds, several commands, locks, every option
 5. [Scripts and tools](User-Scripts): projects without a build system, directories of scripts,
    single scripts, tools from a requirements file, deploying them
-6. [Settings in `pyproject.toml`](User-Settings): `fs-packages`, `allow-system-libs`, `interpreter-reexec`
+6. [Settings in `pyproject.toml`](User-Settings): `fs-packages`, `allow-system-libs`, `interpreter-reexec`, `python-interpreter`
 7. [Inspecting an executable](User-Inspecting)
 8. [Running a built app](User-Running): the cache, environment variables, services, checking a target
 9. [Other commands](User-Other-Commands): `cache`, `runtime`, `self`, `completion`, `man`

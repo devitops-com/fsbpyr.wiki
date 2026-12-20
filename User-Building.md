@@ -86,7 +86,7 @@ path, and the build refuses `hello.cli:main`.
 
 ## A first build
 
-The corpus app [`pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/v0.34.0/tests/corpus/pandas-csv)
+The corpus app [`pandas-csv`](https://github.com/devitops-com/fsbpyr/tree/v0.35.0/tests/corpus/pandas-csv)
 sums a CSV file with pandas. Its `pyproject.toml` has `requires-python = ">=3.12"`, a console
 script `corpus-pandas-csv` and a `uv.lock`. Built with fsbpyr 0.30.0 for Python 3.14:
 
@@ -179,7 +179,7 @@ variant: it says how to build one from a checkout.
 to use for now: some widely used packages publish no 3.15 wheel yet, or none for the glibc 2.34
 baseline. The release's tests do not run what needs one of them on 3.15: onnxruntime, PyYAML,
 orjson, gnureadline, h5py and spaCy among others
-([`tests/support/no-wheels.txt`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/support/no-wheels.txt)
+([`tests/support/no-wheels.txt`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/tests/support/no-wheels.txt)
 keeps the list). The build prints `built on this host from sdists, not reproducible elsewhere:`
 and the names of every distribution it had to build from source.
 
@@ -214,7 +214,7 @@ record no groups: fsbpyr starts from the project's dependencies and follows the 
 so dev-only packages stay out. A PDM lock needs a group per package (the `inherit_metadata`
 strategy) or only the default group.
 
-The project fixture [`foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/v0.34.0/tests/fixtures/projects/foreign/poetry2)
+The project fixture [`foreign/poetry2`](https://github.com/devitops-com/fsbpyr/tree/v0.35.0/tests/fixtures/projects/foreign/poetry2)
 (Poetry 2, `package-mode = false`, a `main.py` that prints which distributions are installed)
 built from its `poetry.lock`:
 
@@ -243,14 +243,14 @@ iniconfig absent
 colorama is locked for Windows only, packaging only in the extra `fancy`, and iniconfig only in
 the dev group, so none of them is installed. `fsbpyr inspect` shows the lock as
 `poetry.lock sha256:...`, `pdm.lock sha256:...` or `Pipfile.lock sha256:...`. The
-[`foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/v0.34.0/tests/fixtures/projects/foreign/pipenv)
+[`foreign/pipenv`](https://github.com/devitops-com/fsbpyr/tree/v0.35.0/tests/fixtures/projects/foreign/pipenv)
 fixture, the same program with a `Pipfile` and `Pipfile.lock` and no `pyproject.toml`, builds
 with Python 3.12 because its lock says `"python_version": "3.12"`.
 
 ## Several commands in one executable
 
 A project with several console scripts and no `--entry` builds **one** executable that holds all
-of them. The test fixture [`multi`](https://github.com/devitops-com/fsbpyr/tree/v0.34.0/tests/fixtures/projects/multi)
+of them. The test fixture [`multi`](https://github.com/devitops-com/fsbpyr/tree/v0.35.0/tests/fixtures/projects/multi)
 declares two:
 
 ```toml
@@ -302,6 +302,11 @@ $ echo $?
   script's old file name works.
 - Only the exact name counts as the first argument: `multi /path/to/multi-beta` is not a
   command.
+- Built with [`python-interpreter`](User-Settings#python-interpreter), the executable is also
+  a Python interpreter for a start that names no command: `multi /path/to/file.py ARGUMENT...`
+  runs the file as `python` would, and `multi` alone runs a program on a pipe as standard input.
+  Any other start without a command still lists the commands and exits 2, and the usage then
+  has a second line for these two forms.
 - A command named like the executable (a project whose main script has its name) gets no link:
   the executable is that command, whatever its first argument, and the build says to start the
   others through their links (`start multi as multi, the others through their links`).
@@ -354,6 +359,7 @@ script that is not Python (a shell script) is not packaged, and the build warns,
 | `--best-compression / --no-best-compression` | `best-compression` | native files as xz -6 instead of zstd 9: smaller (about 11% for an app with numpy and onnxruntime), slower build and slower first run; not with `--fast-compression` |
 | `--hints / --no-hints` | — | also list packages that may read files next to `__file__`, and system libraries the code may open by name (guesses) |
 | `--interpreter-reexec / --no-interpreter-reexec` | `interpreter-reexec` | how the app's own children started as Python (`sys.executable -m ...`) are treated ([Settings](User-Settings#interpreter-reexec)) |
+| `--python-interpreter / --no-python-interpreter` | `python-interpreter` | let an executable of several commands run a Python file of the host (`EXE PATH`, PATH with a `/`) or a program on a pipe (`EXE` alone) as `python` does, for every caller, which makes it a Python interpreter for whoever may start it; needs `--interpreter-reexec` ([Settings](User-Settings#python-interpreter)) |
 | `--smoke / --no-smoke` | — | run the new executable once as a smoke test (default) or skip it |
 | `--smoke-args ARGS` | `smoke-args` | also run the new executable with ARGS and fail the build unless it exits 0; with several commands the first word is the command |
 | `--strict / --no-strict` | `strict` | fail the build on any warning about the app and on an unlocked build |

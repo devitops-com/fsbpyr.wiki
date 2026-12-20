@@ -24,7 +24,7 @@ configure.**
 | checks the whole file at every start | a bit flip, a truncated download or a changed byte stops the start | do nothing |
 | checks extracted native code before it loads it, in a cache only you can write | another local user cannot plant code in your app | do nothing |
 | refuses set-uid, set-gid and file-capability starts | an app cannot be turned into a way to gain privileges | do nothing |
-| treats arguments that look like Python as data | a sudo rule that runs your app does not become a way to run Python | do nothing |
+| treats arguments that look like Python as data | a sudo rule that runs your app does not become a way to run Python, unless you build it with [`python-interpreter`](#an-app-built-with-python-interpreter) | do nothing |
 | builds from pinned inputs and your lock | what goes into the file is what was reviewed | keep your lock |
 | attests releases, ships SBOMs and rebuilds them byte for byte | you can prove where a file came from, without trusting a signature | check, if you wish |
 | audits its own repository before every release | the maintainer finds tampering first, not you | do nothing |
@@ -244,7 +244,7 @@ The most work, and you trust nothing but the sources you read.
 
 The two digests must be the same; for v0.30.0 they were. A build with a released fsbpyr checks
 fsbpyr's Python code only, and a `make bootstrap` build trusts no fsbpyr at all.
-[Verifying a release](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/CONTRIBUTING.md#verifying-a-release) has the full comparison.
+[Verifying a release](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/CONTRIBUTING.md#verifying-a-release) has the full comparison.
 
 ### If a check fails
 
@@ -504,11 +504,38 @@ Every executable carries these, with nothing to set:
 - **Arguments are not code.** A command line that looks like a multiprocessing child or a helper
   interpreter runs only in a child of this same executable, with the same ids, and is matched
   exactly, never executed. `python -c` through your app works only if you turn on
-  [`interpreter-reexec`](User-Settings#interpreter-reexec).
+  [`interpreter-reexec`](User-Settings#interpreter-reexec). An app built with
+  `python-interpreter` is the exception ([below](#an-app-built-with-python-interpreter)).
 - **Files beside an app of scripts are data.** Every module comes from the payload, so a file planted
   beside the executable does not run as code.
 - **It uses no libraries of the target for its runtime.** CPython, OpenSSL and the others are inside
   the file, so a fix reaches an app only when it is rebuilt: see [Fixes](#when-something-goes-wrong).
+
+## An app built with `python-interpreter`
+
+An app of several commands built with [`python-interpreter`](User-Settings#python-interpreter)
+is a Python interpreter for whoever may start it. Started under a name that is none of its
+commands, it runs a Python file whose path it is given with a `/`, or a program it reads from a
+pipe or a socket on standard input, and it checks nothing about the caller: tools such as
+Ansible start it through shells and `sudo`, where no such check could hold. Treat a rule for it
+as a rule for `/usr/bin/python3`:
+
+- **A `sudo` rule that names the executable** and lets the user choose the arguments lets that
+  user run any Python code as the target user. So does a rule that allows no arguments: the
+  program then comes on standard input.
+- **A rule that names one of its command links** allows that command alone only with arguments
+  the user cannot choose. With free arguments, a first argument that names the executable itself
+  (`/proc/self/exe` does) makes the start one under the executable's own name, as gunicorn's and
+  Django's restarts need, and a Python file given as the next argument then runs.
+- **A start with no argument whose standard input is a pipe or a socket runs what it reads:** a
+  script that pipes into the executable, or a service that hands it a socket. A terminal,
+  `/dev/null` and a regular file are not read.
+- **What stays:** a start under a command's name runs that command, but for the restart above;
+  set-uid, set-gid and file-capability starts are refused (exit 70); the copies running at once
+  are limited; the `PYTHON*` variables but `PYTHONUNBUFFERED` stay ignored, and no variable
+  turns the setting on.
+- **To tell:** `fsbpyr inspect --json FILE` shows `"python_interpreter": true` in the
+  `build_info` of such an app. An app without it never runs a file of the host as Python.
 
 ## On the build machine
 
@@ -538,7 +565,7 @@ So that you know what you are trusting:
 Someone who steals the GitHub account can build what they like, and it stays an unsigned draft.
 Published by hand, it is refused. This was played against a real repository, with real builds.
 [The repository](Dev-Repository#release-keys) has the procedure, and
-[`docs/signing.md`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/docs/signing.md) every decision and what it rests on.
+[`docs/signing.md`](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/docs/signing.md) every decision and what it rests on.
 
 ## What this does not protect against
 
@@ -567,7 +594,7 @@ install from the release page: never run anything else an alert links to.
 
 **To report a vulnerability,** open a private
 [GitHub security advisory](https://github.com/devitops-com/fsbpyr/security/advisories/new), not a
-public issue. Reports are acknowledged within 7 days, and [SECURITY.md](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/SECURITY.md) has the
+public issue. Reports are acknowledged within 7 days, and [SECURITY.md](https://github.com/devitops-com/fsbpyr/blob/v0.35.0/SECURITY.md) has the
 policy.
 
 **Fixes.** Only the latest release is supported. When python-build-standalone fixes a security
