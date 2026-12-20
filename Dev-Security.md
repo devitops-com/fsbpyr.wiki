@@ -2,8 +2,8 @@
 
 What fsbpyr protects, from whom, and where that stops; where each defence sits in the code; the
 known limits; and how to report a vulnerability. The threat model is
-[docs/security.md](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/docs/security.md) at v0.33.0, the reporting policy
-[SECURITY.md](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/SECURITY.md), the user's side [Security](User-Security). Security has two
+[docs/security.md](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/docs/security.md) at v0.34.0, the reporting policy
+[SECURITY.md](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/SECURITY.md), the user's side [Security](User-Security). Security has two
 sides: the release chain, in which a stolen GitHub account gets nothing a client accepts
 ([Signatures](#signatures)), and the defences in every executable
 ([What stops what](#what-stops-what)).
@@ -12,7 +12,7 @@ sides: the release chain, in which a stolen GitHub account gets nothing a client
 
 Report it privately, as a
 [GitHub security advisory](https://github.com/devitops-com/fsbpyr/security/advisories/new),
-not as a public issue ([SECURITY.md](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/SECURITY.md) has the details). Reports are acknowledged
+not as a public issue ([SECURITY.md](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/SECURITY.md) has the details). Reports are acknowledged
 within 7 days. Say which fsbpyr is affected (`fsbpyr --version`) and how to reproduce the
 problem; for a built executable, `fsbpyr inspect --json` on it helps too. Only the latest release
 is supported: fixes come in a new release, and older releases are not patched.
@@ -24,7 +24,7 @@ zlib, libffi, liblzma, mpdecimal, bzip2, zstd, ncurses, libedit and libuuid), ne
 copies. A fix in any of them reaches an executable only when it is rebuilt with an fsbpyr that
 carries it. `fsbpyr inspect` names the runtime (`build_info.runtime`) and, where recorded, those
 libraries' versions (`components`: `component_versions` in
-[`runtime/pbs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/pbs.py), zstd's by `zstd_version` from the launcher's
+[`runtime/pbs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/pbs.py), zstd's by `zstd_version` from the launcher's
 `libzstd.a`). The app's dependencies and the libraries their wheels bundle come from its lock file
 and take a rebuild too. SECURITY.md says how soon a release with a fixed runtime follows a
 python-build-standalone release.
@@ -75,40 +75,40 @@ link directory.
 
 | | Check | Code |
 |---|---|---|
-| [1] | The python-build-standalone archive and each glibc sysroot package are checked against their pinned SHA-256 before extraction ([build inputs](#fsbpyrs-own-cache-and-the-build-inputs)) | `download` and `fetch` in [`runtime/pbs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/pbs.py), `_package` in [`runtime/sysroot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/sysroot.py), pins in [`runtime/pins.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/pins.py) |
-| [2] | A built runtime's stub and standard library are checked on load against the digests in `runtime.json` (`corrupt runtime file`); a self-hosted fsbpyr verifies its whole file before it reuses its embedded runtime | `Runtime.save`, `Runtime.load` and `Runtime.from_executable` in [`runtime/registry.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/registry.py) |
-| [3] | uv installs from the lock: `uv sync --locked` for `uv.lock` and a script's `<script>.lock`; a Poetry, PDM or Pipenv lock becomes a staging requirements file with every hash it records (a file entry's on its line), required when every line has one, and `build_info.lock.hashed` says whether it was; `--require-hashes` for a requirements file with hashes, or any under `--strict` | `staging_plan` in [`staging.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/staging.py), [`foreign.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/foreign.py), [`pipenv.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/pipenv.py) |
-| [4] | The build ends the file with the digest of everything before it, read back from the written file | `assemble` and `write_temporary` in [`payload/writer.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/payload/writer.py) |
-| [5] | [Checks from outside](#checking-an-executable-from-outside): attestations, the installer's SHA-256, `fsbpyr inspect --verify`, and the in-process checks of `self update` and the dispatch to another Python | [`inspection.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/inspection.py), [`selfupdate.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/selfupdate.py), [`dispatch.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/dispatch.py) |
-| [6] | Every start hashes the whole file before it believes any byte of it, and refuses a privileged start | [`launcher/integrity.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/integrity.c), `fsb_payload_open` in [`launcher/payload.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/payload.c), `main` in [`launcher/main.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/main.c) |
-| [7] | [The cache](#the-cache): a trusted way from `/`, private directories, each file's digest checked before first use | [`launcher/way.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/way.c), [`launcher/cache.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/cache.c) |
-| [8] | [The instance limit](#the-instance-limit) uses only a slot file nobody else may use | [`launcher/slots.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/slots.c) |
-| [9] | [Multiprocessing children and helper interpreters](#multiprocessing-children-and-helper-interpreters) run as Python only in a child of this executable with the same ids | [`_fsbpyr_rt/mp.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/mp.py), [`_fsbpyr_rt/reexec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/reexec.py) |
-| [10] | [Projects without a build system](#the-project-on-the-build-host): no build backend and no script runs; their inputs are read as data | [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/loose.py), `_uv_build` in [`staging.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/staging.py), [`venvdeps.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/venvdeps.py), [`importcheck.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/importcheck.py), `_check_entrypoint` in [`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_boot.py) |
-| [11] | [The files beside the executable](#scripts-and-the-files-beside-the-executable) are data: every module comes from the payload | `path_hook` and `_overlay_finder` in [`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_boot.py) |
-| [12] | [`FSBPYR_INSTALL_LINKS`](#linking-commands-on-the-target) makes only symlinks to the executable, with plain names, and replaces nothing | `install` in [`_fsbpyr_rt/links.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/links.py) |
-| [13] | [A glibc 2.28 stub](#the-glibc-228-stub) must match its release's signed sums when downloaded, and carry this fsbpyr's runtime id | `stub_for`, `_download` and `_checked` in [`runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/stubs.py), `stub_identity` in [`runtime/stub.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/stub.py) |
+| [1] | The python-build-standalone archive and each glibc sysroot package are checked against their pinned SHA-256 before extraction ([build inputs](#fsbpyrs-own-cache-and-the-build-inputs)) | `download` and `fetch` in [`runtime/pbs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/pbs.py), `_package` in [`runtime/sysroot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/sysroot.py), pins in [`runtime/pins.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/pins.py) |
+| [2] | A built runtime's stub and standard library are checked on load against the digests in `runtime.json` (`corrupt runtime file`); a self-hosted fsbpyr verifies its whole file before it reuses its embedded runtime | `Runtime.save`, `Runtime.load` and `Runtime.from_executable` in [`runtime/registry.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/registry.py) |
+| [3] | uv installs from the lock: `uv sync --locked` for `uv.lock` and a script's `<script>.lock`; a Poetry, PDM or Pipenv lock becomes a staging requirements file with every hash it records (a file entry's on its line), required when every line has one, and `build_info.lock.hashed` says whether it was; `--require-hashes` for a requirements file with hashes, or any under `--strict` | `staging_plan` in [`staging.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/staging.py), [`foreign.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/foreign.py), [`pipenv.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/pipenv.py) |
+| [4] | The build ends the file with the digest of everything before it, read back from the written file | `assemble` and `write_temporary` in [`payload/writer.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/writer.py) |
+| [5] | [Checks from outside](#checking-an-executable-from-outside): attestations, the installer's SHA-256, `fsbpyr inspect --verify`, and the in-process checks of `self update` and the dispatch to another Python | [`inspection.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/inspection.py), [`selfupdate.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/selfupdate.py), [`dispatch.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/dispatch.py) |
+| [6] | Every start hashes the whole file before it believes any byte of it, and refuses a privileged start | [`launcher/integrity.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/integrity.c), `fsb_payload_open` in [`launcher/payload.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/payload.c), `main` in [`launcher/main.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/main.c) |
+| [7] | [The cache](#the-cache): a trusted way from `/`, private directories, each file's digest checked before first use | [`launcher/way.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/way.c), [`launcher/cache.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/cache.c) |
+| [8] | [The instance limit](#the-instance-limit) uses only a slot file nobody else may use | [`launcher/slots.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/slots.c) |
+| [9] | [Multiprocessing children and helper interpreters](#multiprocessing-children-and-helper-interpreters) run as Python only in a child of this executable with the same ids | [`_fsbpyr_rt/mp.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/mp.py), [`_fsbpyr_rt/reexec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/reexec.py) |
+| [10] | [Projects without a build system](#the-project-on-the-build-host): no build backend and no script runs; their inputs are read as data | [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/loose.py), `_uv_build` in [`staging.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/staging.py), [`venvdeps.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/venvdeps.py), [`importcheck.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/importcheck.py), `_check_entrypoint` in [`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_boot.py) |
+| [11] | [The files beside the executable](#scripts-and-the-files-beside-the-executable) are data: every module comes from the payload | `path_hook` and `_overlay_finder` in [`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_boot.py) |
+| [12] | [`FSBPYR_INSTALL_LINKS`](#linking-commands-on-the-target) makes only symlinks to the executable, with plain names, and replaces nothing | `install` in [`_fsbpyr_rt/links.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/links.py) |
+| [13] | [A glibc 2.28 stub](#the-glibc-228-stub) must match its release's signed sums when downloaded, and carry this fsbpyr's runtime id | `stub_for`, `_download` and `_checked` in [`runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/stubs.py), `stub_identity` in [`runtime/stub.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/stub.py) |
 
 ## What stops what
 
 The defences of docs/security.md, with the decision of the
-[implementation plan](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/docs/IMPLEMENTATION_PLAN.md) that introduced each (code comments cite
+[implementation plan](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/docs/IMPLEMENTATION_PLAN.md) that introduced each (code comments cite
 these numbers); the sections below have the details.
 
 | Decision | Stops | Code |
 |---|---|---|
-| D17 | Fixed addresses: the launcher and runtime are a position-independent executable with RELRO, BIND_NOW, a non-executable stack and stack protector ([hardened launcher](#the-hardened-launcher)) | `COMPILE_FLAGS`, `LINK_FLAGS` in [`runtime/stub.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/stub.py) |
-| D19 | Corrupt code objects: every code blob is a checksummed zstd frame, required by readers, so `marshal.loads` never sees damaged bytes ([Code blobs are checksummed](#code-blobs-are-checksummed)) | `fsb_zstd_frame_ok` in [`launcher/payload.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/payload.c); [`payload/writer.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/payload/writer.py) and [`payload/reader.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/payload/reader.py) |
-| D20 | Another user planting a runtime or stub: a private cache root, and private directories below an app's ([build inputs](#fsbpyrs-own-cache-and-the-build-inputs)), runtime digests checked on load; a glibc 2.28 stub in `downloads/` has only the directory and its runtime id ([Known limits](#known-limits)) | `secure_directory`, `Runtime.load` in [`runtime/registry.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/registry.py), `stub_for` in [`runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/stubs.py) |
-| D22 | A caller pretending to be multiprocessing: exact command lines, decoded never executed, from a parent that is this executable with the same ids ([below](#multiprocessing-children-and-helper-interpreters)) | [`_fsbpyr_rt/mp.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/mp.py) |
-| D23, D44 | The same for helper interpreters (`-m`, `-c`, a `.py` file of the app), run only with `--interpreter-reexec` but for the app's own command scripts ([below](#multiprocessing-children-and-helper-interpreters)) | [`_fsbpyr_rt/reexec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/reexec.py), `is_sibling` in [`_fsbpyr_rt/commands.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/commands.py) |
-| D45 | Another user denying a user's starts through the instance limit ([The instance limit](#the-instance-limit)) | `fsb_hold_slot` in [`launcher/slots.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/slots.c) |
-| D31 | A changed executable: the whole file is checked against the digest in its trailer before anything else is read ([integrity check](#the-whole-file-integrity-check)) | `fsb_check_integrity` in [`launcher/integrity.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/integrity.c) |
-| D41 | A privileged start ([Privileged starts are refused](#privileged-starts-are-refused)) | `main` in [`launcher/main.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/main.c) |
-| D14 (`FSBPYR_INSTALL_LINKS`) | A caller using the links feature to create files as another user ([Linking commands](#linking-commands-on-the-target)) | `install` in [`_fsbpyr_rt/links.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/links.py), `_install_links` in [`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_boot.py) |
-| D24 (the overlay) | A file planted beside the executable running as code: modules always come from the payload ([Scripts](#scripts-and-the-files-beside-the-executable)) | `_shown`, `_overlay_finder` and `path_hook` in [`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_boot.py) |
-| D5 | Project code on the build host for projects without a build system, directories of scripts and single scripts ([The project on the build host](#the-project-on-the-build-host)) | [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/loose.py), `work_tree_files` in [`vcs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/vcs.py), [`venvdeps.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/venvdeps.py), [`foreign.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/foreign.py), [`pipenv.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/pipenv.py), [`importcheck.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/importcheck.py) |
-| D46 | A stub linked from other launcher sources, for another Python or target, or against another sysroot going into an app ([The glibc 2.28 stub](#the-glibc-228-stub)) | `identity` in [`launcher/main.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/main.c), `stub_identity` in [`runtime/stub.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/stub.py), `stub_for` and `paired` in [`runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/stubs.py), `select_runtime` in [`runtime/registry.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/registry.py) |
+| D17 | Fixed addresses: the launcher and runtime are a position-independent executable with RELRO, BIND_NOW, a non-executable stack and stack protector ([hardened launcher](#the-hardened-launcher)) | `COMPILE_FLAGS`, `LINK_FLAGS` in [`runtime/stub.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/stub.py) |
+| D19 | Corrupt code objects: every code blob is a checksummed zstd frame, required by readers, so `marshal.loads` never sees damaged bytes ([Code blobs are checksummed](#code-blobs-are-checksummed)) | `fsb_zstd_frame_ok` in [`launcher/payload.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/payload.c); [`payload/writer.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/writer.py) and [`payload/reader.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/reader.py) |
+| D20 | Another user planting a runtime or stub: a private cache root, and private directories below an app's ([build inputs](#fsbpyrs-own-cache-and-the-build-inputs)), runtime digests checked on load; a glibc 2.28 stub in `downloads/` has only the directory and its runtime id ([Known limits](#known-limits)) | `secure_directory`, `Runtime.load` in [`runtime/registry.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/registry.py), `stub_for` in [`runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/stubs.py) |
+| D22 | A caller pretending to be multiprocessing: exact command lines, decoded never executed, from a parent that is this executable with the same ids ([below](#multiprocessing-children-and-helper-interpreters)) | [`_fsbpyr_rt/mp.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/mp.py) |
+| D23, D44 | The same for helper interpreters (`-m`, `-c`, a `.py` file of the app), run only with `--interpreter-reexec` but for the app's own command scripts ([below](#multiprocessing-children-and-helper-interpreters)) | [`_fsbpyr_rt/reexec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/reexec.py), `is_sibling` in [`_fsbpyr_rt/commands.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/commands.py) |
+| D45 | Another user denying a user's starts through the instance limit ([The instance limit](#the-instance-limit)) | `fsb_hold_slot` in [`launcher/slots.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/slots.c) |
+| D31 | A changed executable: the whole file is checked against the digest in its trailer before anything else is read ([integrity check](#the-whole-file-integrity-check)) | `fsb_check_integrity` in [`launcher/integrity.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/integrity.c) |
+| D41 | A privileged start ([Privileged starts are refused](#privileged-starts-are-refused)) | `main` in [`launcher/main.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/main.c) |
+| D14 (`FSBPYR_INSTALL_LINKS`) | A caller using the links feature to create files as another user ([Linking commands](#linking-commands-on-the-target)) | `install` in [`_fsbpyr_rt/links.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/links.py), `_install_links` in [`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_boot.py) |
+| D24 (the overlay) | A file planted beside the executable running as code: modules always come from the payload ([Scripts](#scripts-and-the-files-beside-the-executable)) | `_shown`, `_overlay_finder` and `path_hook` in [`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_boot.py) |
+| D5 | Project code on the build host for projects without a build system, directories of scripts and single scripts ([The project on the build host](#the-project-on-the-build-host)) | [`loose.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/loose.py), `work_tree_files` in [`vcs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/vcs.py), [`venvdeps.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/venvdeps.py), [`foreign.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/foreign.py), [`pipenv.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/pipenv.py), [`importcheck.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/importcheck.py) |
+| D46 | A stub linked from other launcher sources, for another Python or target, or against another sysroot going into an app ([The glibc 2.28 stub](#the-glibc-228-stub)) | `identity` in [`launcher/main.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/main.c), `stub_identity` in [`runtime/stub.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/stub.py), `stub_for` and `paired` in [`runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/stubs.py), `select_runtime` in [`runtime/registry.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/registry.py) |
 
 The service policies change no trust ([Service policies](#service-policies)).
 
@@ -116,7 +116,7 @@ The service policies change no trust ([Service policies](#service-policies)).
 
 ### The whole-file integrity check
 
-`fsb_payload_open` in [`launcher/payload.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/payload.c), the first thing
+`fsb_payload_open` in [`launcher/payload.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/payload.c), the first thing
 `main` does, opens `/proc/self/exe` and calls `fsb_check_integrity`
 ([integrity.c](Dev-Launcher#integrityc-and-integrityh)) before it reads the trailer, maps the
 payload or starts CPython. The [digest](Dev-Executable-Format#integrity-digest), in the
@@ -136,17 +136,17 @@ fields carry no checksum of their own: the launcher bounds-checks each record it
 otherwise relies on the digest, which only the writer's output passes
 ([Who checks what](Dev-Executable-Format#who-checks-what)). The cost is in
 [Dev-Performance](Dev-Performance#the-integrity-check). The build's `write_temporary`
-([`payload/writer.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/payload/writer.py)) streams the payload into a new
+([`payload/writer.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/writer.py)) streams the payload into a new
 `.{name}.XXXX.tmp` file beside the output (mode 0755, fsynced), reads the digest back from it
-(`file_digest` in [`payload/format.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/payload/format.py)), and `commit` renames
+(`file_digest` in [`payload/format.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/format.py)), and `commit` renames
 it into place.
 
 ### Checking an executable from outside
 
 `fsbpyr inspect` shows the stored digest, which proves nothing by itself. `--verify`
-(`read(path, verify=True)` in [`inspection.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/inspection.py)) recomputes it from
+(`read(path, verify=True)` in [`inspection.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/inspection.py)) recomputes it from
 the very file it opened, a leaf at a time (`Executable.verify_sha256` in
-[`payload/reader.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/payload/reader.py)), fails with `<path> is damaged or was
+[`payload/reader.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/reader.py)), fails with `<path> is damaged or was
 changed after its build`, and prints the plain SHA-256 a GitHub attestation names as `sha256`,
 taken from the same read.
 It refuses a path that is not a regular file (a FIFO would block the open), and prints
@@ -161,15 +161,15 @@ These checks catch damage, never a deliberate rewrite. Origin is checked outside
 
 - **Attestations.** `gh attestation verify` shows that this repository's release workflow built
   the file from its tag ([By attestation](User-Security#by-attestation)); `make release-check`
-  ([`tools/release/check-release.sh`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tools/release/check-release.sh)) checks a published
+  ([`tools/release/check-release.sh`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tools/release/check-release.sh)) checks a published
   release, attestations included, without rebuilding it; check (a) of
-  [Verifying a release](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/CONTRIBUTING.md#verifying-a-release) rebuilds from the tag and compares
+  [Verifying a release](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/CONTRIBUTING.md#verifying-a-release) rebuilds from the tag and compares
   byte for byte ([Self-hosting](Dev-Self-Hosting#from-a-released-fsbpyr)).
-  [`el8.yml`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/.github/workflows/el8.yml) attests the glibc 2.28 stubs, and
-  [`attest-example.yml`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/.github/workflows/attest-example.yml) an app.
+  [`el8.yml`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/.github/workflows/el8.yml) attests the glibc 2.28 stubs, and
+  [`attest-example.yml`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/.github/workflows/attest-example.yml) an app.
 - **The installer** checks each download against the SHA-256 written into it, runs
   `fsbpyr inspect --verify` on the new file before installing it, and with `FSBPYR_VERIFY=1`
-  runs `gh attestation verify` ([`install.sh.in`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tools/release/install.sh.in);
+  runs `gh attestation verify` ([`install.sh.in`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tools/release/install.sh.in);
   [The installer](User-Installing#the-installer)).
 - **`fsbpyr self update`** ([`selfupdate`](Dev-Build-Modules#selfupdate)) checks the `.xz` of
   its own release asset against the release's signed `SHA256SUMS`, unpacks it in-process into a
@@ -178,7 +178,7 @@ These checks catch damage, never a deliberate rewrite. Origin is checked outside
   (`check_glibc`: `the new fsbpyr needs glibc X, this host has Y; nothing was changed`); only then
   does it run the new file and rename it over the executable's real path. A developer build
   refuses to update. No attestation is checked.
-- **The dispatch to another Python** (`variant` in [`dispatch.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/dispatch.py))
+- **The dispatch to another Python** (`variant` in [`dispatch.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/dispatch.py))
   fetches that release's variant the same way, verifies it in-process, applies the glibc check,
   and keeps it in `downloads/` of fsbpyr's private cache, which `--offline` builds must find it
   in. The cached variant checks its whole file at every start.
@@ -187,10 +187,10 @@ These checks catch damage, never a deliberate rewrite. Origin is checked outside
 
 The writer stores a module's code only in a checksummed zstd frame (its own, a block's, or zstd
 pieces'), else fails with `code of ... must be checksummed` (`_check_module` in
-[`payload/writer.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/payload/writer.py)). The Python reader requires the same and
+[`payload/writer.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/writer.py)). The Python reader requires the same and
 a content checksum in every zstd frame (`zstd_frame_has_checksum` in
-[`payload/reader.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/payload/reader.py)). The launcher's `fsb_zstd_frame_ok`
-([`launcher/payload.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/payload.c)) requires the frame magic, the
+[`payload/reader.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/reader.py)). The launcher's `fsb_zstd_frame_ok`
+([`launcher/payload.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/payload.c)) requires the frame magic, the
 `Content_Checksum_flag`, and frame and content sizes that match the record before any zstd frame
 is decoded, and `startup_table` (`launcher/main.c`) takes only zstd or block code for startup
 modules. For other modules `marshal.loads` gets what `_fsbpyr.read` (`read_blob` in
@@ -199,19 +199,19 @@ there the guarantee rests on the writer and the whole-file digest.
 
 ### The hardened launcher
 
-[`runtime/stub.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/stub.py) compiles the launcher with `-fPIE -pie`,
+[`runtime/stub.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/stub.py) compiles the launcher with `-fPIE -pie`,
 `-fstack-protector-strong` and `-D_FORTIFY_SOURCE=2`, and links it with `-z noexecstack`,
 `-z relro` and `-z now`; `-Wvla` and `-Wframe-larger-than=8192` keep the stack bounded, and
 `build_stub` fails a link whose frames go over the limit. The stub exports only the Python C API
 (`Py*`, `_Py*`), so wheel libraries cannot bind to its static zlib, OpenSSL or libffi. The flags
 are hashed into the runtime id (`launcher_digest`), whose sysroot part is a digest of its pinned
-packages' SHA-256 (`SysrootPin.identity` in [`runtime/pins.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/pins.py)).
-[`tests/e2e/test_stub_hardening.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tests/e2e/test_stub_hardening.py) checks a built stub
+packages' SHA-256 (`SysrootPin.identity` in [`runtime/pins.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/pins.py)).
+[`tests/e2e/test_stub_hardening.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/e2e/test_stub_hardening.py) checks a built stub
 with `readelf` and `objdump`. Every stub carries its id as `fsbpyr-stub-identity=<runtime id>`
 ([the recorded id](Dev-Launcher#how-it-is-compiled-and-linked);
 [The glibc 2.28 stub](#the-glibc-228-stub)). The interpreter runs isolated, reading no `PYTHON*`
 variable but `PYTHONUNBUFFERED` and importing no `site` (`main` in
-[`launcher/main.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/main.c)).
+[`launcher/main.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/main.c)).
 
 ### Privileged starts are refused
 
@@ -222,9 +222,9 @@ capabilities): the cache location comes from the caller's environment` (`FSBPYR_
 cache. The kernel sets it when a start changes privileges: a set-uid or set-gid file run by
 another user or group than its own, or file capabilities; a set-uid file run by its owner starts
 (`test_a_set_uid_start_by_the_owner_is_not_privileged` in
-[`tests/e2e/test_runtime_app.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tests/e2e/test_runtime_app.py)). Such a start, like process
+[`tests/e2e/test_runtime_app.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/e2e/test_runtime_app.py)). Such a start, like process
 1, starts no background collection (`fsb_collect_when_due` in
-[`launcher/due.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/due.c)), and nothing the boot code does (such as
+[`launcher/due.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/due.c)), and nothing the boot code does (such as
 `FSBPYR_INSTALL_LINKS`) runs in it.
 
 ### The cache
@@ -240,7 +240,7 @@ to these rules:
   user's; in a user namespace an owner outside it counts as root's only where no uid inside maps
   to the overflow uid, and only above a directory anyone may add to. A missing part is made, then
   the whole way checked again. `way_problem` in
-  [`_fsbpyr_rt/gc.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/gc.py), the same rule in Python for the
+  [`_fsbpyr_rt/gc.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/gc.py), the same rule in Python for the
   collector and fsbpyr's own cache, is compared with it by a contract test.
 - **Directories and files.** The root must be the user's (`open_root`, `owned`), directories below
   it the user's, never followed as symlinks, forced to 0700 (`open_private`). A cached file is
@@ -253,7 +253,7 @@ to these rules:
 - **Failures.** A refused root or directory (`refusing cache directory <path>: owned by another
   user`, or `... other users may write to it`) is refused before anything is written and ends the
   start: `NativeCache.extract`, through which every extraction goes (`natives` in
-  [`_fsbpyr_rt/selftest.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/selftest.py) too), hands it to
+  [`_fsbpyr_rt/selftest.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/selftest.py) too), hands it to
   `refuse`, which prints `fsbpyr: cannot start <executable>: refusing cache directory ...` and
   calls `os._exit(70)`, so neither an `except` in the app nor its thread carries on. Other
   extraction failures stay errors the app sees. A file the runtime extracts on its own without a
@@ -264,19 +264,19 @@ to these rules:
   `_fsbpyr_rt/gc.py`, `markable` in `launcher/cache.c`), never following a symlink (`remove`), and
   is triggered only once the root's way is trusted (`trusted` in `launcher/due.c`).
 
-[`tests/e2e/test_cache_root.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tests/e2e/test_cache_root.py) runs each case of the way rule
+[`tests/e2e/test_cache_root.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/e2e/test_cache_root.py) runs each case of the way rule
 with the release and the ASan/UBSan launcher, and checks the one-line refusal and exit 70 of an
-app and of its native check; [`tests/unit/boot/test_way.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tests/unit/boot/test_way.py)
+app and of its native check; [`tests/unit/boot/test_way.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/unit/boot/test_way.py)
 checks the Python side.
 
 ### Multiprocessing children and helper interpreters
 
 A child that multiprocessing, joblib or Jupyter starts as an interpreter starts the app
 (`sys.executable`) with interpreter arguments, which `run` in
-[`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_boot.py) looks at first
+[`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_boot.py) looks at first
 ([Children through `sys.executable`](Dev-Boot-Modules#children-through-sysexecutable)):
 
-- **multiprocessing** ([`_fsbpyr_rt/mp.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/mp.py)):
+- **multiprocessing** ([`_fsbpyr_rt/mp.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/mp.py)):
   `child_command` matches the spawn, forkserver (per Python version) and resource-tracker command
   lines exactly and decodes their arguments with `ast.literal_eval`, never executing argv.
   Descriptors must be 3 or above; a forkserver command naming a `main_path` or a key an fsbpyr
@@ -286,7 +286,7 @@ A child that multiprocessing, joblib or Jupyter starts as an interpreter starts 
   no, and a recognized command from another parent ends with `refusing to run as a
   multiprocessing child: not started by this program`. A forkserver with several commands
   preloads the parent's command (`_parent_target`, from `/proc/<ppid>/cmdline`).
-- **Helper interpreters** ([`_fsbpyr_rt/reexec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/reexec.py)):
+- **Helper interpreters** ([`_fsbpyr_rt/reexec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/reexec.py)):
   `-m MODULE`, `-c CODE` or a `.py` file below the executable; in an app of scripts also a `.py`
   path beside it, and for an fs-package one below the native cache's site, but only where a
   payload module says it lives (`_script_module`), so a host file is never run: the script's code
@@ -298,24 +298,24 @@ A child that multiprocessing, joblib or Jupyter starts as an interpreter starts 
   of one of the app's own commands (`_own_command`: `<exe>/_fsbpyr_scripts/x.py`, or the path its
   `__file__` names), runs that command from the payload, never a file on the disk: no more than
   starting the app under that command's name.
-- **Commands named by a link** ([`_fsbpyr_rt/commands.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/commands.py)):
+- **Commands named by a link** ([`_fsbpyr_rt/commands.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/commands.py)):
   a start whose `argv[0]` names a command under another basename than the executable's
   (`is_sibling`, a symlink) runs that command and is no helper interpreter; a hard link, its own
   `sys.executable`, keeps the check. In `exe COMMAND -m word` only the word after the flags,
   `COMMAND`, is looked at, which runs with `-m word` as its arguments.
-- **The restart idiom** ([`_fsbpyr_rt/restart.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/restart.py)):
+- **The restart idiom** ([`_fsbpyr_rt/restart.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/restart.py)):
   `[sys.executable, <interpreter flags>, sys.argv[0], *args]` loses the flags and the argument
   when that is this very executable (device and inode of `/proc/self/exe`; a link counts) after
   interpreter flags only. It needs no parent check: dropping an argument that names the executable
   gives nothing `app args` does not, and nothing is imported, run or opened from the arguments.
 
-[`tests/unit/boot/test_mp.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tests/unit/boot/test_mp.py) and
-[`tests/unit/boot/test_reexec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tests/unit/boot/test_reexec.py) cover the first two.
+[`tests/unit/boot/test_mp.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/unit/boot/test_mp.py) and
+[`tests/unit/boot/test_reexec.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/unit/boot/test_reexec.py) cover the first two.
 
 ### Scripts and the files beside the executable
 
 In an app of scripts a module of `_fsbpyr_scripts/` has its `__file__` beside the executable
-(`_shown` in [`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_boot.py);
+(`_shown` in [`_fsbpyr_boot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_boot.py);
 [The scripts root](Dev-Boot-Modules#the-scripts-root)), so the config, state and logs a script
 reads next to it are the host's. Its code is the payload's: `path_hook` claims, through
 `_overlay_finder`, the executable's directory and those of its subdirectories that are
@@ -327,7 +327,7 @@ the executable's directory should be writable by its owner only (D24).
 ### Linking commands on the target
 
 `FSBPYR_INSTALL_LINKS=DIR app` links the commands into DIR and exits (`_install_links` in
-`_fsbpyr_boot.py`, `install` in [`_fsbpyr_rt/links.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/links.py)):
+`_fsbpyr_boot.py`, `install` in [`_fsbpyr_rt/links.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/links.py)):
 an absolute symlink to the executable's real path per command, and `x.py` besides `x` for a
 script command. A name that is not a plain file name is refused; a link that already names this
 executable is left alone; anything else in the way is reported and kept, the other links are
@@ -339,7 +339,7 @@ link.
 
 ### Service policies
 
-[`_fsbpyr_rt/service.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/service.py) is imported only when
+[`_fsbpyr_rt/service.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/service.py) is imported only when
 `JOURNAL_STREAM` names the file of stdout or stderr (`posix.fstat` on descriptors 1 and 2) or the
 app is process 1 (`_service_policies` in `_fsbpyr_boot.py`).
 `JOURNAL_STREAM` (`<device>:<inode>`, decimal) only line-buffers stdout or stderr when `fstat`
@@ -356,30 +356,30 @@ and inode, shared by its links and hard links; a start that finds every slot tak
 file must be a regular file of the user's with no group or other permission bits, opened with
 `O_NOFOLLOW` and `O_NONBLOCK`, never as descriptor 0, 1 or 2. With no file to trust, or no OFD
 locks, the start runs unguarded: a file someone else made first in `/dev/shm` can cost the user
-the guard, never a start. [`tests/e2e/test_slots.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tests/e2e/test_slots.py) probes it. It
+the guard, never a start. [`tests/e2e/test_slots.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/e2e/test_slots.py) probes it. It
 is no security boundary ([Known limits](#known-limits)).
 
 ### fsbpyr's own cache and the build inputs
 
 The build tool's own cache, `$FSBPYR_CACHE_DIR`, else `${XDG_CACHE_HOME:-<home>/.cache}/fsbpyr`
 with `<home>` as for an app's (`cache_root` and `home_directory` in
-[`runtime/registry.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/registry.py)), holds runtimes, python-build-standalone
+[`runtime/registry.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/registry.py)), holds runtimes, python-build-standalone
 archives, sysroots and downloads. Cached stubs end up in every executable built from them, so
 `secure_directory` creates the directory 0700 or requires it to be the user's (forcing 0700),
 refuses a symlink there that is not root's or the user's, and checks the way from `/` with
 `gc.way_problem` before and after; [2] covers the runtimes. From outside the build takes:
 
 - **python-build-standalone**: a pinned URL and SHA-256 per Python and target
-  ([`runtime/pins.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/pins.py)); `download` refuses any URL that is not
+  ([`runtime/pins.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/pins.py)); `download` refuses any URL that is not
   `https://` and checks the SHA-256 before the archive is moved into place, and `fetch` checks a
   cached archive again before extracting it with tar's `data` filter
-  ([`runtime/pbs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/pbs.py)). A distribution already extracted in the
+  ([`runtime/pbs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/pbs.py)). A distribution already extracted in the
   private cache is reused as it is.
 - **The glibc sysroot**: pinned packages, Debian 12's `.deb` files by default (`SYSROOTS`),
   Rocky Linux 8.10's RPMs for glibc 2.28 (`EL8_SYSROOTS`, with the SHA-256 its repository lists
   in `repodata/primary.xml`), each downloaded with the HTTPS-only `download`, read once and
   checked against its SHA-256, so what is verified is what gets extracted (`_package` in
-  [`runtime/sysroot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/sysroot.py)). An RPM is read without rpm, its
+  [`runtime/sysroot.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/sysroot.py)). An RPM is read without rpm, its
   signatures unread since the pinned SHA-256 is what is verified, and refused unless it is a
   well-formed xz cpio payload of regular files, directories and symlinks that stay inside the
   package, with complete sets of hard links ([`rpm`](Dev-Runtime-Modules#rpm)); the tar it
@@ -387,13 +387,13 @@ refuses a symlink there that is not root's or the user's, and checks the way fro
   then tar's `data` filter (`_into_sysroot`).
 - **The glibc 2.28 stub** of a release fsbpyr: [below](#the-glibc-228-stub).
 - **clang and lld 23** for a runtime in `make bootstrap`: LLVM's release tarball pinned by
-  SHA-256 in [`tools/release/llvm23`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tools/release/llvm23), checked by `llvm23` in
-  [`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tools/bootstrap.sh) before unpacking (`FSBPYR_LLVM23=0` takes a
+  SHA-256 in [`tools/release/llvm23`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tools/release/llvm23), checked by `llvm23` in
+  [`tools/bootstrap.sh`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tools/bootstrap.sh) before unpacking (`FSBPYR_LLVM23=0` takes a
   clang/lld 23 or newer from `PATH`).
 - **uv**: whatever is on `PATH`; its version is recorded (`uv` in `fsbpyr inspect`), since
   another uv can give other bytes. uv builds the project's wheel out of tree when the project
   has a build system, and installs the dependencies from the lock
-  ([`staging.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/staging.py)).
+  ([`staging.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/staging.py)).
 - **The package index**: what the lock names is what the executable runs; the app's code and
   dependencies are out of scope.
 
@@ -404,12 +404,12 @@ ones today, has its recorded runtime id compared; other builds take their runtim
 [2] checks, or the running fsbpyr's own. For `--glibc 2.28` a release fsbpyr, which carries the
 default runtime only, pairs the standard library of its embedded runtime, read after the
 whole-file check of `Runtime.from_executable`, with its release's glibc 2.28 stub
-(`select_runtime` in [`runtime/registry.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/registry.py), `paired` in
-[`runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/stubs.py)). A developer build (no release tag in its
+(`select_runtime` in [`runtime/registry.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/registry.py), `paired` in
+[`runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/stubs.py)). A developer build (no release tag in its
 version, `own_tag`) uses a cached runtime from `fsbpyr runtime build --glibc 2.28`, checked like
 any other ([2]).
 
-[`vcs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/vcs.py) names the asset `fsbpyr-stub-<python>-<target>-glibc2.28`
+[`vcs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/vcs.py) names the asset `fsbpyr-stub-<python>-<target>-glibc2.28`
 (`release_stub_asset`), the companion release `el8-vX.Y.Z` of the tag `vX.Y.Z`
 (`release_stub_tag`), and its `SHA256SUMS-glibc2.28` (`release_stub_sums`) of the unpacked stubs.
 `stub_for` takes the first of:
@@ -418,7 +418,7 @@ any other ([2]).
    like the asset, plain or `.xz`, in the directory of the path fsbpyr was run by (looked up on
    `PATH` when run by name, links kept) or of its real path (`own_paths`, `_placed`). For a build
    another fsbpyr handed over for another Python (`run` in
-   [`dispatch.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/dispatch.py)), that fsbpyr's directories, the absolute entries of
+   [`dispatch.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/dispatch.py)), that fsbpyr's directories, the absolute entries of
    `FSBPYR_DISPATCHED_BY`, come first and are named in messages; the variable only adds places to
    look. An `.xz` file is unpacked in memory; either is read up to 256 MB, a larger one is no stub.
 2. **The stub kept in fsbpyr's cache**, `downloads/<asset>-<runtime id>` in the directory
@@ -445,7 +445,7 @@ not exist or has none for this Python: ...`, naming the file to place instead.
 
 What these checks are worth: the SHA-256 catches a damaged or swapped download, and the sums'
 signature by a pinned key (`signed_sums`) a release whose stub and sums were both replaced;
-[`.github/workflows/el8.yml`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/.github/workflows/el8.yml) attests the stubs and leaves them in a
+[`.github/workflows/el8.yml`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/.github/workflows/el8.yml) attests the stubs and leaves them in a
 draft of the companion release, which `make release-sign` signs and publishes; fsbpyr does not
 check those attestations. The runtime id tells a stub of other launcher sources, another Python
 or target, or the default sysroot from the right one, but it is no digest ([Known limits](#known-limits)): D20 keeps the cache to the user,
@@ -463,18 +463,18 @@ script are built so that none of their scripts runs there:
 - **No backend.** `_uv_build` returns no command for them; `loose.py` writes the wheel itself
   with the standard library, holding only the project's Python files (`*.py`, and extensionless
   files with a python or `uv run` shebang) under `_fsbpyr_scripts/`. In a git work tree these are
-  the files `git ls-files` lists as tracked (`work_tree_files` in [`vcs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/vcs.py));
+  the files `git ls-files` lists as tracked (`work_tree_files` in [`vcs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/vcs.py));
   an untracked, unignored Python file is left out with a warning naming it, so a `secrets.py`
   nobody committed is never in the executable. A link to a `.py` file outside the project fails
   the build. A single script takes only itself and its static local imports.
 - **Data, not code.** Requirements files, `pylock.toml`, Poetry's and PDM's locks
-  ([`foreign.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/foreign.py), [`poetry1.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/poetry1.py)),
-  `Pipfile.lock` ([`pipenv.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/pipenv.py)) and PEP 723 blocks are parsed as TOML,
-  JSON or text. When nothing declares a dependency, [`venvdeps.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/venvdeps.py)
+  ([`foreign.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/foreign.py), [`poetry1.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/poetry1.py)),
+  `Pipfile.lock` ([`pipenv.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/pipenv.py)) and PEP 723 blocks are parsed as TOML,
+  JSON or text. When nothing declares a dependency, [`venvdeps.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/venvdeps.py)
   reads the `*.dist-info` files (`METADATA`, `top_level.txt`, `RECORD`, `direct_url.json`) of the
   scripts' venv, never starting its Python or copying from it, into `name==version` pins that uv
   installs fresh.
-- **Static checks.** The unresolved-import check ([`importcheck.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/importcheck.py))
+- **Static checks.** The unresolved-import check ([`importcheck.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/importcheck.py))
   follows imports with `ast` alone, and the compiler's scan finds the reads next to `__file__` the
   build warns about.
 - **The smoke test finds a script without importing it** (`_check_entrypoint` in
@@ -503,8 +503,8 @@ build code; dependencies are out of scope.
   and warns of those the new release's companion `SHA256SUMS-glibc2.28` does not list, or, when
   it cannot read that file (no companion yet, no network, a download cut short), of all, saying
   `--glibc` refuses them if the runtime id changed (`_warn_about_placed_stubs` in
-  [`selfupdate.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/selfupdate.py), `refused_after_update` in
-  [`runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/stubs.py)). A build takes them only if the new
+  [`selfupdate.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/selfupdate.py), `refused_after_update` in
+  [`runtime/stubs.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/stubs.py)). A build takes them only if the new
   release computes the old id.
 - **Files beside the executable are input.** In an app of scripts, whoever can write the
   executable's directory chooses the config and data its scripts read there (not their code).
@@ -536,7 +536,7 @@ build code; dependencies are out of scope.
 
 ## Signatures
 
-[`docs/signing.md`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/docs/signing.md) is the design, with what each choice rests on;
+[`docs/signing.md`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/docs/signing.md) is the design, with what each choice rests on;
 [Signing your own apps](User-Security#signing-your-own-apps) says how to use them. Ed25519 and
 ML-DSA-65, always both, sign a short statement holding a file's SHA-256 and its project.
 
@@ -547,8 +547,8 @@ admin's machine, only if the commit is the same everywhere and every job of the 
 on GitHub's machines; `make release-audit` finds a tampered account or repository first
 ([The repository](Dev-Repository#release-keys)).
 
-The crypto is in [`launcher/sig.c`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/sig.c), on the OpenSSL every fsbpyr
-carries, the rest in [`signing.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/signing.py). Each call makes its own library
+The crypto is in [`launcher/sig.c`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/sig.c), on the OpenSSL every fsbpyr
+carries, the rest in [`signing.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/signing.py). Each call makes its own library
 context and loads no configuration into it, so openssl.cnf changes no check's result, and leaves
 the thread's error queue as it found it, which CPython's `_ssl` reads. A public key file is taken
 only as the exact bytes OpenSSL writes for its two keys, and a key file only as two encrypted

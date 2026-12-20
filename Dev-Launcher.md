@@ -1,6 +1,6 @@
 # Launcher
 
-The launcher is the native program at the start of every executable fsbpyr v0.33.0 builds:
+The launcher is the native program at the start of every executable fsbpyr v0.34.0 builds:
 its start, how it is built, and each C source file in [`src/fsbpyr/launcher/`][dir]. The bytes it
 reads are in [Executable format](Dev-Executable-Format), the Python code it starts in
 [Boot modules](Dev-Boot-Modules).
@@ -9,13 +9,13 @@ reads are in [Executable format](Dev-Executable-Format), the Python code it star
 
 The stub of every executable ([Layout](Dev-Executable-Format#layout)) is an ELF program
 linked from the launcher's C sources, the static `libpython` of a python-build-standalone (PBS)
-distribution and the static libraries of CPython's built-in modules (OpenSSL, liblzma, libzstd
-and others).
+distribution, the objects of the built-in extension modules that it lacks and the static
+libraries of CPython's built-in modules (OpenSSL, liblzma, libzstd and others).
 
 `fsbpyr runtime build` (`build_runtime` in [`runtime/registry.py`][registry]) builds the stub
 once per runtime: one Python on one target for one glibc baseline, 2.34 by default or 2.28 for
 EL8 hosts (`--glibc 2.28`). Every app built for a runtime gets the same stub, so the same
-`stub_sha256` (`stub_digest` in [`assemble.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/assemble.py)); a released fsbpyr
+`stub_sha256` (`stub_digest` in [`assemble.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/assemble.py)); a released fsbpyr
 gives the default baseline's apps its own stub (`Runtime.from_executable`;
 [its size](Dev-Executable-Format#what-executables-share)). [`runtime/stub.py`][stub] reads the C
 sources, package data of `fsbpyr.launcher`, through `importlib.resources`, so an fsbpyr
@@ -25,7 +25,7 @@ executable can build a runtime from its own payload.
 
 ![The launcher's startup: thirteen steps from opening /proc/self/exe to Py_RunMain, each with its failure exit](images/launcher-startup.svg)
 
-`main()` in [`main.c`][main.c#L131] runs these steps in order; steps 1 to 4 are
+`main()` in [`main.c`][main.c#L137] runs these steps in order; steps 1 to 4 are
 `fsb_payload_open` in [`payload.c`][payload.c].
 
 1. **Locate itself.** It reads the link `/proc/self/exe` for its path, opens `/proc/self/exe`
@@ -58,7 +58,9 @@ executable can build a runtime from its own payload.
    decompressed into memory, so `marshal` never sees bytes that failed a checksum. The table,
    at most 4096 modules, becomes `PyImport_FrozenModules`.
 10. **Register `_fsbpyr`** ([`module.c`][module.c]) as a built-in module
-    (`PyImport_AppendInittab`).
+    (`PyImport_AppendInittab`), and the built-in modules that libpython.a's inittab lacks, from
+    the table `fsb_extensions` that each link generates (`PyImport_ExtendInittab`,
+    [link inputs](#how-it-is-compiled-and-linked)).
 11. **Configure CPython** from its isolated pre-configuration and configuration
     (`PyPreConfig_InitIsolatedConfig`, `PyConfig_InitIsolatedConfig`), with the fields below.
 12. **Initialise CPython** with `Py_InitializeFromConfig`.
@@ -112,7 +114,7 @@ The `<reason>` texts, in the order the steps can produce them:
 | 5 | `refusing a privileged start (set-uid, set-gid or file capabilities): the cache location comes from the caller's environment` |
 | 6 | `payload bytecode was compiled for a different Python version`; `payload targets a different Python version` |
 | 9 | `too many startup modules`; `out of memory`; `invalid startup module`; `corrupt startup module` |
-| 10 | `cannot register _fsbpyr` |
+| 10 | `cannot register _fsbpyr`; `cannot register the built-in modules` |
 | 11 | `executable path is not absolute` |
 
 A file that is not an fsbpyr executable, or one cut short, fails at step 2 with
@@ -137,7 +139,8 @@ A file that is not an fsbpyr executable, or one cut short, fails at step 2 with
   (`EL8_SYSROOTS`). Only `--sysroot` and its `-ffile-prefix-map` differ between the two.
 - **Sources.** `LAUNCHER_SOURCES` are the eleven `.c` files; `LAUNCHER_FILES` adds the ten headers
   and the two vendored zstd headers. They are compiled in a temporary directory on relative
-  paths, so its random name reaches neither `__FILE__` nor LTO's local symbol names.
+  paths, so its random name reaches neither `__FILE__` nor LTO's local symbol names, with
+  `inittab.c`, which `inittab_source` writes there for each link (below).
 - **Compile flags** (`COMPILE_FLAGS`):
   `-std=c11 -O2 -flto=full -fPIE -pie -D_GNU_SOURCE -fstack-protector-strong`
   `-D_FORTIFY_SOURCE=2 -Wall -Wextra -Wvla -Wframe-larger-than=8192`, plus `--target=<triple>`,
@@ -146,13 +149,22 @@ A file that is not an fsbpyr executable, or one cut short, fails at step 2 with
   `-DFSBPYR_BYTECODE_MAGIC=0x<magic>u` (`importlib.util.MAGIC_NUMBER` as a little-endian u32;
   `main.c` refuses to compile without it), `-DFSBPYR_RUNTIME_ID="<runtime id>"` (below), and
   `-I` for the PBS includes and the sources.
-- **Link inputs** (`link_inputs` in `runtime/pbs.py`): the objects of built-in extension modules
-  the archive lacks; inside `-Wl,--start-group`/`--end-group`, PBS's static `libpython`, the
+- **Link inputs** (`link_inputs` in `runtime/pbs.py`,
+  [Runtime modules](Dev-Runtime-Modules#pbs)): the built-in extension modules are those of
+  PBS's inittab and every one PBS built as a shared object, but those of `pbs.NOT_LINKED` (the
+  test modules made to be loaded as shared objects, `_tkinter`, `_dbm`, `_crypt`); since 20261208
+  PBS builds the standard library's extension modules as shared objects, and its `libpython.a`
+  and inittab hold the core, `_ssl`, `_hashlib` and on 3.14 and 3.15 a few more. The link takes
+  every object of the modules outside that inittab, the objects of its own modules that the
+  archive lacks and every HACL\* object the archive lacks, each once; inside
+  `-Wl,--start-group`/`--end-group`, PBS's static `libpython`, the
   static libraries those modules link (`path_static` in `PYTHON.json`) and `build/lib/libzstd.a`
   whenever it exists, since the launcher decodes zstd itself (3.12 and 3.13 have no `_zstd`
   module to name it), its `ZSTD_versionString()` read from `zstd_common.o` (`zstd_version`) into
   the runtime's components; PBS's system libraries as `-l` options; on aarch64, clang's
-  compiler-rt builtins for the outlined atomics PBS's objects call (`outlined_atomics`).
+  compiler-rt builtins for the outlined atomics PBS's objects call (`outlined_atomics`). The
+  modules outside PBS's inittab and their init functions go into `inittab.c`
+  (`stub.inittab_source`): the table `fsb_extensions`, which `main.c` registers at step 10.
 - **Link flags** (`LINK_FLAGS`): `-Wl,--export-dynamic-symbol=Py*` and `=_Py*` (only the Python
   C API is exported, so libraries of wheels cannot bind to the static zlib, OpenSSL or libffi in
   the stub), `-Wl,-z,noexecstack -Wl,-z,relro -Wl,-z,now`, `-s`, `-static-libgcc`, and
@@ -216,7 +228,8 @@ error to `Py_ExitStatusException`. Under AddressSanitizer, `__asan_default_optio
 `__ubsan_default_options()` give `detect_leaks=0:allocator_may_return_null=1:exitcode=99` and
 `print_stacktrace=1:exitcode=99`: CPython frees little at exit, and a failed allocation returns
 `NULL`, reported as out of memory. It defines `fsb_self`, the running executable's
-`struct fsb_payload`, and `identity` ([the recorded id](#how-it-is-compiled-and-linked)).
+`struct fsb_payload`, and `identity` ([the recorded id](#how-it-is-compiled-and-linked)), and
+declares `fsb_extensions`, the table of step 10 that the generated `inittab.c` defines.
 
 ### payload.c and payload.h
 
@@ -555,7 +568,7 @@ users may write to it`), `OSError` with the path, or `MemoryError`. The first sy
 lock's descriptor is kept for the process's life, taken again if the app closed it.
 
 A refused cache directory ends the start (D41): `NativeCache.extract` in
-[`_fsbpyr_rt/native.py`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/boot/_fsbpyr_rt/native.py) catches `CacheRefused`, by its
+[`_fsbpyr_rt/native.py`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/boot/_fsbpyr_rt/native.py) catches `CacheRefused`, by its
 type, and writes
 `fsbpyr: cannot start <path>: <message>` (`<path>` the `executable` of `info()`, as `fatal()`
 names it) to descriptor 2 and calls `os._exit(70)`, with no traceback; other `CacheError`s and
@@ -565,7 +578,7 @@ names it) to descriptor 2 and calls `os._exit(70)`, with no traceback; other `Ca
 ### sig.c and sig.h
 
 [`sig.c`][sig.c] is the crypto of [Signatures](Dev-Security#signatures)
-([`docs/signing.md`](https://github.com/devitops-com/fsbpyr/blob/v0.33.0/docs/signing.md) sections 2 and 4): a signature is an Ed25519 and an
+([`docs/signing.md`](https://github.com/devitops-com/fsbpyr/blob/v0.34.0/docs/signing.md) sections 2 and 4): a signature is an Ed25519 and an
 ML-DSA-65 signature of a short statement, made and checked with the OpenSSL the runtime links for
 `_ssl` and `_hashlib`. Python reads the files, asks for the passphrase and prints; C does the
 rest. [`sig.h`][sig.h] declares:
@@ -687,47 +700,47 @@ record accessors, lookups, path checks and blob decoding any bytes, and `sig_fuz
 `test_unbuffered.py`, `test_gc.py` and `test_cache_root.py`, run with both stubs
 ([EL8 test mode](Dev-Testing#the-el8-test-mode), `test_el8.py`).
 
-[dir]: https://github.com/devitops-com/fsbpyr/tree/v0.33.0/src/fsbpyr/launcher
-[vendor]: https://github.com/devitops-com/fsbpyr/tree/v0.33.0/src/fsbpyr/launcher/vendor/zstd
-[main.c]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/main.c
-[main.c#L131]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/main.c#L131
-[payload.c]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/payload.c
-[payload.c#L108]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/payload.c#L108
-[payload.h]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/payload.h
-[integrity.c]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/integrity.c
-[integrity.c#L257]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/integrity.c#L257
-[parallel.c]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/parallel.c
-[slots.c]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/slots.c
-[slots.c#L86]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/slots.c#L86
-[due.c]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/due.c
-[due.c#L211]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/due.c#L211
-[way.c]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/way.c
-[way.c#L174]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/way.c#L174
-[way.h]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/way.h
-[cache.c]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/cache.c
-[cache.c#L1028]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/cache.c#L1028
-[cache.h]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/cache.h
-[module.c]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/module.c
-[module.c#L338]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/module.c#L338
-[module.c#L510]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/module.c#L510
-[module.c#L821]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/module.c#L821
-[sig.c]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/sig.c
-[sig.h]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/sig.h
-[glibc.c]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/glibc.c
-[format.h]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/format.h
-[launcher.h]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/launcher/launcher.h
-[format.py]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/payload/format.py
-[stub]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/stub.py
-[toolchain]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/toolchain.py
-[registry]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/registry.py
-[stubs]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/stubs.py
-[pins]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/pins.py
-[sysroot]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/sysroot.py
-[rpm]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/rpm.py
-[text]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/text.py
-[notices]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/src/fsbpyr/runtime/notices.py
-[check-c]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tools/check-c.py
-[fuzz]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/tests/fuzz/payload_fuzz.c
-[probes]: https://github.com/devitops-com/fsbpyr/tree/v0.33.0/tests/probes
-[security-md]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/docs/security.md
-[pyi]: https://github.com/devitops-com/fsbpyr/blob/v0.33.0/stubs/_fsbpyr.pyi
+[dir]: https://github.com/devitops-com/fsbpyr/tree/v0.34.0/src/fsbpyr/launcher
+[vendor]: https://github.com/devitops-com/fsbpyr/tree/v0.34.0/src/fsbpyr/launcher/vendor/zstd
+[main.c]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/main.c
+[main.c#L137]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/main.c#L137
+[payload.c]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/payload.c
+[payload.c#L108]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/payload.c#L108
+[payload.h]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/payload.h
+[integrity.c]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/integrity.c
+[integrity.c#L257]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/integrity.c#L257
+[parallel.c]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/parallel.c
+[slots.c]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/slots.c
+[slots.c#L86]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/slots.c#L86
+[due.c]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/due.c
+[due.c#L211]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/due.c#L211
+[way.c]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/way.c
+[way.c#L174]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/way.c#L174
+[way.h]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/way.h
+[cache.c]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/cache.c
+[cache.c#L1028]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/cache.c#L1028
+[cache.h]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/cache.h
+[module.c]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/module.c
+[module.c#L338]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/module.c#L338
+[module.c#L510]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/module.c#L510
+[module.c#L821]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/module.c#L821
+[sig.c]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/sig.c
+[sig.h]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/sig.h
+[glibc.c]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/glibc.c
+[format.h]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/format.h
+[launcher.h]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/launcher/launcher.h
+[format.py]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/payload/format.py
+[stub]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/stub.py
+[toolchain]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/toolchain.py
+[registry]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/registry.py
+[stubs]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/stubs.py
+[pins]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/pins.py
+[sysroot]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/sysroot.py
+[rpm]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/rpm.py
+[text]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/text.py
+[notices]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/src/fsbpyr/runtime/notices.py
+[check-c]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tools/check-c.py
+[fuzz]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/tests/fuzz/payload_fuzz.c
+[probes]: https://github.com/devitops-com/fsbpyr/tree/v0.34.0/tests/probes
+[security-md]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/docs/security.md
+[pyi]: https://github.com/devitops-com/fsbpyr/blob/v0.34.0/stubs/_fsbpyr.pyi
